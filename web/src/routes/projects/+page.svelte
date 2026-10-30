@@ -173,11 +173,11 @@
 		</div>
 	</section>
 
-	<section class="flex text-xs leading-[16px] antialiased">
+	<section class="flex gap-6 px-6 pt-6 pb-14 text-xs leading-[16px] antialiased">
 		{#each columns as column, colIndex (colIndex)}
-			<div class="flex min-w-0 grow basis-0 flex-col" class:border-r={colIndex < 2} class:border-line={colIndex < 2}>
+			<div class="flex min-w-0 grow basis-0 flex-col gap-6">
 				{#each column as project, i (project.id)}
-					<div class="flex flex-col" class:border-b={i < column.length - 1} class:border-line={i < column.length - 1}>
+					<div class="flex flex-col">
 						{#if project.image}
 							<svelte:element
 								this={project.hoverable ? 'button' : 'div'}

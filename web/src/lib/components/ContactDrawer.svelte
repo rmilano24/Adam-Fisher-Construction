@@ -89,8 +89,8 @@
 					</Drawer.Close>
 				</div>
 
-				<div class="flex min-h-0 grow flex-col overflow-y-auto px-8 pt-3">
-					<div class="flex h-16 shrink-0 flex-col justify-between border-b border-graphite pt-2.5 pb-2">
+				<div class="flex min-h-0 grow flex-col gap-6 overflow-y-auto px-8 pt-8">
+					<div class="flex h-19 shrink-0 flex-col justify-between border-b border-graphite py-3">
 						<div class="flex gap-5">
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-signal font-mono">
 								01
@@ -111,7 +111,7 @@
 					</div>
 
 					<div class="flex gap-6">
-						<div class="flex h-16 grow basis-0 flex-col justify-between border-b border-line pt-2.5 pb-2">
+						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3">
 							<div class="flex gap-5">
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 									02
@@ -129,7 +129,7 @@
 								/>
 							</div>
 						</div>
-						<div class="flex h-16 grow basis-0 flex-col justify-between border-b border-line pt-2.5 pb-2">
+						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3">
 							<div class="flex gap-5">
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 									03
@@ -150,7 +150,7 @@
 						</div>
 					</div>
 
-					<div class="flex h-26 shrink-0 flex-col gap-2.5 border-b border-line pt-2.5 pb-2">
+					<div class="flex h-40 shrink-0 flex-col gap-4 border-b border-line py-3">
 						<div class="flex gap-5">
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 								04
@@ -159,17 +159,16 @@
 								BRIEF PROJECT DESCRIPTION
 							</div>
 						</div>
-						<div class="pl-[38px]">
+						<div class="grow pl-[38px]">
 							<textarea
 								bind:value={description}
 								placeholder="Tell us about the space, the goals and the timing…"
-								rows="2"
-								class="w-full resize-none text-base leading-[24px] font-regular text-ink outline-none placeholder:text-subtle"
+								class="h-full w-full resize-none text-base leading-[24px] font-regular text-ink outline-none placeholder:text-subtle"
 							></textarea>
 						</div>
 					</div>
 
-					<div class="flex flex-col gap-2.5 pt-5">
+					<div class="flex flex-col gap-4 pt-1">
 						<div class="flex gap-5">
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 								05
@@ -197,7 +196,7 @@
 					</div>
 
 					<label
-						class="mt-5 flex h-13 shrink-0 cursor-pointer items-center gap-3 border border-dashed border-subtle bg-surface-raised px-4"
+						class="flex h-16 shrink-0 cursor-pointer items-center gap-3 border border-dashed border-subtle bg-surface-raised px-4"
 					>
 						<svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0">
 							<path d="M8 11V2M4 6l4-4 4 4M2 14h12" fill="none" stroke="#1C1C1C" stroke-width="1.4" />
@@ -217,7 +216,7 @@
 						/>
 					</label>
 
-					<button type="submit" class="mt-3 flex h-13 shrink-0 bg-signal">
+					<button type="submit" class="flex h-14 shrink-0 bg-signal">
 						<span class="flex grow basis-0 items-center px-5 text-md leading-[18px] font-medium tracking-wide text-on-signal">
 							SEND PROJECT DETAILS
 						</span>
