@@ -2,6 +2,7 @@
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
+	import ProjectLightbox from '$lib/components/ProjectLightbox.svelte';
 
 	type Project = {
 		id: string;
@@ -65,6 +66,14 @@
 		filtered.forEach((p, i) => cols[i % 3].push(p));
 		return cols;
 	});
+
+	let lightboxOpen = $state(false);
+	let lightboxProject = $state<Project | null>(null);
+
+	function openLightbox(project: Project) {
+		lightboxProject = project;
+		lightboxOpen = true;
+	}
 </script>
 
 <BlueprintFrame>
@@ -170,8 +179,12 @@
 				{#each column as project, i (project.id)}
 					<div class="flex flex-col" class:border-b={i < column.length - 1} class:border-line={i < column.length - 1}>
 						{#if project.image}
-							<div
-								class="group relative shrink-0 overflow-clip bg-placeholder bg-cover"
+							<svelte:element
+								this={project.hoverable ? 'button' : 'div'}
+								type={project.hoverable ? 'button' : undefined}
+								role={project.hoverable ? 'button' : undefined}
+								onclick={project.hoverable ? () => openLightbox(project) : undefined}
+								class="group relative block w-full shrink-0 overflow-clip bg-placeholder bg-cover text-left"
 								style="height: {project.photoHeight}px; background-image: url('{project.image}'); background-position: {project.imagePosition ??
 									'50% 50%'}"
 							>
@@ -196,7 +209,7 @@
 										</div>
 									</div>
 								{/if}
-							</div>
+							</svelte:element>
 						{:else}
 							<div class="relative shrink-0 bg-placeholder" style="height: {project.photoHeight}px">
 								<div class="absolute top-3.5 left-4 text-3xs leading-[12px] font-medium tracking-[0.16em] text-subtle font-mono">
@@ -228,3 +241,12 @@
 
 	<Footer />
 </BlueprintFrame>
+
+{#if lightboxProject?.image}
+	<ProjectLightbox
+		bind:open={lightboxOpen}
+		images={[lightboxProject.image]}
+		name={lightboxProject.name}
+		room={lightboxProject.room}
+	/>
+{/if}

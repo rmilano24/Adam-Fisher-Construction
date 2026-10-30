@@ -4,66 +4,265 @@
 
 	let { trigger }: { trigger: Snippet<[Record<string, unknown>]> } = $props();
 
-	const rows = [
-		{ label: 'PHONE', value: '(831) 566-8014', href: 'tel:+18315668014' },
-		{ label: 'EMAIL', value: 'adam@adamfisherconstruction.com', href: 'mailto:adam@adamfisherconstruction.com' },
-		{ label: 'OFFICE', value: 'Aptos, California', href: undefined },
-		{ label: 'HOURS', value: 'Mon–Fri · 7am–4pm', href: undefined }
-	];
+	const projectTypes = [
+		'New home',
+		'Remodel',
+		'Addition / ADU',
+		'Deck / Outdoor',
+		'Windows / Siding',
+		'Other'
+	] as const;
+
+	let name = $state('');
+	let phone = $state('');
+	let email = $state('');
+	let description = $state('');
+	let projectType = $state<(typeof projectTypes)[number] | undefined>(undefined);
+	let file = $state<File | undefined>(undefined);
+	let fileInput: HTMLInputElement;
+	let open = $state(false);
+
+	const vTicks =
+		'bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_7.8px,var(--color-tick)_7.8px,var(--color-tick)_9px)] bg-[length:9px_9px] bg-repeat-y bg-left';
+	const hTicks =
+		'bg-[repeating-linear-gradient(to_right,transparent_0,transparent_7.8px,var(--color-tick)_7.8px,var(--color-tick)_9px)] bg-[length:9px_9px] bg-repeat-x bg-bottom';
+
+	function handleFileChange(e: Event) {
+		file = (e.target as HTMLInputElement).files?.[0];
+	}
+
+	function handleSubmit(e: SubmitEvent) {
+		e.preventDefault();
+		const subject = `New project inquiry from ${name}`;
+		const lines = [
+			`Name: ${name}`,
+			`Phone: ${phone}`,
+			`Email: ${email}`,
+			projectType ? `Project type: ${projectType}` : null,
+			file ? `Attachment: ${file.name} (please attach this manually — it can't travel through email links)` : null,
+			description ? `\nProject description:\n${description}` : null
+		].filter(Boolean);
+		window.location.href = `mailto:adam@adamfisherconstruction.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+		open = false;
+	}
 </script>
 
-<Drawer.Root direction="right">
+{#snippet corner()}
+	<svg width="12" height="12" viewBox="0 0 12 12" class="shrink-0">
+		<path d="M6 0v12M0 6h12" fill="none" stroke="var(--color-subtle)" stroke-width="1.5" />
+	</svg>
+{/snippet}
+
+<Drawer.Root direction="right" bind:open>
 	<Drawer.Trigger>
 		{#snippet child({ props }: { props: Record<string, unknown> })}
 			{@render trigger(props)}
 		{/snippet}
 	</Drawer.Trigger>
-	<Drawer.Content class="w-drawer max-w-full text-xs leading-[16px] antialiased">
-		<div class="flex items-center justify-between border-b border-line px-8 py-7">
-			<div class="flex items-center gap-2.5">
-				<div class="size-2 shrink-0 bg-graphite"></div>
-				<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
-					CONTACT
+	<Drawer.Content class="w-[720px] max-w-full overflow-hidden">
+		<form class="flex h-full text-xs leading-[16px] antialiased" onsubmit={handleSubmit}>
+			<div class="flex w-6 shrink-0 flex-col border-r border-line">
+				<div class="flex h-16 shrink-0 items-center justify-center border-b border-line">
+					{@render corner()}
+				</div>
+				<div class="grow {vTicks}"></div>
+				<div class="flex h-6 shrink-0 items-center justify-center border-t border-line">
+					{@render corner()}
 				</div>
 			</div>
-			<Drawer.Close
-				class="flex size-10 shrink-0 items-center justify-center border border-line hover:bg-surface-hover"
-				aria-label="Close"
-			>
-				<svg width="14" height="14" viewBox="0 0 14 14" class="shrink-0">
-					<path d="M1 1l12 12M13 1L1 13" fill="none" stroke="#1C1C1C" stroke-width="1.6" />
-				</svg>
-			</Drawer.Close>
-		</div>
 
-		<div class="flex flex-col gap-9 px-8 pt-9 pb-8">
-			<div class="flex flex-col gap-3">
-				<Drawer.Title class="text-4xl leading-[40px] font-semibold tracking-tighter text-ink">
-					Let's talk about your project
-				</Drawer.Title>
-				<Drawer.Description class="text-base leading-[22px] text-body">
-					Reach out directly, or visit our <a href="/contact" class="text-signal underline">contact page</a> for the full project form.
-				</Drawer.Description>
-			</div>
+			<div class="flex min-w-0 grow flex-col">
+				<div class="flex h-16 shrink-0 border-b border-line">
+					<Drawer.Title
+						class="flex grow basis-0 items-center px-8 text-4xl leading-[32px] font-semibold tracking-[-0.035em] text-ink"
+					>
+						Let's talk
+					</Drawer.Title>
+					<Drawer.Close
+						type="button"
+						class="flex w-16 shrink-0 items-center justify-center border-l border-line hover:bg-surface-hover"
+						aria-label="Close"
+					>
+						<svg width="18" height="18" viewBox="0 0 16 16" class="shrink-0">
+							<path d="M1 1l14 14M15 1L1 15" fill="none" stroke="#1C1C1C" stroke-width="1.4" />
+						</svg>
+					</Drawer.Close>
+				</div>
 
-			<div class="flex flex-col border-t border-graphite">
-				{#each rows as row (row.label)}
-					<div class="flex items-center justify-between border-b border-line py-5">
-						<div class="text-2xs leading-[14px] font-medium tracking-[0.15em] text-muted font-mono">
-							{row.label}
-						</div>
-						{#if row.href}
-							<a href={row.href} class="text-md leading-[18px] font-medium text-ink hover:text-signal">
-								{row.value}
-							</a>
-						{:else}
-							<div class="text-md leading-[18px] font-medium text-ink">
-								{row.value}
+				<div class="flex min-h-0 grow flex-col overflow-y-auto px-8 pt-3">
+					<div class="flex h-16 shrink-0 flex-col justify-between border-b border-graphite pt-2.5 pb-2">
+						<div class="flex gap-5">
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-signal font-mono">
+								01
 							</div>
-						{/if}
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+								NAME
+							</div>
+						</div>
+						<div class="pl-[38px]">
+							<input
+								type="text"
+								required
+								bind:value={name}
+								placeholder="Jordan Reyes"
+								class="w-full text-lg leading-[22px] font-regular text-ink outline-none placeholder:text-subtle"
+							/>
+						</div>
 					</div>
-				{/each}
+
+					<div class="flex gap-6">
+						<div class="flex h-16 grow basis-0 flex-col justify-between border-b border-line pt-2.5 pb-2">
+							<div class="flex gap-5">
+								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+									02
+								</div>
+								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+									PHONE
+								</div>
+							</div>
+							<div class="pl-[38px]">
+								<input
+									type="tel"
+									bind:value={phone}
+									placeholder="(831) 000-0000"
+									class="w-full text-lg leading-[22px] font-regular text-ink outline-none placeholder:text-subtle"
+								/>
+							</div>
+						</div>
+						<div class="flex h-16 grow basis-0 flex-col justify-between border-b border-line pt-2.5 pb-2">
+							<div class="flex gap-5">
+								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+									03
+								</div>
+								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+									EMAIL
+								</div>
+							</div>
+							<div class="pl-[38px]">
+								<input
+									type="email"
+									required
+									bind:value={email}
+									placeholder="you@email.com"
+									class="w-full text-lg leading-[22px] font-regular text-ink outline-none placeholder:text-subtle"
+								/>
+							</div>
+						</div>
+					</div>
+
+					<div class="flex h-26 shrink-0 flex-col gap-2.5 border-b border-line pt-2.5 pb-2">
+						<div class="flex gap-5">
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+								04
+							</div>
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+								BRIEF PROJECT DESCRIPTION
+							</div>
+						</div>
+						<div class="pl-[38px]">
+							<textarea
+								bind:value={description}
+								placeholder="Tell us about the space, the goals and the timing…"
+								rows="2"
+								class="w-full resize-none text-base leading-[24px] font-regular text-ink outline-none placeholder:text-subtle"
+							></textarea>
+						</div>
+					</div>
+
+					<div class="flex flex-col gap-2.5 pt-5">
+						<div class="flex gap-5">
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+								05
+							</div>
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+								PROJECT TYPE
+							</div>
+						</div>
+						<div class="flex flex-wrap gap-2 pl-[38px]">
+							{#each projectTypes as type (type)}
+								<button
+									type="button"
+									onclick={() => (projectType = projectType === type ? undefined : type)}
+									class="border px-3 py-2 text-sm leading-[18px] font-regular"
+									class:border-graphite={projectType === type}
+									class:bg-graphite={projectType === type}
+									class:text-surface={projectType === type}
+									class:border-line={projectType !== type}
+									class:text-ink={projectType !== type}
+								>
+									{type}
+								</button>
+							{/each}
+						</div>
+					</div>
+
+					<label
+						class="mt-5 flex h-13 shrink-0 cursor-pointer items-center gap-3 border border-dashed border-subtle bg-surface-raised px-4"
+					>
+						<svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0">
+							<path d="M8 11V2M4 6l4-4 4 4M2 14h12" fill="none" stroke="#1C1C1C" stroke-width="1.4" />
+						</svg>
+						<span class="text-sm leading-[18px] font-medium text-ink">
+							{file ? file.name : 'Attach plans or photos'}
+						</span>
+						<span class="text-3xs leading-[12px] font-medium tracking-wider text-muted font-mono">
+							PDF · JPG · DWG — 25 MB
+						</span>
+						<input
+							bind:this={fileInput}
+							type="file"
+							accept=".pdf,.jpg,.jpeg,.png,.dwg"
+							onchange={handleFileChange}
+							class="hidden"
+						/>
+					</label>
+
+					<button type="submit" class="mt-3 flex h-13 shrink-0 bg-signal">
+						<span class="flex grow basis-0 items-center px-5 text-md leading-[18px] font-medium tracking-wide text-on-signal">
+							SEND PROJECT DETAILS
+						</span>
+						<span
+							class="flex w-15 shrink-0 items-center justify-center border-l border-dashed border-on-signal/dashed"
+						>
+							<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
+								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+							</svg>
+						</span>
+					</button>
+				</div>
+
+				<div class="flex shrink-0 border-t border-graphite">
+					<div class="flex grow basis-0 flex-col gap-[5px] py-3 pr-4 pl-8">
+						<div class="text-3xs leading-[12px] font-medium tracking-[0.15em] text-muted font-mono">
+							PHONE
+						</div>
+						<a href="tel:+18315668014" class="text-sm leading-[18px] font-regular text-ink hover:text-signal">
+							(831) 566-8014
+						</a>
+					</div>
+					<div
+						class="flex grow-[1.6] basis-0 flex-col gap-[5px] border-l border-line px-4 py-3"
+					>
+						<div class="text-3xs leading-[12px] font-medium tracking-[0.15em] text-muted font-mono">
+							EMAIL
+						</div>
+						<a
+							href="mailto:adam@adamfisherconstruction.com"
+							class="text-sm leading-[18px] font-regular text-ink hover:text-signal"
+						>
+							adam@adamfisherconstruction.com
+						</a>
+					</div>
+					<div class="flex grow-[0.8] basis-0 flex-col gap-[5px] border-l border-line px-4 py-3">
+						<div class="text-3xs leading-[12px] font-medium tracking-[0.15em] text-muted font-mono">
+							OFFICE
+						</div>
+						<div class="text-sm leading-[18px] font-regular text-ink">Aptos, CA</div>
+					</div>
+				</div>
+
+				<div class="h-6 shrink-0 border-t border-line {hTicks}"></div>
 			</div>
-		</div>
+		</form>
 	</Drawer.Content>
 </Drawer.Root>
