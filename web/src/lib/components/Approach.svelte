@@ -1,68 +1,47 @@
 <script lang="ts">
-	const steps = [
-		{
-			week: 'WK 0',
-			title: 'Vision',
-			body: 'Walk the site, talk goals and agree on what a great outcome looks like.',
-			active: true
-		},
-		{
-			week: 'WK 1–2',
-			title: 'Budget',
-			body: 'A clear, line-item estimate with honest trade-offs.'
-		},
-		{
-			week: 'WK 2–8',
-			title: 'Design & Planning',
-			body: 'Coordinate architects and engineers so plans are buildable.'
-		},
-		{
-			week: 'COUNTY',
-			title: 'Permitting',
-			body: 'Submittals, corrections and inspections handled.'
-		},
-		{
-			week: 'ON SITE',
-			title: 'Construction',
-			body: 'Adam runs the site daily, with weekly updates.'
-		},
-		{
-			week: 'HANDOVER',
-			title: 'Walkthrough',
-			body: 'A final walkthrough together, punch list closed.'
-		}
-	];
+	import { urlFor } from '$lib/sanity/image';
+	import type { ApproachTeaserSection } from '$lib/sanity/queries';
+
+	let { section }: { section: ApproachTeaserSection } = $props();
+
+	const backgroundUrl = $derived(
+		section.backgroundImage?.asset
+			? urlFor(section.backgroundImage).width(1200).quality(80).url()
+			: undefined
+	);
+	const steps = $derived(section.steps ?? []);
 </script>
 
 <section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
 	<div
 		class="relative h-[620px] shrink-0 overflow-clip bg-placeholder bg-cover bg-position-[50%_45%]"
-		style="background-image: url(/images/team-photo.jpg)"
+		style={backgroundUrl ? `background-image: url('${backgroundUrl}')` : undefined}
 	>
 		<div class="absolute bottom-0 left-0 flex w-col flex-col gap-5 border-t border-r border-line bg-surface px-6 pt-7 pb-8">
 			<div class="flex items-center gap-2.5">
 				<div class="size-2 shrink-0 bg-graphite"></div>
 				<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
-					APPROACH
+					{section.eyebrow}
 				</div>
 			</div>
-			<div class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">How we build</div>
+			<div class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</div>
 			<div class="w-[420px] text-base leading-[26px] font-regular text-muted">
-				One crew, one point of contact. Adam is on site at every stage, from the first conversation
-				to the final walkthrough.
+				{section.description}
 			</div>
-			<div class="flex pt-1">
-				<a href="/approach" class="flex h-12 border border-graphite">
-					<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
-						OUR APPROACH
-					</span>
-					<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
-						<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
-							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
-						</svg>
-					</span>
-				</a>
-			</div>
+			{#if section.cta}
+				<div class="flex pt-1">
+					<a href={section.cta.href} class="flex h-12 border border-graphite">
+						<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
+							{section.cta.label}
+						</span>
+						<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
+							<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+							</svg>
+						</span>
+					</a>
+				</div>
+			{/if}
 		</div>
 	</div>
 
@@ -82,14 +61,14 @@
 		</div>
 
 		<div class="flex">
-			{#each steps as step, i (step.title)}
+			{#each steps as step, i (step._key)}
 				<div class="flex grow basis-0 flex-col gap-2.5" class:pr-6={i < steps.length - 1}>
 					<div
 						class="text-2xs leading-[14px] font-medium font-mono"
-						class:text-signal={step.active}
-						class:text-muted={!step.active}
+						class:text-signal={step.highlighted}
+						class:text-muted={!step.highlighted}
 					>
-						{step.week}
+						{step.label}
 					</div>
 					<div class="text-2xl leading-7 font-medium tracking-[-0.02em] text-ink">{step.title}</div>
 					<div class="text-sm leading-[21px] font-regular text-body">{step.body}</div>

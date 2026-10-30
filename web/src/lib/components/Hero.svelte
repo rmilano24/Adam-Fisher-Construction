@@ -1,6 +1,11 @@
 <script lang="ts">
 	import { gsap } from 'gsap';
 	import { onMount } from 'svelte';
+	import { urlFor } from '$lib/sanity/image';
+	import type { HeroSection, SiteSettings } from '$lib/sanity/queries';
+
+	let { hero, siteSettings }: { hero: HeroSection; siteSettings?: SiteSettings | null } =
+		$props();
 
 	let headline: HTMLDivElement;
 	let subcopy: HTMLDivElement;
@@ -17,12 +22,22 @@
 			.from(photo, { opacity: 0, scale: 1.03, duration: 0.9 }, '-=0.6');
 	});
 
-	const metaItems = [
-		{ label: 'License', value: 'CA Lic. #839308' },
-		{ label: 'Based', value: 'Aptos, CA' },
-		{ label: 'Est.', value: '2003' },
-		{ label: 'Phone', value: '(831) 566-8014' }
-	];
+	const metaItems = $derived(
+		siteSettings
+			? [
+					{ label: 'License', value: siteSettings.licenseNumber },
+					{ label: 'Based', value: siteSettings.officeLocation },
+					{ label: 'Est.', value: String(siteSettings.foundedYear) },
+					{ label: 'Phone', value: siteSettings.phone }
+				]
+			: []
+	);
+
+	const backgroundUrl = $derived(
+		hero.backgroundImage?.asset
+			? urlFor(hero.backgroundImage).width(1600).quality(80).url()
+			: undefined
+	);
 </script>
 
 <!-- 104px = top ruler (h-6, 24px) + nav (h-20, 80px) from BlueprintFrame/Nav,
@@ -31,28 +46,30 @@
 	<div
 		class="flex w-col shrink-0 flex-col justify-between border-r border-line px-6 pt-[52px] pb-6"
 	>
-		<div
-			bind:this={headline}
-			class="text-8xl leading-72 font-semibold tracking-tightest text-ink"
-		>
-			Trusted residential construction
+		<div bind:this={headline} class="text-8xl leading-72 font-semibold tracking-tightest text-ink">
+			{hero.headline}
 		</div>
 		<div class="flex flex-col gap-9">
-			<div bind:this={subcopy} class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-graphite">
-				From decks and additions to complete remodels.
+			<div
+				bind:this={subcopy}
+				class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-graphite"
+			>
+				{hero.subheadline}
 			</div>
-			<div bind:this={cta}>
-				<a href="/contact" class="flex h-[52px] w-fit shrink-0 bg-signal">
-					<span class="flex items-center pr-5 pl-[17px] text-sm leading-[18px] font-medium tracking-wide text-on-signal">
-						START A PROJECT
-					</span>
-					<span class="flex w-[54px] shrink-0 items-center justify-center border-l border-dashed border-on-signal/dashed">
-						<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
-							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
-						</svg>
-					</span>
-				</a>
-			</div>
+			{#if hero.cta}
+				<div bind:this={cta}>
+					<a href={hero.cta.href} class="flex h-[52px] w-fit shrink-0 bg-signal">
+						<span class="flex items-center pr-5 pl-[17px] text-sm leading-[18px] font-medium tracking-wide text-on-signal">
+							{hero.cta.label}
+						</span>
+						<span class="flex w-[54px] shrink-0 items-center justify-center border-l border-dashed border-on-signal/dashed">
+							<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
+								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+							</svg>
+						</span>
+					</a>
+				</div>
+			{/if}
 		</div>
 	</div>
 
@@ -76,22 +93,24 @@
 
 		<div
 			bind:this={photo}
-			class="relative grow basis-0 overflow-clip border-t border-line bg-cover bg-center"
-			style="background-image: url(/images/hero-bonny-doon.jpg)"
+			class="relative grow basis-0 overflow-clip border-t border-line bg-placeholder bg-cover bg-center"
+			style={backgroundUrl ? `background-image: url('${backgroundUrl}')` : undefined}
 		>
-			<a href="/projects/bonny-doon-house" class="absolute right-6 bottom-6 flex bg-surface">
-				<span class="flex flex-col gap-[6px] px-5 py-4">
-					<span class="text-3xs leading-[12px] font-medium tracking-[0.2em] text-muted font-mono">
-						FEATURED PROJECT
+			{#if hero.featuredProject}
+				<a href={hero.featuredProject.href} class="absolute right-6 bottom-6 flex bg-surface">
+					<span class="flex flex-col gap-[6px] px-5 py-4">
+						<span class="text-3xs leading-[12px] font-medium tracking-[0.2em] text-muted font-mono">
+							{hero.featuredProject.eyebrow}
+						</span>
+						<span class="text-xl leading-6 font-medium tracking-tight text-ink">{hero.featuredProject.title}</span>
 					</span>
-					<span class="text-xl leading-6 font-medium tracking-tight text-ink">Bonny Doon House</span>
-				</span>
-				<span class="flex w-nav-mobile shrink-0 items-center justify-center border-l border-line">
-					<svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0">
-						<path d="M3 13L13 3M5 3h8v8" fill="none" stroke="#1C1C1C" stroke-width="1.6" />
-					</svg>
-				</span>
-			</a>
+					<span class="flex w-nav-mobile shrink-0 items-center justify-center border-l border-line">
+						<svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0">
+							<path d="M3 13L13 3M5 3h8v8" fill="none" stroke="#1C1C1C" stroke-width="1.6" />
+						</svg>
+					</span>
+				</a>
+			{/if}
 		</div>
 	</div>
 </section>

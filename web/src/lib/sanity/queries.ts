@@ -1,13 +1,161 @@
 import { groq } from '@sanity/sveltekit';
 
-// Add real queries here once you've defined document types in studio/schemaTypes.
-// This one is a connectivity smoke test — it works against any dataset.
-export const latestDocumentsQuery = groq`*[!(_id in path("_.**"))] | order(_updatedAt desc)[0...10]{
-  _id, _type, _updatedAt
+export const homePageQuery = groq`{
+  "homePage": *[_id == "homePage"][0]{
+    hero,
+    companySection{
+      eyebrow,
+      statement,
+      portraitImage,
+      portraitCaption,
+      points[]{_key, title, body},
+      cta
+    },
+    approachSection{
+      eyebrow,
+      headline,
+      description,
+      backgroundImage,
+      cta,
+      steps[]{_key, label, title, body, highlighted}
+    },
+    expertiseSection{
+      eyebrow,
+      headline,
+      description,
+      services[]{_key, serviceKey, tabLabel, description, scopeItems, cta, expanded}
+    },
+    testimonials[]->{
+      _id,
+      quote,
+      clientName,
+      clientLocation,
+      projectSummary,
+      rating
+    }
+  },
+  "siteSettings": *[_id == "siteSettings"][0]{
+    phone,
+    email,
+    officeLocation,
+    hours,
+    licenseNumber,
+    foundedYear,
+    socialLinks[]{_key, platform, url}
+  }
 }`;
 
-export interface LatestDocument {
+export interface SanityImage {
+	asset?: { _ref: string; _type: 'reference' };
+	hotspot?: { x: number; y: number; height: number; width: number };
+	crop?: { top: number; bottom: number; left: number; right: number };
+	alt?: string;
+}
+
+export interface CtaButton {
+	label: string;
+	href: string;
+}
+
+export interface HeroSection {
+	headline: string;
+	subheadline: string;
+	backgroundImage: SanityImage;
+	cta: CtaButton;
+	featuredProject: { eyebrow: string; title: string; href: string };
+}
+
+export interface CompanyPoint {
+	_key: string;
+	title: string;
+	body: string;
+}
+
+export interface CompanyTeaserSection {
+	eyebrow: string;
+	statement: string;
+	portraitImage: SanityImage;
+	portraitCaption: { name: string; role: string };
+	points: CompanyPoint[];
+	cta: CtaButton;
+}
+
+export interface ApproachStep {
+	_key: string;
+	label: string;
+	title: string;
+	body: string;
+	highlighted?: boolean;
+}
+
+export interface ApproachTeaserSection {
+	eyebrow: string;
+	headline: string;
+	description: string;
+	backgroundImage: SanityImage;
+	cta: CtaButton;
+	steps: ApproachStep[];
+}
+
+export type ServiceKey =
+	| 'new-construction'
+	| 'additions-adus'
+	| 'renovations-remodels'
+	| 'windows-siding'
+	| 'decks-outdoor-living'
+	| 'general-contracting';
+
+export interface ExpertiseTab {
+	_key: string;
+	serviceKey: ServiceKey;
+	tabLabel: string;
+	description?: string;
+	scopeItems?: string[];
+	cta?: CtaButton;
+	expanded?: boolean;
+}
+
+export interface ExpertiseTeaserSection {
+	eyebrow: string;
+	headline: string;
+	description: string;
+	services: ExpertiseTab[];
+}
+
+export interface Testimonial {
 	_id: string;
-	_type: string;
-	_updatedAt: string;
+	quote: string;
+	clientName: string;
+	clientLocation?: string;
+	projectSummary?: string;
+	rating: number;
+}
+
+export interface HomePage {
+	hero: HeroSection;
+	companySection: CompanyTeaserSection;
+	approachSection: ApproachTeaserSection;
+	expertiseSection: ExpertiseTeaserSection;
+	testimonials: Testimonial[];
+}
+
+export interface SocialLink {
+	_key: string;
+	platform: string;
+	url: string;
+}
+
+export interface SiteSettings {
+	phone: string;
+	email: string;
+	officeLocation: string;
+	hours?: string;
+	licenseNumber: string;
+	foundedYear: number;
+	socialLinks?: SocialLink[];
+}
+
+export interface HomePageQueryResult {
+	homePage: HomePage | null;
+	siteSettings: SiteSettings | null;
 }

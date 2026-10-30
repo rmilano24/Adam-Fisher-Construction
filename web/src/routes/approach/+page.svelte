@@ -3,6 +3,7 @@
 	import Nav from '$lib/components/Nav.svelte';
 	import Testimonial from '$lib/components/Testimonial.svelte';
 	import Footer from '$lib/components/Footer.svelte';
+	import { placeholderTestimonials } from '$lib/data/placeholderTestimonials';
 
 	const steps = [
 		{
@@ -126,7 +127,7 @@
 		</div>
 	</section>
 
-	<Testimonial />
+	<Testimonial testimonials={placeholderTestimonials} />
 
 	<Footer />
 </BlueprintFrame>

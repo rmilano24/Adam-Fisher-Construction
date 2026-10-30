@@ -1,3 +1,11 @@
+/* Pins @sanity/ui's CSS layers below Tailwind's in the cascade order.
+   @sanity/ui ships `@layer sui.global { *{margin:0;padding:0;border:0...} }`,
+   pulled in transitively by @sanity/sveltekit's useQuery/visual-editing code.
+   Whichever stylesheet's @layer statement runs first fixes the priority order,
+   so declaring these names here — before Tailwind's own @layer statement below
+   — keeps Sanity's reset from ever outranking our utilities. */
+@layer sui, sui.global;
+
 @import 'tailwindcss';
 @import '@fontsource/geist-mono/400.css';
 @import '@fontsource/geist-mono/500.css';

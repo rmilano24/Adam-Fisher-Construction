@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { useQuery } from '@sanity/sveltekit';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
 	import Hero from '$lib/components/Hero.svelte';
@@ -7,14 +8,24 @@
 	import Expertise from '$lib/components/Expertise.svelte';
 	import Testimonial from '$lib/components/Testimonial.svelte';
 	import Footer from '$lib/components/Footer.svelte';
+	import type { HomePageQueryResult } from '$lib/sanity/queries';
+	import type { PageProps } from './$types';
+
+	const { data }: PageProps = $props();
+	const query = $derived(useQuery<HomePageQueryResult>(data));
+	const result = $derived($query.data);
+	const homePage = $derived(result?.homePage);
+	const siteSettings = $derived(result?.siteSettings);
 </script>
 
 <BlueprintFrame>
 	<Nav />
-	<Hero />
-	<Company />
-	<Approach />
-	<Expertise />
-	<Testimonial />
+	{#if homePage}
+		<Hero hero={homePage.hero} {siteSettings} />
+		<Company section={homePage.companySection} />
+		<Approach section={homePage.approachSection} />
+		<Expertise section={homePage.expertiseSection} />
+		<Testimonial testimonials={homePage.testimonials} />
+	{/if}
 	<Footer />
 </BlueprintFrame>
