@@ -1,0 +1,120 @@
+@import 'tailwindcss';
+@import '@fontsource/geist-mono/400.css';
+@import '@fontsource/geist-mono/500.css';
+@import '@fontsource/geist-mono/600.css';
+
+@theme {
+	/* Colors — mirrors Paper design tokens 1:1 */
+	--color-ground: #efefe4;
+	--color-surface: #ecece0;
+	--color-surface-raised: #f5f5ec;
+	--color-surface-hover: #e4e4d7;
+	--color-surface-stack-1: #e5e5d9;
+	--color-surface-stack-2: #deded1;
+	--color-placeholder: #dcdccf;
+	--color-ink: #000000;
+	--color-graphite: #1c1c1c;
+	--color-body: #4a4a46;
+	--color-muted: #6b6b66;
+	--color-subtle: #a3a39d;
+	--color-line: #b3b3af;
+	--color-tick: #d6d6d1;
+	--color-signal: #aa0000;
+	--color-on-signal: #ffffff;
+
+	/* Fonts */
+	--font-sans: system-ui, sans-serif;
+	--font-mono: 'Geist Mono', monospace;
+
+	/* Font sizes — Paper's scale diverges from Tailwind defaults from 3xl up */
+	--text-3xs: 10px;
+	--text-2xs: 11px;
+	--text-xs: 12px;
+	--text-sm: 14px;
+	--text-md: 15px;
+	--text-base: 16px;
+	--text-lg: 18px;
+	--text-xl: 20px;
+	--text-2xl: 24px;
+	--text-3xl: 28px;
+	--text-4xl: 32px;
+	--text-5xl: 40px;
+	--text-6xl: 48px;
+	--text-7xl: 64px;
+	--text-8xl: 72px;
+
+	--font-weight-regular: 400;
+	--font-weight-medium: 500;
+	--font-weight-semibold: 600;
+
+	--tracking-tightest: -0.04em;
+	--tracking-tighter: -0.03em;
+	--tracking-tight: -0.01em;
+	--tracking-normal: 0em;
+	--tracking-wide: 0.02em;
+	--tracking-wider: 0.12em;
+	--tracking-widest: 0.18em;
+
+	--leading-12: 12px;
+	--leading-14: 14px;
+	--leading-16: 16px;
+	--leading-18: 18px;
+	--leading-20: 20px;
+	--leading-22: 22px;
+	--leading-24: 24px;
+	--leading-26: 26px;
+	--leading-28: 28px;
+	--leading-32: 32px;
+	--leading-36: 36px;
+	--leading-40: 40px;
+	--leading-44: 44px;
+	--leading-48: 48px;
+	--leading-50: 50px;
+	--leading-64: 64px;
+	--leading-72: 72px;
+
+	--opacity-scrim: 50%;
+	--opacity-dashed: 60%;
+
+	--breakpoint-mobile: 390px;
+	--breakpoint-desktop: 1440px;
+
+	/* Named spacing — the default 4px-based numeric scale (spacing-1..20)
+	   already matches Paper's token values exactly, so only named sizes
+	   need adding here. These live in the spacing namespace so w-*, p-*,
+	   gap-*, etc. all pick them up, matching Paper's own Tailwind export. */
+	--spacing-rail-mobile: 12px;
+	--spacing-rail: 24px;
+	--spacing-nav-mobile: 60px;
+	--spacing-nav: 80px;
+	--spacing-copy: 470px;
+	--spacing-col: 519px;
+	--spacing-drawer: 640px;
+	--spacing-sheet: 1392px;
+
+	--radius-none: 0px;
+}
+
+body {
+	background-color: var(--color-ground);
+	color: var(--color-body);
+}
+
+/* Safety net: Tailwind v4's border utilities set border-style via the
+   custom property --tw-border-style, registered through a @property rule
+   gated behind a fragile @supports feature-detection query. In browsers
+   where that query doesn't resolve as intended, --tw-border-style stays
+   unset and every border utility silently computes to border-style: none
+   (border-width stays set, but nothing renders). These unlayered rules
+   always win the cascade over Tailwind's @layer utilities, so they fix
+   borders regardless of whether that detection succeeds. */
+.border-t,
+.border-r,
+.border-b,
+.border-l {
+	border-style: solid;
+}
+
+.border-dashed {
+	border-style: dashed;
+}
