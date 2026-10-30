@@ -17,10 +17,12 @@
 		"@sveltejs/vite-plugin-svelte": "^7.2.0",
 		"@tailwindcss/vite": "^4.3.0",
 		"@types/node": "^26.6.6",
+		"cn": "^0.5.1",
 		"svelte": "^5.57.1",
 		"svelte-check": "^4.6.0",
 		"tailwindcss": "^4.3.0",
 		"typescript": "^6.0.3",
+		"vaul-svelte": "^1.0.0-next.7",
 		"vite": "^8.3.0"
 	},
 	"imports": {
@@ -32,6 +34,7 @@
 		"@portabletext/svelte": "^4.0.0",
 		"@sanity/image-url": "^2.1.1",
 		"@sanity/sveltekit": "^2.2.0",
+		"bits-ui": "^2.20.2",
 		"gsap": "^3.15.0"
 	}
 }

@@ -1,4 +1,6 @@
 <script lang="ts">
+	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
+
 	let { current = undefined }: { current?: 'expertise' | 'projects' | 'approach' | 'company' } =
 		$props();
 
@@ -63,10 +65,15 @@
 		</a>
 	{/each}
 
-	<a
-		href="/contact"
-		class="flex items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide text-signal hover:bg-surface-hover"
-	>
-		LET'S TALK
-	</a>
+	<ContactDrawer>
+		{#snippet trigger(props)}
+			<button
+				type="button"
+				{...props}
+				class="flex items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide text-signal hover:bg-surface-hover"
+			>
+				LET'S TALK
+			</button>
+		{/snippet}
+	</ContactDrawer>
 </nav>
