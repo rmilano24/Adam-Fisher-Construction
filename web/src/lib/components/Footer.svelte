@@ -95,11 +95,13 @@
 				<button
 					type="button"
 					{...props}
-					class="flex w-[440px] shrink-0 cursor-pointer items-center justify-between px-6"
+					class="group flex w-[440px] shrink-0 cursor-pointer items-center justify-between px-6 hover:bg-signal"
 				>
-					<span class="text-base leading-5 font-regular text-signal">Start a project</span>
-					<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0">
-						<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
+					<span class="text-base leading-5 font-regular text-signal group-hover:text-on-signal">
+						Start a project
+					</span>
+					<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 text-signal group-hover:text-on-signal">
+						<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" />
 					</svg>
 				</button>
 			{/snippet}

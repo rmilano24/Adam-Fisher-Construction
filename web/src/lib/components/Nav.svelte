@@ -51,17 +51,15 @@
 	{#each links as link (link.href)}
 		<a
 			href={link.href}
-			class="group flex items-center border-l border-line px-[34px] text-sm leading-[18px] font-regular tracking-wide text-ink hover:bg-surface-hover"
+			class="group relative flex items-center border-l border-line px-[34px] text-sm leading-[18px] font-regular tracking-wide text-ink hover:bg-surface-hover"
 			class:bg-surface-hover={link.id === current}
 		>
-			<span class="flex items-center gap-2.5">
-				<span
-					class="size-[7px] shrink-0 rounded-full {link.id === current
-						? 'bg-signal'
-						: 'hidden bg-graphite group-hover:inline-block'}"
-				></span>
-				{link.label.toUpperCase()}
-			</span>
+			<span
+				class="absolute top-1/2 left-4 size-2 -translate-y-1/2 {link.id === current
+					? 'bg-signal'
+					: 'bg-graphite opacity-0 group-hover:opacity-100'}"
+			></span>
+			{link.label.toUpperCase()}
 		</a>
 	{/each}
 
@@ -70,7 +68,7 @@
 			<button
 				type="button"
 				{...props}
-				class="flex cursor-pointer items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide text-signal hover:bg-surface-hover"
+				class="flex cursor-pointer items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide text-signal hover:bg-signal hover:text-on-signal"
 			>
 				LET'S TALK
 			</button>

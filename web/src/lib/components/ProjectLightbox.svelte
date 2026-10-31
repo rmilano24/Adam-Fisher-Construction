@@ -84,7 +84,7 @@
 			</div>
 
 			<div
-				class="relative h-[700px] w-[1050px] max-w-full shrink-0 bg-[#2A2A28] bg-cover bg-center"
+				class="relative aspect-[3/2] w-full max-h-full max-w-[1050px] min-h-0 min-w-0 bg-[#2A2A28] bg-cover bg-center"
 				style={current ? `background-image: url('${current}')` : undefined}
 			>
 				<svg width="13" height="13" viewBox="0 0 13 13" class="absolute -top-5 -left-5 shrink-0">
