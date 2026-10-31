@@ -54,7 +54,8 @@ export interface SanityImage {
 
 export interface CtaButton {
 	label: string;
-	href: string;
+	actionType: 'link' | 'drawer';
+	href?: string;
 }
 
 export interface HeroSection {

@@ -70,7 +70,7 @@
 			<button
 				type="button"
 				{...props}
-				class="flex items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide text-signal hover:bg-surface-hover"
+				class="flex cursor-pointer items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide text-signal hover:bg-surface-hover"
 			>
 				LET'S TALK
 			</button>

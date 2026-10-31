@@ -95,7 +95,7 @@
 				<button
 					type="button"
 					{...props}
-					class="flex w-[440px] shrink-0 items-center justify-between px-6"
+					class="flex w-[440px] shrink-0 cursor-pointer items-center justify-between px-6"
 				>
 					<span class="text-base leading-5 font-regular text-signal">Start a project</span>
 					<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0">

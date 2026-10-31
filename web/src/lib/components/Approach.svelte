@@ -10,6 +10,11 @@
 			: undefined
 	);
 	const steps = $derived(section.steps ?? []);
+
+	const rulerWidth = 1342;
+	const segmentWidth = $derived(steps.length > 0 ? rulerWidth / steps.length : rulerWidth);
+	const dividerPositions = $derived(Array.from({ length: steps.length + 1 }, (_, i) => i * segmentWidth));
+	const highlightedIndex = $derived(steps.findIndex((step) => step.highlighted));
 </script>
 
 <section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
@@ -53,10 +58,23 @@
 						<rect x="0" y="20" width="1" height="8" fill="#c9c9c0" />
 					</pattern>
 				</defs>
-				<rect width="1342" height="28" fill="url(#ruler-tick)" />
-				<path d="M0 27.5H1342" stroke="var(--color-graphite)" />
-				<path d="M0.5 4V28M224 4V28M447 4V28M671 4V28M894 4V28M1118 4V28M1341.5 4V28" stroke="var(--color-graphite)" />
-				<rect x="0" y="24" width="224" height="4" fill="var(--color-signal)" />
+				<rect width={rulerWidth} height="28" fill="url(#ruler-tick)" />
+				<path d="M0 27.5H{rulerWidth}" stroke="var(--color-graphite)" />
+				{#each dividerPositions as pos (pos)}
+					<path
+						d="M{pos === 0 ? 0.5 : pos === rulerWidth ? pos - 0.5 : pos} 4V28"
+						stroke="var(--color-graphite)"
+					/>
+				{/each}
+				{#if highlightedIndex !== -1}
+					<rect
+						x={highlightedIndex * segmentWidth}
+						y="24"
+						width={segmentWidth}
+						height="4"
+						fill="var(--color-signal)"
+					/>
+				{/if}
 			</svg>
 		</div>
 

@@ -148,7 +148,7 @@
 
 				<ContactDrawer>
 					{#snippet trigger(props)}
-						<button type="button" {...props} class="flex h-[52px] w-fit shrink-0 bg-signal">
+						<button type="button" {...props} class="flex h-[52px] w-fit shrink-0 cursor-pointer bg-signal">
 							<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-white">
 								START A PROJECT LIKE THIS
 							</span>

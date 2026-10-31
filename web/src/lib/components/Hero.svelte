@@ -3,6 +3,7 @@
 	import { onMount } from 'svelte';
 	import { urlFor } from '$lib/sanity/image';
 	import type { HeroSection, SiteSettings } from '$lib/sanity/queries';
+	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 
 	let { hero, siteSettings }: { hero: HeroSection; siteSettings?: SiteSettings | null } =
 		$props();
@@ -57,17 +58,30 @@
 				{hero.subheadline}
 			</div>
 			{#if hero.cta}
+				{#snippet ctaContent()}
+					<span class="flex items-center pr-5 pl-[17px] text-sm leading-[18px] font-medium tracking-wide text-on-signal">
+						{hero.cta.label}
+					</span>
+					<span class="flex w-[54px] shrink-0 items-center justify-center border-l border-dashed border-on-signal/dashed">
+						<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
+							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+						</svg>
+					</span>
+				{/snippet}
 				<div bind:this={cta}>
-					<a href={hero.cta.href} class="flex h-[52px] w-fit shrink-0 bg-signal">
-						<span class="flex items-center pr-5 pl-[17px] text-sm leading-[18px] font-medium tracking-wide text-on-signal">
-							{hero.cta.label}
-						</span>
-						<span class="flex w-[54px] shrink-0 items-center justify-center border-l border-dashed border-on-signal/dashed">
-							<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
-								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
-							</svg>
-						</span>
-					</a>
+					{#if hero.cta.actionType === 'drawer'}
+						<ContactDrawer>
+							{#snippet trigger(props)}
+								<button type="button" {...props} class="flex h-[52px] w-fit shrink-0 cursor-pointer bg-signal">
+									{@render ctaContent()}
+								</button>
+							{/snippet}
+						</ContactDrawer>
+					{:else}
+						<a href={hero.cta.href} class="flex h-[52px] w-fit shrink-0 bg-signal">
+							{@render ctaContent()}
+						</a>
+					{/if}
 				</div>
 			{/if}
 		</div>
