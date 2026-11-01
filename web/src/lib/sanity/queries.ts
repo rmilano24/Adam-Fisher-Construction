@@ -45,6 +45,18 @@ export const homePageQuery = groq`{
   }
 }`;
 
+export const expertisePageQuery = groq`{
+  "expertisePage": *[_id == "expertisePage"][0]{
+    eyebrow,
+    headline,
+    description,
+    cta,
+    photo,
+    overview{eyebrow, body},
+    services[]{_key, serviceKey, category, navLabel, title, description, bullets}
+  }
+}`;
+
 export interface SanityImage {
 	asset?: { _ref: string; _type: 'reference' };
 	hotspot?: { x: number; y: number; height: number; width: number };
@@ -159,4 +171,28 @@ export interface SiteSettings {
 export interface HomePageQueryResult {
 	homePage: HomePage | null;
 	siteSettings: SiteSettings | null;
+}
+
+export interface ExpertiseServiceTile {
+	_key: string;
+	serviceKey: ServiceKey;
+	category: string;
+	navLabel?: string;
+	title: string;
+	description: string;
+	bullets: string[];
+}
+
+export interface ExpertisePage {
+	eyebrow: string;
+	headline: string;
+	description: string;
+	cta: CtaButton;
+	photo: SanityImage;
+	overview: { eyebrow: string; body: string };
+	services: ExpertiseServiceTile[];
+}
+
+export interface ExpertisePageQueryResult {
+	expertisePage: ExpertisePage | null;
 }

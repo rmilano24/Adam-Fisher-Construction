@@ -1,7 +1,7 @@
 <script lang="ts">
 	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 
-	const navItems = ['Expertise', 'Projects', 'Approach', 'Company'];
+	const navItems = ['Expertise', 'Projects', 'Approach', 'Company', 'Contact'];
 	const contactRows = [
 		{ label: 'PHONE', value: '(831) 566-8014' },
 		{ label: 'EMAIL', value: 'adam@adamfisherconstruction.com' },

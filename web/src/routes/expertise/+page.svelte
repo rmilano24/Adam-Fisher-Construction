@@ -1,158 +1,133 @@
 <script lang="ts">
+	import { useQuery } from '@sanity/sveltekit';
+	import { urlFor } from '$lib/sanity/image';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
+	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 	import ServiceTile from '$lib/components/expertise/ServiceTile.svelte';
 	import ServiceIcon from '$lib/components/expertise/ServiceIcon.svelte';
-	import type { ServiceKey } from '$lib/sanity/queries';
+	import type { ExpertisePageQueryResult } from '$lib/sanity/queries';
+	import type { PageProps } from './$types';
 
-	const subnav = [
-		{ label: 'New Construction', href: '#new-construction' },
-		{ label: 'Additions + ADUs', href: '#additions-adus' },
-		{ label: 'Renovations + Remodels', href: '#renovations-remodels' },
-		{ label: 'Windows + Siding', href: '#windows-siding' },
-		{ label: 'Decks + Outdoor Living', href: '#decks-outdoor-living' },
-		{ label: 'General Contracting', href: '#general-contracting' }
-	];
+	const { data }: PageProps = $props();
+	const query = $derived(useQuery<ExpertisePageQueryResult>(data));
+	const result = $derived($query.data);
+	const expertisePage = $derived(result?.expertisePage);
+	const services = $derived(expertisePage?.services ?? []);
 
-	const services: {
-		id: ServiceKey;
-		category: string;
-		title: string;
-		description: string;
-		bullets: string[];
-	}[] = [
-		{
-			id: 'new-construction',
-			category: 'GROUND UP',
-			title: 'New Construction',
-			description:
-				'Ground-up custom homes built to your plans, engineered and finished with the same care from foundation to final walkthrough.',
-			bullets: ['GROUND-UP HOMES', 'CUSTOM FLOOR PLANS', 'PERMITTING + ENGINEERING', 'FOUNDATION TO FINISH']
-		},
-		{
-			id: 'additions-adus',
-			category: 'MORE SPACE',
-			title: 'Additions + ADUs',
-			description:
-				"More space without moving — second-story additions, in-law suites and detached ADUs designed to match your home's character.",
-			bullets: ['SECOND-STORY ADDITIONS', 'DETACHED ADUS', 'IN-LAW SUITES', 'SEAMLESS TIE-INS']
-		},
-		{
-			id: 'renovations-remodels',
-			category: 'REFRESH',
-			title: 'Renovations + Remodels',
-			description:
-				'Thoughtful updates that improve the way your home looks, functions and feels — from a focused room refresh to a complete home remodel.',
-			bullets: ['KITCHENS + BATHS', 'WHOLE-HOME REMODELS', 'LAYOUT + STRUCTURAL CHANGES', 'DESIGN-BUILD SUPPORT']
-		},
-		{
-			id: 'windows-siding',
-			category: 'EXTERIOR',
-			title: 'Windows + Siding',
-			description:
-				'Energy-efficient windows and durable siding systems that protect your home and sharpen its curb appeal.',
-			bullets: ['WINDOW REPLACEMENT', 'SIDING + TRIM', 'WEATHERPROOFING', 'EXTERIOR REFRESH']
-		},
-		{
-			id: 'decks-outdoor-living',
-			category: 'OUTDOORS',
-			title: 'Decks + Outdoor Living',
-			description:
-				'Decks, patios and outdoor structures built to hold up to the coast and bring the whole family outside.',
-			bullets: ['DECKS + PATIOS', 'PERGOLAS + COVERS', 'OUTDOOR KITCHENS', 'COASTAL-GRADE MATERIALS']
-		},
-		{
-			id: 'general-contracting',
-			category: 'OVERSIGHT',
-			title: 'General Contracting + Project Management',
-			description:
-				'Licensed oversight of every trade, schedule and inspection — so your project moves forward without surprises.',
-			bullets: [
-				'LICENSED GENERAL CONTRACTING',
-				'SUBCONTRACTOR MANAGEMENT',
-				'SCHEDULING + BUDGETING',
-				'PERMIT + INSPECTION COORDINATION'
-			]
-		}
-	];
+	const photoUrl = $derived(
+		expertisePage?.photo?.asset ? urlFor(expertisePage.photo).width(1920).quality(80).url() : undefined
+	);
 </script>
 
 <BlueprintFrame>
 	<Nav current="expertise" />
 
-	<div class="flex border-b border-line text-xs leading-[16px] antialiased">
-		{#each subnav as item (item.href)}
-			<a
-				href={item.href}
-				class="group flex h-14 grow basis-0 items-center border-r border-line px-6 text-sm leading-[18px] font-regular text-ink hover:bg-surface-hover"
-			>
-				{item.label}
-			</a>
-		{/each}
-		<a
-			href="/contact"
-			class="flex h-14 w-[260px] shrink-0 items-center justify-between px-6 text-sm leading-[18px] font-regular text-signal hover:bg-surface-hover"
-		>
-			START A PROJECT
-			<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0">
-				<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
-			</svg>
-		</a>
-	</div>
-
-	<section class="flex items-end justify-between border-b border-line px-6 py-8 text-xs leading-[16px] antialiased">
-		<div class="flex flex-col gap-5">
-			<div class="flex items-center gap-2.5">
-				<div class="size-2 shrink-0 bg-graphite"></div>
-				<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
-					EXPERTISE
-				</div>
-			</div>
-			<div class="text-8xl leading-[64px] font-semibold tracking-tightest text-ink">Expertise</div>
-		</div>
-		<div class="w-[440px] shrink-0 text-lg leading-[27px] font-regular text-ink">
-			Remodels, additions, ADUs, decks and new homes — with Adam personally overseeing every phase
-			of your project.
-		</div>
-	</section>
-
-	<section class="flex h-[480px] shrink-0 border-b border-line text-xs leading-[16px] antialiased">
-		<div class="relative grow basis-0 overflow-clip border-r border-line">
-			<img src="/images/team-photo.jpg" alt="Adam Fisher Construction crew on a job site" class="h-full w-full object-cover" />
-		</div>
-		<div class="flex w-drawer shrink-0 flex-col justify-between px-8 py-8">
-			<div class="flex items-center gap-2.5">
-				<div class="size-2 shrink-0 bg-graphite"></div>
-				<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
-					OVERVIEW
-				</div>
-			</div>
-			<div class="text-2xl leading-8 font-regular tracking-tight text-ink">
-				Over 20 years building and remodeling homes across Santa Cruz County, Adam Fisher
-				Construction leads every project personally — from the first walkthrough to the final
-				inspection — so nothing gets lost between the plans and the people doing the work.
-			</div>
-		</div>
-	</section>
-
-	<section class="flex flex-wrap border-b border-line">
-		{#each services as service, i (service.id)}
-			<div id={service.id} class="flex w-1/3 flex-col" class:border-b={i < 3} class:border-line={i < 3}>
-				<ServiceTile
-					category={service.category}
-					title={service.title}
-					description={service.description}
-					bullets={service.bullets}
-					border={(i + 1) % 3 !== 0}
+	{#if expertisePage}
+		<div class="flex h-19 border-b border-line text-xs leading-[16px] antialiased">
+			{#each services as service (service._key)}
+				<a
+					href="#{service.serviceKey}"
+					class="group flex min-w-0 grow basis-0 items-center border-r border-line px-4 hover:bg-surface-hover"
 				>
-					{#snippet icon()}
-						<ServiceIcon serviceKey={service.id} class="block h-full w-full" />
-					{/snippet}
-				</ServiceTile>
+					<div class="flex min-w-0 flex-col gap-2">
+						<div class="flex items-center gap-2">
+							<span class="size-[6px] shrink-0 bg-graphite"></span>
+							<span class="text-2xs leading-[14px] font-medium tracking-[0.12em] text-muted uppercase font-mono">
+								{service.category}
+							</span>
+						</div>
+						<div class="truncate text-md leading-5 tracking-tight text-ink">
+							{service.navLabel ?? service.title}
+						</div>
+					</div>
+				</a>
+			{/each}
+			{#if expertisePage.cta}
+				{#snippet ctaContent()}
+					<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-wide text-on-signal">
+						{expertisePage.cta.label}
+					</span>
+					<span class="flex w-16 shrink-0 items-center justify-center border-l border-on-signal/dashed">
+						<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
+							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+						</svg>
+					</span>
+				{/snippet}
+				{#if expertisePage.cta.actionType === 'drawer'}
+					<ContactDrawer>
+						{#snippet trigger(props)}
+							<button type="button" {...props} class="flex shrink-0 cursor-pointer bg-signal">
+								{@render ctaContent()}
+							</button>
+						{/snippet}
+					</ContactDrawer>
+				{:else}
+					<a href={expertisePage.cta.href} class="flex shrink-0 bg-signal">
+						{@render ctaContent()}
+					</a>
+				{/if}
+			{/if}
+		</div>
+
+		<section class="flex items-end justify-between border-b border-line px-6 pt-10 pb-8 text-xs leading-[16px] antialiased">
+			<div class="flex flex-col gap-6">
+				<div class="flex items-center gap-2.5">
+					<div class="size-2 shrink-0 bg-graphite"></div>
+					<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
+						{expertisePage.eyebrow}
+					</div>
+				</div>
+				<div class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink">
+					{expertisePage.headline}
+				</div>
 			</div>
-		{/each}
-	</section>
+			<div class="w-[440px] shrink-0 pb-1.5 text-xl leading-[30px] tracking-tight text-graphite">
+				{expertisePage.description}
+			</div>
+		</section>
+
+		<section
+			class="relative h-[800px] shrink-0 overflow-clip border-t border-b border-line bg-placeholder bg-cover bg-center"
+			style={photoUrl ? `background-image: url('${photoUrl}')` : undefined}
+		>
+			<div class="absolute bottom-0 left-0 flex w-drawer flex-col gap-5 border-t border-r border-line bg-surface px-6 pt-7 pb-8">
+				<div class="flex items-center gap-2.5">
+					<div class="size-2 shrink-0 bg-graphite"></div>
+					<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
+						{expertisePage.overview.eyebrow}
+					</div>
+				</div>
+				<div class="text-2xl leading-8 tracking-[-0.02em] text-ink">
+					{expertisePage.overview.body}
+				</div>
+			</div>
+		</section>
+
+		<section class="flex flex-wrap border-b border-line">
+			{#each services as service, i (service._key)}
+				<div
+					id={service.serviceKey}
+					class="flex w-1/3 flex-col"
+					class:border-b={i < services.length - 3}
+					class:border-line={i < services.length - 3}
+				>
+					<ServiceTile
+						category={service.category}
+						title={service.title}
+						description={service.description}
+						bullets={service.bullets}
+						border={(i + 1) % 3 !== 0}
+					>
+						{#snippet icon()}
+							<ServiceIcon serviceKey={service.serviceKey} class="block h-full w-full" />
+						{/snippet}
+					</ServiceTile>
+				</div>
+			{/each}
+		</section>
+	{/if}
 
 	<Footer />
 </BlueprintFrame>

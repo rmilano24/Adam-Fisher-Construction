@@ -19,21 +19,45 @@
 </script>
 
 <div
-	class="flex min-w-0 grow basis-0 flex-col"
+	class="group flex min-w-0 grow basis-0 flex-col transition-colors duration-300 hover:bg-surface-raised"
 	class:border-r={border}
 	class:border-line={border}
 >
-	<div class="flex h-14 shrink-0 items-center justify-between border-b border-dashed border-line px-6">
-		<div class="text-xs leading-4 font-medium tracking-[0.08em] text-graphite font-mono">
+	<div class="flex h-14 shrink-0 items-center gap-2.5 border-b border-dashed border-line px-6">
+		<span
+			class="size-[7px] shrink-0 bg-signal opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+		></span>
+		<span
+			class="text-xs leading-4 font-medium tracking-[0.08em] text-graphite font-mono transition-colors duration-300 group-hover:text-ink"
+		>
 			{category}
-		</div>
-		<svg width="14" height="14" viewBox="0 0 16 16" class="shrink-0">
-			<path d="M3 13L13 3M5 3h8v8" fill="none" stroke="#A3A39D" stroke-width="1.4" />
-		</svg>
+		</span>
 	</div>
 
-	<div class="flex h-[340px] shrink-0 items-center justify-center overflow-clip border-b border-dashed border-line opacity-60 grayscale">
-		{@render icon()}
+	<div class="relative flex h-[340px] shrink-0 items-center justify-center overflow-clip border-b border-dashed border-line">
+		<svg
+			viewBox="0 0 463 340"
+			class="absolute inset-0 h-full w-full opacity-0 transition-opacity duration-300 group-hover:opacity-60"
+		>
+			<path
+				d="M31 0V340M71 0V340M111 0V340M151 0V340M191 0V340M231 0V340M271 0V340M311 0V340M351 0V340M391 0V340M431 0V340M0 10H463M0 50H463M0 90H463M0 130H463M0 170H463M0 210H463M0 250H463M0 290H463M0 330H463"
+				fill="none"
+				stroke="#D6D6D1"
+			/>
+		</svg>
+		<div class="h-full w-full opacity-60 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0">
+			{@render icon()}
+		</div>
+		<svg
+			viewBox="0 0 463 340"
+			class="pointer-events-none absolute inset-0 h-full w-full opacity-0 transition-opacity duration-300 group-hover:opacity-100"
+		>
+			<path
+				d="M16 24H32M24 16V32M431 24H447M439 16V32M16 316H32M24 308V324M431 316H447M439 308V324"
+				fill="none"
+				stroke="#6B6B66"
+			/>
+		</svg>
 	</div>
 
 	<div class="flex flex-col gap-7 px-6 pt-7 pb-9">
