@@ -57,6 +57,50 @@ export const expertisePageQuery = groq`{
   }
 }`;
 
+export const projectsPageQuery = groq`{
+  "projectsPage": *[_id == "projectsPage"][0]{
+    eyebrow,
+    headline,
+    description,
+    galleryPhotos[]{_key, photo{..., "aspectRatio": asset->metadata.dimensions.aspectRatio}, caption, category}
+  },
+  "projects": *[_type == "project"] | order(featured desc, _createdAt asc) {
+    _id,
+    name,
+    "slug": slug.current,
+    category,
+    scopeLabel,
+    status,
+    summary,
+    featured,
+    location,
+    heroPhoto
+  }
+}`;
+
+export const projectQuery = groq`{
+  "project": *[_type == "project" && slug.current == $slug][0]{
+    _id,
+    name,
+    "slug": slug.current,
+    category,
+    scopeLabel,
+    status,
+    summary,
+    location,
+    size,
+    duration,
+    heroPhoto,
+    challenge,
+    solution,
+    servicesProvided,
+    gallery[]{_key, room, photo{..., "aspectRatio": asset->metadata.dimensions.aspectRatio}},
+    beforePhoto,
+    afterPhoto,
+    testimonial
+  }
+}`;
+
 export interface SanityImage {
 	asset?: { _ref: string; _type: 'reference' };
 	hotspot?: { x: number; y: number; height: number; width: number };
@@ -195,4 +239,81 @@ export interface ExpertisePage {
 
 export interface ExpertisePageQueryResult {
 	expertisePage: ExpertisePage | null;
+}
+
+export type ProjectCategory =
+	| 'new-construction'
+	| 'additions-adus'
+	| 'remodels'
+	| 'structural-exterior'
+	| 'decks-outdoor'
+	| 'interiors';
+
+export const PROJECT_CATEGORIES: { label: string; value: ProjectCategory }[] = [
+	{ label: 'New construction', value: 'new-construction' },
+	{ label: 'Additions + ADUs', value: 'additions-adus' },
+	{ label: 'Remodels', value: 'remodels' },
+	{ label: 'Structural + exterior', value: 'structural-exterior' },
+	{ label: 'Decks + outdoor', value: 'decks-outdoor' },
+	{ label: 'Interiors', value: 'interiors' }
+];
+
+export interface GalleryPhoto {
+	_key: string;
+	room: string;
+	photo?: SanityImage & { aspectRatio?: number };
+}
+
+export interface ProjectTestimonial {
+	quote: string;
+	homeownerName: string;
+	locationLine: string;
+}
+
+export interface ProjectSummary {
+	_id: string;
+	name: string;
+	slug: string;
+	category: ProjectCategory;
+	scopeLabel: string;
+	status: string;
+	summary: string;
+	featured?: boolean;
+	location: string;
+	heroPhoto: SanityImage;
+}
+
+export interface Project extends ProjectSummary {
+	size?: string;
+	duration?: string;
+	challenge?: string;
+	solution?: string;
+	servicesProvided?: string[];
+	gallery: GalleryPhoto[];
+	beforePhoto?: SanityImage;
+	afterPhoto?: SanityImage;
+	testimonial?: ProjectTestimonial;
+}
+
+export interface GridPhoto {
+	_key: string;
+	photo: SanityImage & { aspectRatio?: number };
+	caption?: string;
+	category: ProjectCategory;
+}
+
+export interface ProjectsPage {
+	eyebrow: string;
+	headline: string;
+	description: string;
+	galleryPhotos: GridPhoto[];
+}
+
+export interface ProjectsPageQueryResult {
+	projectsPage: ProjectsPage | null;
+	projects: ProjectSummary[];
+}
+
+export interface ProjectQueryResult {
+	project: Project | null;
 }

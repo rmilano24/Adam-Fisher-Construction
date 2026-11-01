@@ -1,6 +1,8 @@
 <script lang="ts">
 	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 
+	let { border = false }: { border?: boolean } = $props();
+
 	const navItems = ['Expertise', 'Projects', 'Approach', 'Company', 'Contact'];
 	const contactRows = [
 		{ label: 'PHONE', value: '(831) 566-8014' },
@@ -12,7 +14,11 @@
 	const year = new Date().getFullYear();
 </script>
 
-<footer class="flex flex-col text-xs leading-[16px] antialiased">
+<footer
+	class="flex flex-col text-xs leading-[16px] antialiased"
+	class:border-t={border}
+	class:border-line={border}
+>
 	<div class="flex h-[540px] shrink-0">
 		<div class="relative grow basis-0 overflow-clip border-r border-line">
 			<div class="absolute top-[156px] left-[96px] h-[189px] w-[320px]">

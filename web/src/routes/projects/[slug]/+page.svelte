@@ -1,0 +1,412 @@
+<script lang="ts">
+	import { useQuery } from '@sanity/sveltekit';
+	import { urlFor } from '$lib/sanity/image';
+	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
+	import Nav from '$lib/components/Nav.svelte';
+	import Footer from '$lib/components/Footer.svelte';
+	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
+	import ProjectLightbox from '$lib/components/ProjectLightbox.svelte';
+	import type { GalleryPhoto, ProjectQueryResult } from '$lib/sanity/queries';
+	import type { PageProps } from './$types';
+
+	const { data }: PageProps = $props();
+	const query = $derived(useQuery<ProjectQueryResult>(data));
+	const result = $derived($query.data);
+	const project = $derived(result?.project);
+
+	const details = $derived(
+		project
+			? [
+					{ label: 'LOCATION', value: project.location },
+					{ label: 'SCOPE', value: project.scopeLabel },
+					...(project.size ? [{ label: 'SIZE', value: project.size }] : []),
+					...(project.duration ? [{ label: 'DURATION', value: project.duration }] : [])
+				]
+			: []
+	);
+
+	const heroPhotoUrl = $derived(
+		project?.heroPhoto?.asset ? urlFor(project.heroPhoto).width(1600).quality(80).url() : undefined
+	);
+
+	const columns = $derived.by(() => {
+		const cols: GalleryPhoto[][] = [[], [], []];
+		(project?.gallery ?? []).forEach((photo, i) => cols[i % 3].push(photo));
+		return cols;
+	});
+
+	const realPhotos = $derived(
+		(project?.gallery ?? []).filter(
+			(p): p is GalleryPhoto & { photo: NonNullable<GalleryPhoto['photo']> } => Boolean(p.photo?.asset)
+		)
+	);
+
+	let lightboxOpen = $state(false);
+	let lightboxIndex = $state(0);
+
+	function openLightbox(photo: GalleryPhoto) {
+		const idx = realPhotos.findIndex((p) => p._key === photo._key);
+		if (idx === -1) return;
+		lightboxIndex = idx;
+		lightboxOpen = true;
+	}
+
+	const beforeUrl = $derived(
+		project?.beforePhoto?.asset ? urlFor(project.beforePhoto).width(1600).quality(80).url() : undefined
+	);
+	const afterUrl = $derived(
+		project?.afterPhoto?.asset ? urlFor(project.afterPhoto).width(1600).quality(80).url() : undefined
+	);
+	const showBeforeAfter = $derived(Boolean(beforeUrl && afterUrl));
+
+	let sliderPosition = $state(50);
+	let sliderTrack: HTMLDivElement | undefined = $state();
+	let dragging = $state(false);
+
+	function updateFromClientX(clientX: number) {
+		if (!sliderTrack) return;
+		const rect = sliderTrack.getBoundingClientRect();
+		const pct = ((clientX - rect.left) / rect.width) * 100;
+		sliderPosition = Math.min(100, Math.max(0, pct));
+	}
+
+	function onPointerDown(e: PointerEvent) {
+		dragging = true;
+		updateFromClientX(e.clientX);
+	}
+
+	function onPointerMove(e: PointerEvent) {
+		if (!dragging) return;
+		updateFromClientX(e.clientX);
+	}
+
+	function onPointerUp() {
+		dragging = false;
+	}
+
+	function onKeydown(e: KeyboardEvent) {
+		if (e.key === 'ArrowLeft') sliderPosition = Math.max(0, sliderPosition - 5);
+		if (e.key === 'ArrowRight') sliderPosition = Math.min(100, sliderPosition + 5);
+	}
+</script>
+
+<svelte:window onpointermove={onPointerMove} onpointerup={onPointerUp} />
+
+<BlueprintFrame>
+	<Nav current="projects" />
+
+	{#if project}
+		<div class="flex h-12 shrink-0 border-b border-line text-xs leading-[16px] antialiased">
+			<a href="/projects" class="flex items-center gap-3 border-r border-line px-6">
+				<svg width="14" height="10" viewBox="0 0 20 14" class="shrink-0">
+					<path d="M20 7H2M8 1L2 7l6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+				</svg>
+				<span class="text-sm leading-[18px] font-medium text-ink">All projects</span>
+			</a>
+			<div class="flex grow items-center gap-2.5 px-6">
+				<span class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
+					PROJECTS
+				</span>
+				<span class="text-2xs leading-[14px] font-medium tracking-wider text-subtle font-mono">/</span>
+				<span class="text-2xs leading-[14px] font-medium tracking-wider text-ink font-mono">
+					{project.name.toUpperCase()}
+				</span>
+			</div>
+		</div>
+
+		<section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
+			<div class="flex items-end justify-between gap-10 border-b border-line px-6 py-9">
+				<div class="flex flex-col gap-[22px]">
+					<div class="flex items-center gap-2.5">
+						<div class="size-2 shrink-0 bg-graphite"></div>
+						<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
+							PROJECT · {project.scopeLabel.toUpperCase()}
+						</div>
+					</div>
+					<div class="text-[104px] leading-[96px] font-semibold tracking-[-0.05em] text-ink">
+						{project.name}
+					</div>
+				</div>
+				<div class="w-[320px] shrink-0 pb-2 text-xl leading-[30px] text-body">
+					{project.summary}
+				</div>
+			</div>
+
+			<div class="flex">
+				<div class="flex w-col shrink-0 flex-col justify-between border-r border-line px-6 pt-7 pb-6">
+					<div class="flex flex-col gap-5">
+						<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
+							PROJECT DETAILS
+						</div>
+						<div class="flex flex-col border-t border-graphite">
+							{#each details as row (row.label)}
+								<div class="flex border-b border-line py-3.5">
+									<div class="w-[120px] shrink-0 text-2xs leading-[18px] font-medium tracking-wider text-muted font-mono">
+										{row.label}
+									</div>
+									<div class="text-md leading-[18px] text-ink">{row.value}</div>
+								</div>
+							{/each}
+							<div class="flex border-b border-line py-3.5">
+								<div class="w-[120px] shrink-0 text-2xs leading-[18px] font-medium tracking-wider text-muted font-mono">
+									STATUS
+								</div>
+								<div class="flex items-center gap-2">
+									<span class="size-[6px] shrink-0 bg-signal"></span>
+									<span class="text-md leading-[18px] text-ink">{project.status}</span>
+								</div>
+							</div>
+						</div>
+					</div>
+
+					<ContactDrawer>
+						{#snippet trigger(props)}
+							<button type="button" {...props} class="flex h-[52px] w-fit shrink-0 cursor-pointer bg-signal">
+								<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-white">
+									START A PROJECT LIKE THIS
+								</span>
+								<span class="flex w-[52px] shrink-0 items-center justify-center border-l border-dashed border-white/40">
+									<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+										<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+									</svg>
+								</span>
+							</button>
+						{/snippet}
+					</ContactDrawer>
+				</div>
+
+				<div class="flex min-w-0 grow basis-0 flex-col">
+					<div class="flex h-11 shrink-0 border-b border-line">
+						<div class="flex items-center gap-2 border-r border-line px-5">
+							<span class="size-[6px] shrink-0 bg-signal"></span>
+							<span class="text-3xs leading-[14px] font-medium tracking-wider text-ink font-mono">
+								{project.status.toUpperCase()}
+							</span>
+						</div>
+						<div class="min-w-0 grow basis-0"></div>
+					</div>
+					<div
+						class="min-h-[640px] grow basis-0 bg-placeholder bg-cover bg-[50%_45%]"
+						style={heroPhotoUrl ? `background-image: url('${heroPhotoUrl}')` : undefined}
+					></div>
+				</div>
+			</div>
+		</section>
+
+		<section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
+			<div class="border-b border-line py-14 pr-6 pl-[543px]">
+				<div class="text-5xl leading-[48px] font-semibold tracking-[-0.035em] text-ink">
+					{project.summary}
+				</div>
+			</div>
+			{#if project.challenge || project.solution || project.servicesProvided?.length}
+				<div class="flex">
+					{#if project.challenge}
+						<div class="flex min-w-0 grow basis-0 flex-col border-r border-line">
+							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5">
+								<div class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
+									THE CHALLENGE
+								</div>
+							</div>
+							<div class="px-5 pt-6 pb-10">
+								<div class="text-base leading-[26px] text-body">{project.challenge}</div>
+							</div>
+						</div>
+					{/if}
+					{#if project.solution}
+						<div class="flex min-w-0 grow basis-0 flex-col border-r border-line">
+							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5">
+								<div class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
+									THE SOLUTION
+								</div>
+							</div>
+							<div class="px-5 pt-6 pb-10">
+								<div class="text-base leading-[26px] text-body">{project.solution}</div>
+							</div>
+						</div>
+					{/if}
+					{#if project.servicesProvided?.length}
+						<div class="flex min-w-0 grow basis-0 flex-col">
+							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5">
+								<div class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
+									SERVICES
+								</div>
+							</div>
+							<div class="px-5 pt-3.5 pb-10">
+								<div class="flex flex-col">
+									{#each project.servicesProvided as service (service)}
+										<div class="flex items-center gap-3 border-b border-line py-2.5">
+											<span class="size-[6px] shrink-0 bg-graphite"></span>
+											<span class="text-md leading-[18px] text-ink">{service}</span>
+										</div>
+									{/each}
+								</div>
+							</div>
+						</div>
+					{/if}
+				</div>
+			{/if}
+		</section>
+
+		{#if project.gallery.length > 0}
+			<section class="flex flex-col text-xs leading-[16px] antialiased">
+				<div class="flex h-14 shrink-0 items-center justify-between px-6">
+					<div class="flex items-center gap-2.5">
+						<div class="size-2 shrink-0 bg-graphite"></div>
+						<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
+							PHOTOS
+						</div>
+					</div>
+					<div class="text-2xs leading-[14px] font-medium tracking-wider text-subtle font-mono">
+						CLICK ANY PHOTO TO ENLARGE
+					</div>
+				</div>
+
+				<div class="flex gap-6 px-6 pb-14">
+					{#each columns as column, colIndex (colIndex)}
+						<div class="flex min-w-0 grow basis-0 flex-col gap-6">
+							{#each column as photo (photo._key)}
+								<div class="flex flex-col">
+									{#if photo.photo?.asset}
+										<button
+											type="button"
+											onclick={() => openLightbox(photo)}
+											aria-label="Enlarge {photo.room.toLowerCase()} photo"
+											class="block w-full shrink-0 bg-placeholder bg-cover text-left"
+											style="aspect-ratio: {photo.photo.aspectRatio ?? 1.4}; background-image: url('{urlFor(
+												photo.photo
+											)
+												.width(640)
+												.quality(80)
+												.url()}')"
+										></button>
+									{:else}
+										<div class="relative shrink-0 bg-placeholder" style="height: 360px">
+											<div class="absolute top-3.5 left-4 text-3xs leading-[12px] font-medium tracking-[0.16em] text-subtle font-mono">
+												PHOTO TO COME
+											</div>
+										</div>
+									{/if}
+
+									<div class="flex h-11 shrink-0 items-center justify-between border-b border-line">
+										<div class="flex items-center gap-2.5">
+											<div class="text-md leading-[18px] font-medium tracking-tight text-ink">
+												{project.name}
+											</div>
+											<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
+												{photo.room}
+											</div>
+										</div>
+										<svg width="12" height="12" viewBox="0 0 12 12" class="shrink-0">
+											<path d="M1 4.5V1h3.5M7.5 1H11v3.5M11 7.5V11H7.5M4.5 11H1V7.5" fill="none" stroke="#A3A39D" stroke-width="1.3" />
+										</svg>
+									</div>
+								</div>
+							{/each}
+						</div>
+					{/each}
+				</div>
+
+				{#if showBeforeAfter}
+					<div class="flex flex-col">
+						<div class="flex h-14 shrink-0 items-center justify-between border-t border-line px-6">
+							<div class="flex items-center gap-2.5">
+								<div class="size-2 shrink-0 bg-graphite"></div>
+								<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
+									BEFORE / AFTER
+								</div>
+							</div>
+							<div class="text-2xs leading-[14px] font-medium tracking-wider text-subtle font-mono">
+								DRAG TO COMPARE
+							</div>
+						</div>
+
+						<div
+							bind:this={sliderTrack}
+							onpointerdown={onPointerDown}
+							onkeydown={onKeydown}
+							role="slider"
+							aria-label="Before and after photo comparison"
+							aria-valuemin="0"
+							aria-valuemax="100"
+							aria-valuenow={Math.round(sliderPosition)}
+							tabindex="0"
+							class="relative flex h-[640px] shrink-0 touch-none border-t border-b border-line select-none"
+						>
+							<div
+								class="absolute inset-0 bg-placeholder bg-cover bg-center"
+								style="background-image: url('{afterUrl}')"
+							>
+								<div class="absolute top-4 right-4 border border-graphite bg-surface-raised px-2.5 py-1.5">
+									<div class="text-3xs leading-[14px] font-medium tracking-wider text-ink font-mono">AFTER</div>
+								</div>
+							</div>
+
+							<div
+								class="absolute inset-y-0 left-0 overflow-hidden bg-cover bg-center"
+								style="width: {sliderPosition}%; background-image: url('{beforeUrl}')"
+							>
+								<div class="absolute top-4 left-4 border border-graphite bg-surface-raised px-2.5 py-1.5">
+									<div class="text-3xs leading-[14px] font-medium tracking-wider text-ink font-mono">BEFORE</div>
+								</div>
+							</div>
+
+							<div
+								class="absolute top-0 bottom-0 w-0.5 bg-surface-raised"
+								style="left: {sliderPosition}%"
+							></div>
+
+							<div
+								class="absolute top-1/2 flex size-14 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize items-center justify-center bg-graphite"
+								style="left: {sliderPosition}%"
+							>
+								<svg width="24" height="12" viewBox="0 0 24 12" class="shrink-0">
+									<path d="M7 1L2 6l5 5M17 1l5 5-5 5M2 6h20" fill="none" stroke="#EFEFE4" stroke-width="1.5" />
+								</svg>
+							</div>
+						</div>
+					</div>
+				{/if}
+			</section>
+		{/if}
+
+		{#if project.testimonial}
+			<section class="flex border-t border-line text-xs leading-[16px] antialiased">
+				<div class="w-col shrink-0 border-r border-line px-6 py-8">
+					<div class="flex items-center gap-2.5">
+						<div class="size-2 shrink-0 bg-graphite"></div>
+						<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
+							FROM THE HOMEOWNER
+						</div>
+					</div>
+				</div>
+				<div class="flex min-w-0 grow basis-0 flex-col gap-10 px-6 pt-8 pb-12">
+					<div class="text-4xl leading-[40px] font-medium tracking-[-0.02em] text-ink">
+						"{project.testimonial.quote}"
+					</div>
+					<div class="flex items-center gap-3.5">
+						<div class="size-11 shrink-0 rounded-full bg-placeholder"></div>
+						<div class="flex flex-col gap-1.5">
+							<div class="text-md leading-[18px] font-medium text-ink">{project.testimonial.homeownerName}</div>
+							<div class="text-3xs leading-[14px] font-medium tracking-wider text-muted font-mono">
+								{project.testimonial.locationLine}
+							</div>
+						</div>
+					</div>
+				</div>
+			</section>
+		{/if}
+	{/if}
+
+	<Footer border />
+</BlueprintFrame>
+
+{#if project && realPhotos.length > 0}
+	<ProjectLightbox
+		bind:open={lightboxOpen}
+		images={realPhotos.map((p) => urlFor(p.photo).width(1600).quality(85).url())}
+		name={project.name}
+		room={realPhotos[lightboxIndex]?.room ?? ''}
+		startIndex={lightboxIndex}
+	/>
+{/if}
