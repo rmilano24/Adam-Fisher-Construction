@@ -2,10 +2,14 @@
 	import { gsap } from 'gsap';
 	import { onMount } from 'svelte';
 	import { urlFor } from '$lib/sanity/image';
-	import type { HeroSection, SiteSettings } from '$lib/sanity/queries';
+	import type { FeaturedProject, HeroSection, SiteSettings } from '$lib/sanity/queries';
 	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 
-	let { hero, siteSettings }: { hero: HeroSection; siteSettings?: SiteSettings | null } =
+	let {
+		hero,
+		siteSettings,
+		featuredProject
+	}: { hero: HeroSection; siteSettings?: SiteSettings | null; featuredProject?: FeaturedProject | null } =
 		$props();
 
 	let headline: HTMLDivElement;
@@ -35,8 +39,8 @@
 	);
 
 	const backgroundUrl = $derived(
-		hero.backgroundImage?.asset
-			? urlFor(hero.backgroundImage).width(1600).quality(80).url()
+		featuredProject?.heroPhoto?.asset
+			? urlFor(featuredProject.heroPhoto).width(1600).quality(80).url()
 			: undefined
 	);
 </script>
@@ -110,13 +114,13 @@
 			class="relative grow basis-0 overflow-clip border-t border-line bg-placeholder bg-cover bg-center"
 			style={backgroundUrl ? `background-image: url('${backgroundUrl}')` : undefined}
 		>
-			{#if hero.featuredProject}
-				<a href={hero.featuredProject.href} class="absolute right-6 bottom-6 flex bg-surface">
+			{#if featuredProject}
+				<a href="/projects/{featuredProject.slug}" class="absolute right-6 bottom-6 flex bg-surface">
 					<span class="flex flex-col gap-[6px] px-5 py-4">
 						<span class="text-3xs leading-[12px] font-medium tracking-[0.2em] text-muted font-mono">
-							{hero.featuredProject.eyebrow}
+							FEATURED PROJECT
 						</span>
-						<span class="text-xl leading-6 font-medium tracking-tight text-ink">{hero.featuredProject.title}</span>
+						<span class="text-xl leading-6 font-medium tracking-tight text-ink">{featuredProject.name}</span>
 					</span>
 					<span class="flex w-nav-mobile shrink-0 items-center justify-center border-l border-line">
 						<svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0">

@@ -15,7 +15,7 @@
 	const projectsPage = $derived(result?.projectsPage);
 	const projects = $derived(result?.projects ?? []);
 
-	const featured = $derived(projects.find((p) => p.featured));
+	const featured = $derived(projects.find((p) => p.slug === result?.featuredProjectSlug));
 	const featuredPhotoUrl = $derived(
 		featured?.heroPhoto?.asset ? urlFor(featured.heroPhoto).width(1600).quality(80).url() : undefined
 	);

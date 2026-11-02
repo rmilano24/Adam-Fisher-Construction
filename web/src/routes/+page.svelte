@@ -16,12 +16,13 @@
 	const result = $derived($query.data);
 	const homePage = $derived(result?.homePage);
 	const siteSettings = $derived(result?.siteSettings);
+	const featuredProject = $derived(homePage?.featuredProject);
 </script>
 
 <BlueprintFrame>
 	<Nav />
 	{#if homePage}
-		<Hero hero={homePage.hero} {siteSettings} />
+		<Hero hero={homePage.hero} {siteSettings} {featuredProject} />
 		<Company section={homePage.companySection} />
 		<Approach section={homePage.approachSection} />
 		<Expertise section={homePage.expertiseSection} />

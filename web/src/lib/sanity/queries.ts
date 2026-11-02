@@ -3,6 +3,7 @@ import { groq } from '@sanity/sveltekit';
 export const homePageQuery = groq`{
   "homePage": *[_id == "homePage"][0]{
     hero,
+    featuredProject->{name, "slug": slug.current, heroPhoto},
     companySection{
       eyebrow,
       statement,
@@ -64,7 +65,7 @@ export const projectsPageQuery = groq`{
     description,
     galleryPhotos[]{_key, photo{..., "aspectRatio": asset->metadata.dimensions.aspectRatio}, caption, category}
   },
-  "projects": *[_type == "project"] | order(featured desc, _createdAt asc) {
+  "projects": *[_type == "project"] | order(_createdAt asc) {
     _id,
     name,
     "slug": slug.current,
@@ -72,10 +73,66 @@ export const projectsPageQuery = groq`{
     scopeLabel,
     status,
     summary,
-    featured,
     location,
     heroPhoto
+  },
+  "featuredProjectSlug": *[_id == "homePage"][0].featuredProject->slug.current
+}`;
+
+export const approachPageQuery = groq`{
+  "approachPage": *[_id == "approachPage"][0]{
+    eyebrow,
+    headline,
+    description,
+    statement,
+    backgroundImage,
+    steps[]{_key, title, tagline, body, active},
+    testimonials[]->{
+      _id,
+      quote,
+      clientName,
+      clientLocation,
+      projectSummary,
+      rating
+    }
+  },
+  "siteSettings": *[_id == "siteSettings"][0]{foundedYear}
+}`;
+
+export const companyPageQuery = groq`{
+  "companyPage": *[_id == "companyPage"][0]{
+    eyebrow,
+    headline,
+    locationLabel,
+    aboutStatement,
+    aboutParagraphs,
+    principles[]{_key, title, body},
+    leaders[]{_key, name, role, bio, photo},
+    teamHeadline,
+    teamDescription,
+    teamPhotos[]{_key, photo, caption},
+    values[]{_key, title, body}
   }
+}`;
+
+export const contactPageQuery = groq`{
+  "contactPage": *[_id == "contactPage"][0]{
+    eyebrow,
+    headline,
+    description,
+    projectTypes,
+    nextSteps[]{_key, title, body},
+    contactPersonIntro
+  },
+  "siteSettings": *[_id == "siteSettings"][0]{
+    phone,
+    email,
+    officeLocation,
+    hours,
+    serviceAreaLabel,
+    licenseNumber
+  },
+  "contactPerson": *[_id == "companyPage"][0].leaders[0]{name, role, photo}
 }`;
 
 export const projectQuery = groq`{
@@ -117,9 +174,13 @@ export interface CtaButton {
 export interface HeroSection {
 	headline: string;
 	subheadline: string;
-	backgroundImage: SanityImage;
 	cta: CtaButton;
-	featuredProject: { eyebrow: string; title: string; href: string };
+}
+
+export interface FeaturedProject {
+	name: string;
+	slug: string;
+	heroPhoto: SanityImage;
 }
 
 export interface CompanyPoint {
@@ -190,6 +251,7 @@ export interface Testimonial {
 
 export interface HomePage {
 	hero: HeroSection;
+	featuredProject: FeaturedProject | null;
 	companySection: CompanyTeaserSection;
 	approachSection: ApproachTeaserSection;
 	expertiseSection: ExpertiseTeaserSection;
@@ -207,6 +269,7 @@ export interface SiteSettings {
 	email: string;
 	officeLocation: string;
 	hours?: string;
+	serviceAreaLabel?: string;
 	licenseNumber: string;
 	foundedYear: number;
 	socialLinks?: SocialLink[];
@@ -278,7 +341,6 @@ export interface ProjectSummary {
 	scopeLabel: string;
 	status: string;
 	summary: string;
-	featured?: boolean;
 	location: string;
 	heroPhoto: SanityImage;
 }
@@ -312,8 +374,103 @@ export interface ProjectsPage {
 export interface ProjectsPageQueryResult {
 	projectsPage: ProjectsPage | null;
 	projects: ProjectSummary[];
+	featuredProjectSlug: string | null;
 }
 
 export interface ProjectQueryResult {
 	project: Project | null;
+}
+
+export interface ApproachPageStep {
+	_key: string;
+	title: string;
+	tagline: string;
+	body: string;
+	active?: boolean;
+}
+
+export interface ApproachPage {
+	eyebrow: string;
+	headline: string;
+	description: string;
+	statement: string;
+	backgroundImage: SanityImage;
+	steps: ApproachPageStep[];
+	testimonials: Testimonial[];
+}
+
+export interface ApproachPageQueryResult {
+	approachPage: ApproachPage | null;
+	siteSettings: Pick<SiteSettings, 'foundedYear'> | null;
+}
+
+export interface CompanyPrinciple {
+	_key: string;
+	title: string;
+	body: string;
+}
+
+export interface CompanyLeader {
+	_key: string;
+	name: string;
+	role: string;
+	bio: string;
+	photo?: SanityImage;
+}
+
+export interface CompanyTeamPhoto {
+	_key: string;
+	photo: SanityImage;
+	caption?: string;
+}
+
+export interface CompanyValue {
+	_key: string;
+	title: string;
+	body: string;
+}
+
+export interface CompanyPage {
+	eyebrow: string;
+	headline: string;
+	locationLabel: string;
+	aboutStatement: string;
+	aboutParagraphs: string[];
+	principles: CompanyPrinciple[];
+	leaders: CompanyLeader[];
+	teamHeadline: string;
+	teamDescription: string;
+	teamPhotos: CompanyTeamPhoto[];
+	values: CompanyValue[];
+}
+
+export interface CompanyPageQueryResult {
+	companyPage: CompanyPage | null;
+}
+
+export interface ContactNextStep {
+	_key: string;
+	title: string;
+	body: string;
+}
+
+export interface ContactPage {
+	eyebrow: string;
+	headline: string;
+	description: string;
+	projectTypes: string[];
+	nextSteps: ContactNextStep[];
+	contactPersonIntro: string;
+}
+
+export interface ContactPerson {
+	name: string;
+	role: string;
+	photo?: SanityImage;
+}
+
+export interface ContactPageQueryResult {
+	contactPage: ContactPage | null;
+	siteSettings: Omit<SiteSettings, 'foundedYear' | 'socialLinks'> | null;
+	contactPerson: ContactPerson | null;
 }
