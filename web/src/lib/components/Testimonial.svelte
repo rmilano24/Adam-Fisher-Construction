@@ -41,15 +41,17 @@
 </script>
 
 {#if current}
-	<section class="flex border-b border-line text-xs leading-[16px] antialiased">
-		<div class="flex w-col shrink-0 flex-col justify-between border-r border-line px-6 py-8">
+	<section class="flex border-b border-line text-xs leading-[16px] antialiased max-[967px]:flex-col">
+		<div
+			class="flex w-col shrink-0 flex-col justify-between border-r border-line px-6 py-8 max-[967px]:w-full max-[967px]:flex-row max-[967px]:items-center max-[967px]:border-r-0 max-[967px]:border-b max-[967px]:border-line max-[967px]:px-6 max-[967px]:py-6"
+		>
 			<div class="flex items-center gap-2.5">
 				<div class="size-2 shrink-0 bg-graphite"></div>
 				<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
 					TRUSTED BY LOCAL HOMEOWNERS
 				</div>
 			</div>
-			<div class="flex items-center gap-6">
+			<div class="flex items-center gap-6 max-[515px]:hidden">
 				<div class="flex items-baseline">
 					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-ink">{counter}</div>
 					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-line">
@@ -81,7 +83,7 @@
 			</div>
 		</div>
 
-		<div class="flex grow basis-0 flex-col gap-12 px-12 pt-[72px] pb-10">
+		<div class="flex grow basis-0 flex-col gap-12 px-12 pt-[72px] pb-10 max-[967px]:px-6 max-[967px]:pt-10 max-[967px]:pb-8 max-[967px]:gap-8">
 			<div bind:this={quoteEl} class="text-4xl leading-[40px] font-regular tracking-[-0.025em] text-ink">
 				&ldquo;{current.quote}&rdquo;
 			</div>
@@ -96,6 +98,39 @@
 				</div>
 				<div class="text-3xs leading-[12px] font-medium tracking-[0.15em] text-muted font-mono">
 					{stars}
+				</div>
+			</div>
+
+			<!-- True mobile only: the counter + arrows move down here, below the
+			     name/meta row, instead of sitting beside the eyebrow up top. -->
+			<div class="hidden items-center gap-6 max-[515px]:flex">
+				<div class="flex items-baseline">
+					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-ink">{counter}</div>
+					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-line">
+						/{String(testimonials.length).padStart(2, '0')}
+					</div>
+				</div>
+				<div class="flex border border-graphite">
+					<button
+						type="button"
+						onclick={prev}
+						aria-label="Previous testimonial"
+						class="flex size-[52px] shrink-0 items-center justify-center"
+					>
+						<svg width="18" height="14" viewBox="0 0 20 14" class="shrink-0">
+							<path d="M20 7H2M8 1L2 7l6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+						</svg>
+					</button>
+					<button
+						type="button"
+						onclick={next}
+						aria-label="Next testimonial"
+						class="flex size-[52px] shrink-0 items-center justify-center border-l border-graphite bg-graphite"
+					>
+						<svg width="18" height="14" viewBox="0 0 20 14" class="shrink-0">
+							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+						</svg>
+					</button>
 				</div>
 			</div>
 		</div>

@@ -19,10 +19,12 @@
 
 <section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
 	<div
-		class="relative h-[620px] shrink-0 overflow-clip bg-placeholder bg-cover bg-position-[50%_45%]"
+		class="relative h-[620px] shrink-0 overflow-clip bg-placeholder bg-cover bg-position-[50%_45%] max-[960px]:h-[340px] max-[960px]:bg-position-[50%_38%]"
 		style={backgroundUrl ? `background-image: url('${backgroundUrl}')` : undefined}
 	>
-		<div class="absolute bottom-0 left-0 flex w-col flex-col gap-5 border-t border-r border-line bg-surface px-6 pt-7 pb-8">
+		<!-- Desktop only: overlaid on the photo. Below 961px this card can't fit
+		     over the now-shorter photo, so it moves below it instead (next block). -->
+		<div class="absolute bottom-0 left-0 hidden w-col flex-col gap-5 border-t border-r border-line bg-surface px-6 pt-7 pb-8 min-[961px]:flex">
 			<div class="flex items-center gap-2.5">
 				<div class="size-2 shrink-0 bg-graphite"></div>
 				<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
@@ -48,6 +50,34 @@
 				</div>
 			{/if}
 		</div>
+	</div>
+
+	<!-- Mobile only: stacked below the photo instead of overlaid on it. -->
+	<div class="flex flex-col gap-5 border-b border-line px-6 pt-7 pb-8 min-[961px]:hidden">
+		<div class="flex items-center gap-2.5">
+			<div class="size-2 shrink-0 bg-graphite"></div>
+			<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
+				{section.eyebrow}
+			</div>
+		</div>
+		<div class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</div>
+		<div class="text-base leading-[26px] font-regular text-muted">
+			{section.description}
+		</div>
+		{#if section.cta}
+			<div class="flex pt-1">
+				<a href={section.cta.href} class="flex h-12 border border-graphite">
+					<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
+						{section.cta.label}
+					</span>
+					<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
+						<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+						</svg>
+					</span>
+				</a>
+			</div>
+		{/if}
 	</div>
 
 	<div class="flex flex-col gap-7 border-t border-line px-6 pt-10 pb-12">

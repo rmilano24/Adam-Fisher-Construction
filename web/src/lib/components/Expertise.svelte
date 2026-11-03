@@ -22,7 +22,7 @@
 </script>
 
 <section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
-	<div class="flex items-end justify-between px-6 py-8">
+	<div class="flex items-end justify-between px-6 py-8 max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-5">
 		<div class="flex flex-col gap-5">
 			<div class="flex items-center gap-2.5">
 				<div class="size-2 shrink-0 bg-graphite"></div>
@@ -32,7 +32,7 @@
 			</div>
 			<div class="text-7xl leading-[64px] font-semibold tracking-tightest text-ink">{section.headline}</div>
 		</div>
-		<div class="w-[440px] shrink-0 text-lg leading-[27px] font-regular text-ink">
+		<div class="w-[440px] shrink-0 text-lg leading-[27px] font-regular text-ink max-[960px]:w-full">
 			{section.description}
 		</div>
 	</div>
