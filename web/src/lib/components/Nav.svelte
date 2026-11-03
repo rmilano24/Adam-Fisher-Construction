@@ -1,8 +1,13 @@
 <script lang="ts">
 	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
+	import MobileMenu from '$lib/components/MobileMenu.svelte';
 
 	let { current = undefined }: { current?: 'expertise' | 'projects' | 'approach' | 'company' } =
 		$props();
+
+	// Owned here, not in MobileMenu: the overlay sits below the nav, so this button
+	// stays clickable and animates in place from hamburger to X.
+	let menuOpen = $state(false);
 
 	const links = [
 		{ label: 'Expertise', href: '/expertise', id: 'expertise' },
@@ -12,9 +17,10 @@
 	];
 </script>
 
-<nav class="flex h-20 shrink-0 border-b border-line antialiased">
-	<a href="/" class="flex grow items-center gap-3.5 px-[22px]" aria-label="Adam Fisher Construction — Home">
-		<svg viewBox="0 0 2674 642" class="h-[57px] w-[237px] shrink-0">
+<!-- Below 1056px the section links collapse into the hamburger, per Home · Tablet -->
+<nav class="flex h-20 shrink-0 border-b border-line antialiased max-[1056px]:h-[72px] max-[515px]:h-nav-mobile">
+	<a href="/" class="flex grow items-center gap-3.5 px-[22px] max-[1056px]:px-5 max-[515px]:px-rail-mobile" aria-label="Adam Fisher Construction — Home">
+		<svg viewBox="0 0 2674 642" class="h-[57px] w-[237px] shrink-0 max-[1056px]:h-12 max-[1056px]:w-[200px] max-[515px]:h-10 max-[515px]:w-[167px]">
 			<path d="M1085.68 320.985C1085.68 143.709 842.649 0 542.842 0C243.043 0 0 143.709 0 320.985C0 498.262 243.043 641.971 542.842 641.971C842.649 641.971 1085.68 498.262 1085.68 320.985Z" fill="#FFFFFF" />
 			<path d="M1067.97 323.342C1067.97 153.887 832.331 16.516 541.646 16.516C250.968 16.516 15.328 153.887 15.328 323.342C15.328 492.797 250.968 630.168 541.646 630.168C832.331 630.168 1067.97 492.797 1067.97 323.342Z" fill="#231F20" />
 			<path d="M1003.07 326.884C1003.07 170.466 797.549 43.659 544.021 43.659C290.492 43.659 84.961 170.466 84.961 326.884C84.961 483.302 290.492 610.109 544.021 610.109C797.549 610.109 1003.07 483.302 1003.07 326.884Z" fill="#B3995D" />
@@ -51,7 +57,7 @@
 	{#each links as link (link.href)}
 		<a
 			href={link.href}
-			class="group relative flex items-center border-l border-line px-[34px] text-sm leading-[18px] font-regular tracking-wide text-ink hover:bg-surface-hover"
+			class="group relative flex items-center border-l border-line px-[34px] max-[1056px]:hidden text-sm leading-[18px] font-regular tracking-wide text-ink hover:bg-surface-hover"
 			class:bg-surface-hover={link.id === current}
 		>
 			<span
@@ -68,10 +74,77 @@
 			<button
 				type="button"
 				{...props}
-				class="flex cursor-pointer items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide text-signal hover:bg-signal hover:text-on-signal"
+				class="flex cursor-pointer items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide text-signal hover:bg-signal hover:text-on-signal max-[515px]:hidden {menuOpen ? 'max-[1056px]:hidden' : ''}"
 			>
 				LET'S TALK
 			</button>
 		{/snippet}
 	</ContactDrawer>
+
+	<button
+		type="button"
+		onclick={() => (menuOpen = !menuOpen)}
+		data-state={menuOpen ? 'open' : 'closed'}
+		aria-expanded={menuOpen}
+		aria-controls="mobile-menu"
+		aria-label="Menu"
+		class="menu-toggle hidden w-nav shrink-0 cursor-pointer items-center justify-center border-l border-line hover:bg-surface-hover max-[1056px]:flex max-[515px]:w-nav-mobile"
+	>
+		<!-- Three bars that fold into an X while the menu is open -->
+		<svg
+			width="22"
+			height="12"
+			viewBox="0 0 22 12"
+			class="shrink-0 overflow-visible"
+			fill="none"
+			stroke="currentColor"
+			stroke-width="1.5"
+			aria-hidden="true"
+		>
+			<line class="bar bar-top" x1="0" y1="1" x2="22" y2="1" />
+			<line class="bar bar-mid" x1="0" y1="6" x2="22" y2="6" />
+			<line class="bar bar-bottom" x1="0" y1="11" x2="22" y2="11" />
+		</svg>
+	</button>
 </nav>
+
+<MobileMenu bind:open={menuOpen} {links} {current} />
+
+<style>
+	.bar {
+		/* Lengths resolve in viewBox user units, and the origin is the box centre
+		   (11, 6), so both bars pivot about the same point. */
+		transform-box: view-box;
+		transform-origin: center;
+		transition:
+			transform 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+			opacity 0.18s ease;
+	}
+
+	/* The bottom bar is drawn full width and squeezed to the designed 14 units, so it
+	   can grow back to full width as it rotates instead of jumping. */
+	.bar-bottom {
+		transform: translateX(-4px) scaleX(0.636);
+	}
+
+	/* rotate() is listed first so it applies LAST: the bar is moved onto the centre
+	   line and only then pivoted, so both arms cross at the middle. The reverse order
+	   rotates it while still at y=1 and the X comes out lopsided. */
+	.menu-toggle[data-state='open'] .bar-top {
+		transform: rotate(45deg) translateY(5px);
+	}
+
+	.menu-toggle[data-state='open'] .bar-mid {
+		opacity: 0;
+	}
+
+	.menu-toggle[data-state='open'] .bar-bottom {
+		transform: rotate(-45deg) translateY(-5px);
+	}
+
+	@media (prefers-reduced-motion: reduce) {
+		.bar {
+			transition: none;
+		}
+	}
+</style>

@@ -16,7 +16,7 @@
 	let subcopy: HTMLDivElement;
 	let cta: HTMLDivElement;
 	let meta: HTMLDivElement;
-	let photo: HTMLDivElement;
+	let photo: HTMLDivElement | HTMLAnchorElement;
 
 	onMount(() => {
 		const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
@@ -45,19 +45,22 @@
 	);
 </script>
 
-<!-- 104px = top ruler (h-6, 24px) + nav (h-20, 80px) from BlueprintFrame/Nav,
-     so the hero fills exactly what's left of the first viewport. -->
-<section class="flex h-[calc(100vh-104px)] shrink-0 text-xs leading-[16px]">
+<!-- 104px = top ruler (h-6, 24px) + nav (h-20, 80px) from BlueprintFrame/Nav, so the
+     hero fills exactly what's left of the first viewport. Below 1056px the nav is 72px,
+     so the offset drops to 96px. Below 960px the hero stacks and the height is content-led. -->
+<section
+	class="flex h-[calc(100vh-104px)] shrink-0 text-xs leading-[16px] max-[1056px]:h-[calc(100vh-96px)] max-[960px]:h-auto max-[960px]:flex-col"
+>
 	<div
-		class="flex w-col shrink-0 flex-col justify-between border-r border-line px-6 pt-[52px] pb-6"
+		class="flex w-col shrink-0 flex-col justify-between border-r border-line px-6 pt-[52px] pb-6 max-[960px]:w-full max-[960px]:justify-start max-[960px]:gap-14 max-[960px]:border-r-0 max-[960px]:pt-14 max-[960px]:pb-8"
 	>
-		<div bind:this={headline} class="text-8xl leading-72 font-semibold tracking-tightest text-ink">
+		<div bind:this={headline} class="text-8xl leading-72 font-semibold tracking-tightest text-ink max-[960px]:w-[560px] max-[960px]:max-w-full">
 			{hero.headline}
 		</div>
-		<div class="flex flex-col gap-9">
+		<div class="flex flex-col gap-9 max-[960px]:flex-row max-[960px]:items-end max-[960px]:justify-between max-[960px]:gap-6">
 			<div
 				bind:this={subcopy}
-				class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-graphite"
+				class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-graphite max-[960px]:w-[380px] max-[960px]:shrink-0 max-[960px]:text-2xl max-[960px]:leading-8"
 			>
 				{hero.subheadline}
 			</div>
@@ -91,11 +94,11 @@
 		</div>
 	</div>
 
-	<div class="flex min-w-0 grow flex-col">
-		<div bind:this={meta} class="flex h-[76px] w-full shrink-0">
+	<div class="flex min-w-0 grow flex-col max-[960px]:w-full max-[960px]:border-t max-[960px]:border-line">
+		<div bind:this={meta} class="meta-row flex h-[76px] w-full shrink-0">
 			{#each metaItems as item, i (item.label)}
 				<div
-					class="flex min-w-0 grow basis-0 flex-col justify-center gap-2 px-5"
+					class="meta-cell flex min-w-0 grow basis-0 flex-col justify-center gap-2 px-5"
 					class:border-r={i < metaItems.length - 1}
 					class:border-line={i < metaItems.length - 1}
 				>
@@ -109,13 +112,15 @@
 			{/each}
 		</div>
 
-		<div
+		<svelte:element
+			this={featuredProject ? 'a' : 'div'}
 			bind:this={photo}
-			class="relative grow basis-0 overflow-clip border-t border-line bg-placeholder bg-cover bg-center"
+			href={featuredProject ? `/projects/${featuredProject.slug}` : undefined}
+			class="relative grow basis-0 overflow-clip border-t border-line bg-placeholder bg-cover bg-center max-[960px]:h-[560px] max-[960px]:grow-0 max-[960px]:basis-auto"
 			style={backgroundUrl ? `background-image: url('${backgroundUrl}')` : undefined}
 		>
 			{#if featuredProject}
-				<a href="/projects/{featuredProject.slug}" class="absolute right-6 bottom-6 flex bg-surface">
+				<div class="absolute right-6 bottom-6 flex bg-surface">
 					<span class="flex flex-col gap-[6px] px-5 py-4">
 						<span class="text-3xs leading-[12px] font-medium tracking-[0.2em] text-muted font-mono">
 							FEATURED PROJECT
@@ -127,8 +132,37 @@
 							<path d="M3 13L13 3M5 3h8v8" fill="none" stroke="#1C1C1C" stroke-width="1.6" />
 						</svg>
 					</span>
-				</a>
+				</div>
 			{/if}
-		</div>
+		</svelte:element>
 	</div>
 </section>
+
+<style>
+	/* While the hero is still two columns the meta strip sits in the narrow right-hand
+	   column, and four cells across get cramped. Between 961px and 1188px it becomes a
+	   2x2 grid instead. Below 961px the hero stacks and the strip spans the full width,
+	   so it goes back to four across, as drawn on Home - Tablet. */
+	@media (min-width: 961px) and (max-width: 1188px) {
+		.meta-row {
+			display: grid;
+			grid-template-columns: 1fr 1fr;
+			height: auto;
+		}
+
+		.meta-cell {
+			height: 76px;
+			border-right: 1px solid var(--color-line);
+			border-bottom: 1px solid var(--color-line);
+		}
+
+		/* No rule on the outer right edge or under the bottom row */
+		.meta-cell:nth-child(2n) {
+			border-right: 0;
+		}
+
+		.meta-cell:nth-child(n + 3) {
+			border-bottom: 0;
+		}
+	}
+</style>
