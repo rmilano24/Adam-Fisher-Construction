@@ -4,7 +4,6 @@
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
-	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 	import ServiceTile from '$lib/components/expertise/ServiceTile.svelte';
 	import ServiceIcon from '$lib/components/expertise/ServiceIcon.svelte';
 	import type { ExpertisePageQueryResult } from '$lib/sanity/queries';
@@ -25,52 +24,6 @@
 	<Nav current="expertise" />
 
 	{#if expertisePage}
-		<div class="flex h-19 border-b border-line text-xs leading-[16px] antialiased">
-			{#each services as service (service._key)}
-				<a
-					href="#{service.serviceKey}"
-					class="group flex min-w-0 grow basis-0 items-center border-r border-line px-4 hover:bg-surface-hover"
-				>
-					<div class="flex min-w-0 flex-col gap-2">
-						<div class="flex items-center gap-2">
-							<span class="size-[6px] shrink-0 bg-graphite"></span>
-							<span class="text-2xs leading-[14px] font-medium tracking-[0.12em] text-muted uppercase font-mono">
-								{service.category}
-							</span>
-						</div>
-						<div class="truncate text-md leading-5 tracking-tight text-ink">
-							{service.navLabel ?? service.title}
-						</div>
-					</div>
-				</a>
-			{/each}
-			{#if expertisePage.cta}
-				{#snippet ctaContent()}
-					<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-wide text-on-signal">
-						{expertisePage.cta.label}
-					</span>
-					<span class="flex w-16 shrink-0 items-center justify-center border-l border-on-signal/dashed">
-						<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
-							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
-						</svg>
-					</span>
-				{/snippet}
-				{#if expertisePage.cta.actionType === 'drawer'}
-					<ContactDrawer>
-						{#snippet trigger(props)}
-							<button type="button" {...props} class="flex shrink-0 cursor-pointer bg-signal">
-								{@render ctaContent()}
-							</button>
-						{/snippet}
-					</ContactDrawer>
-				{:else}
-					<a href={expertisePage.cta.href} class="flex shrink-0 bg-signal">
-						{@render ctaContent()}
-					</a>
-				{/if}
-			{/if}
-		</div>
-
 		<section class="flex items-end justify-between border-b border-line px-6 pt-10 pb-8 text-xs leading-[16px] antialiased">
 			<div class="flex flex-col gap-6">
 				<div class="flex items-center gap-2.5">

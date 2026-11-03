@@ -80,37 +80,65 @@
 		{/if}
 	</div>
 
-	<div class="flex flex-col gap-7 border-t border-line px-6 pt-10 pb-12">
-		<div class="relative h-7 shrink-0">
-			<svg viewBox="0 0 1342 28" class="absolute top-0 left-0 w-full">
-				<defs>
-					<pattern id="ruler-tick" width="11.18" height="28" patternUnits="userSpaceOnUse">
-						<rect x="0" y="20" width="1" height="8" fill="#c9c9c0" />
-					</pattern>
-				</defs>
-				<rect width={rulerWidth} height="28" fill="url(#ruler-tick)" />
-				<path d="M0 27.5H{rulerWidth}" stroke="var(--color-graphite)" />
-				{#each dividerPositions as pos (pos)}
-					<path
-						d="M{pos === 0 ? 0.5 : pos === rulerWidth ? pos - 0.5 : pos} 4V28"
-						stroke="var(--color-graphite)"
-					/>
+	<div class="flex flex-col border-t border-line px-6 pt-10 pb-12">
+		<!-- 880px and up: horizontal ruler with steps in a row. -->
+		<div class="hidden flex-col gap-7 min-[880px]:flex">
+			<div class="relative h-7 shrink-0">
+				<svg viewBox="0 0 1342 28" class="absolute top-0 left-0 w-full">
+					<defs>
+						<pattern id="ruler-tick" width="11.18" height="28" patternUnits="userSpaceOnUse">
+							<rect x="0" y="20" width="1" height="8" fill="#c9c9c0" />
+						</pattern>
+					</defs>
+					<rect width={rulerWidth} height="28" fill="url(#ruler-tick)" />
+					<path d="M0 27.5H{rulerWidth}" stroke="var(--color-graphite)" />
+					{#each dividerPositions as pos (pos)}
+						<path
+							d="M{pos === 0 ? 0.5 : pos === rulerWidth ? pos - 0.5 : pos} 4V28"
+							stroke="var(--color-graphite)"
+						/>
+					{/each}
+					{#if highlightedIndex !== -1}
+						<rect
+							x={highlightedIndex * segmentWidth}
+							y="24"
+							width={segmentWidth}
+							height="4"
+							fill="var(--color-signal)"
+						/>
+					{/if}
+				</svg>
+			</div>
+
+			<div class="flex">
+				{#each steps as step, i (step._key)}
+					<div class="flex grow basis-0 flex-col gap-2.5" class:pr-6={i < steps.length - 1}>
+						<div
+							class="text-2xs leading-[14px] font-medium font-mono"
+							class:text-signal={step.highlighted}
+							class:text-muted={!step.highlighted}
+						>
+							{step.label}
+						</div>
+						<div class="text-2xl leading-7 font-medium tracking-[-0.02em] text-ink">{step.title}</div>
+						<div class="text-sm leading-[21px] font-regular text-body">{step.body}</div>
+					</div>
 				{/each}
-				{#if highlightedIndex !== -1}
-					<rect
-						x={highlightedIndex * segmentWidth}
-						y="24"
-						width={segmentWidth}
-						height="4"
-						fill="var(--color-signal)"
-					/>
-				{/if}
-			</svg>
+			</div>
 		</div>
 
-		<div class="flex">
+		<!-- Below 880px: vertical ruler, steps stacked top to bottom instead of
+		     left to right. Only the highlighted step shows its body copy. -->
+		<div class="hidden flex-col max-[880px]:flex">
 			{#each steps as step, i (step._key)}
-				<div class="flex grow basis-0 flex-col gap-2.5" class:pr-6={i < steps.length - 1}>
+				<div
+					class="relative flex flex-col gap-2.5 py-6 pl-6 {step.highlighted
+						? 'border-l-2 border-signal'
+						: 'border-l border-line'}"
+				>
+					<div
+						class="absolute top-0 left-0 w-4 {step.highlighted ? 'h-[2px] bg-signal' : 'h-px bg-graphite'}"
+					></div>
 					<div
 						class="text-2xs leading-[14px] font-medium font-mono"
 						class:text-signal={step.highlighted}
@@ -119,7 +147,9 @@
 						{step.label}
 					</div>
 					<div class="text-2xl leading-7 font-medium tracking-[-0.02em] text-ink">{step.title}</div>
-					<div class="text-sm leading-[21px] font-regular text-body">{step.body}</div>
+					{#if step.highlighted}
+						<div class="text-sm leading-[21px] font-regular text-body">{step.body}</div>
+					{/if}
 				</div>
 			{/each}
 		</div>

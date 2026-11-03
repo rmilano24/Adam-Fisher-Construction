@@ -1,24 +1,194 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
+	import gsap from 'gsap';
+	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import ServiceIcon from '$lib/components/expertise/ServiceIcon.svelte';
-	import type { ExpertiseTeaserSection } from '$lib/sanity/queries';
+	import type { ExpertiseTeaserSection, ServiceKey } from '$lib/sanity/queries';
 
 	let { section }: { section: ExpertiseTeaserSection } = $props();
 
-	type Variant = 'before-a' | 'before-b' | 'expanded' | 'after-first' | 'after-rest';
+	// Static placeholder content for now -- section.services from Sanity is
+	// intentionally unused until this is wired back up to the CMS.
+	const tabs: {
+		serviceKey: ServiceKey;
+		title: string;
+		description: string;
+		bullets: string[];
+		ctaLabel: string;
+	}[] = [
+		{
+			serviceKey: 'new-construction',
+			title: 'New Construction',
+			description:
+				'Ground-up builds planned and managed from permits through final walkthrough.',
+			bullets: ['Custom home builds', 'Site planning & permitting', 'Full project management'],
+			ctaLabel: 'VIEW NEW BUILDS'
+		},
+		{
+			serviceKey: 'additions-adus',
+			title: 'Additions + ADUs',
+			description: 'Add the square footage you need without starting from scratch.',
+			bullets: ['Room & second-story additions', 'Accessory dwelling units', 'Garage conversions'],
+			ctaLabel: 'VIEW ADDITIONS'
+		},
+		{
+			serviceKey: 'renovations-remodels',
+			title: 'Renovations + Remodels',
+			description:
+				'Thoughtful updates that improve the way your home looks, functions and feels — from a focused room refresh to a complete home remodel.',
+			bullets: ['Kitchens & baths', 'Whole-home remodels', 'Layout & structural changes'],
+			ctaLabel: 'VIEW REMODELS'
+		},
+		{
+			serviceKey: 'windows-siding',
+			title: 'Windows + Siding',
+			description:
+				'Durable, energy-efficient exteriors that protect the home and sharpen its curb appeal.',
+			bullets: ['Window replacement', 'Siding & trim', 'Weatherproofing'],
+			ctaLabel: 'VIEW EXTERIORS'
+		},
+		{
+			serviceKey: 'decks-outdoor-living',
+			title: 'Decks + Outdoor Living',
+			description: 'Outdoor spaces built to handle the Central Coast climate year-round.',
+			bullets: ['Decks & patios', 'Pergolas & covered living', 'Outdoor kitchens'],
+			ctaLabel: 'VIEW OUTDOOR SPACES'
+		},
+		{
+			serviceKey: 'general-contracting',
+			title: 'General Contracting',
+			description:
+				'Adam personally oversees every trade and phase so the project stays on schedule and on budget.',
+			bullets: ['Subcontractor management', 'Scheduling & budgeting', 'Permits & inspections'],
+			ctaLabel: 'START A PROJECT'
+		}
+	];
 
-	const services = $derived(section.services ?? []);
-	const expandedIndex = $derived(services.findIndex((s) => s.expanded));
+	let cardEls: HTMLElement[] = [];
+	let imgEls: HTMLElement[] = [];
+	let tintEls: HTMLElement[] = [];
+	let wrapperEl: HTMLElement;
+	let progressEl: HTMLElement;
+	let activeIndex = $state(0);
 
-	const items = $derived(
-		services.map((service, i) => {
-			if (service.expanded) return { service, variant: 'expanded' as Variant };
-			if (expandedIndex === -1 || i < expandedIndex) {
-				return { service, variant: (i % 2 === 0 ? 'before-a' : 'before-b') as Variant };
+	const STICKY_NAV_HEIGHT = 56;
+
+	function goTo(i: number, behavior?: ScrollBehavior) {
+		const card = cardEls[i];
+		if (!card) return;
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const resolvedBehavior = behavior ?? (prefersReducedMotion ? 'auto' : 'smooth');
+
+		// scrollIntoView reads the card's current (possibly GSAP-transformed)
+		// bounding rect, which is wrong for cards we've already scrolled past --
+		// their parallax offset un-animates mid-scroll, so the target drifts and
+		// backward jumps land short. offsetTop is a layout value transforms
+		// never touch, so it stays correct regardless of scroll direction.
+		const wrapper = card.offsetParent as HTMLElement | null;
+		if (!wrapper) {
+			card.scrollIntoView({ behavior: resolvedBehavior, block: 'start' });
+			return;
+		}
+		const wrapperTop = wrapper.getBoundingClientRect().top + window.scrollY;
+		const targetY = wrapperTop + card.offsetTop - STICKY_NAV_HEIGHT;
+		window.scrollTo({ top: targetY, behavior: resolvedBehavior });
+	}
+
+	function syncHash(i: number) {
+		const key = tabs[i]?.serviceKey;
+		if (key) history.replaceState(null, '', `#${key}`);
+	}
+
+	onMount(() => {
+		gsap.registerPlugin(ScrollTrigger);
+
+		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		// Six min-h-screen cards with per-frame scrubbed transforms is a lot to
+		// ask a phone to do smoothly, and GSAP can't tell us how it'll actually
+		// feel on real hardware -- so below this width we skip the parallax
+		// motion and just leave the cards as a plain scrolling stack.
+		const canParallax = !prefersReducedMotion && window.innerWidth >= 768;
+
+		const triggers: ScrollTrigger[] = [];
+
+		cardEls.forEach((card, i) => {
+			// Lightweight: just tracks which card is in view for the sticky nav
+			// strip below. No transforms, so this always runs.
+			triggers.push(
+				ScrollTrigger.create({
+					trigger: card,
+					start: 'top center',
+					end: 'bottom center',
+					onEnter: () => {
+						activeIndex = i;
+						syncHash(i);
+					},
+					onEnterBack: () => {
+						activeIndex = i;
+						syncHash(i);
+					}
+				})
+			);
+
+			// Skip the first card -- it has nothing behind it to push away.
+			if (!canParallax || i === 0) return;
+
+			const previousCard = cardEls[i - 1];
+			const previousImg = imgEls[i - 1];
+			const previousTint = tintEls[i - 1];
+			if (!previousCard) return;
+
+			const tl = gsap.timeline({
+				defaults: { ease: 'none', duration: 1 },
+				scrollTrigger: {
+					trigger: card,
+					start: 'top bottom',
+					end: 'top top',
+					scrub: 0.5,
+					invalidateOnRefresh: true
+				}
+			});
+
+			tl.fromTo(previousCard, { yPercent: 0 }, { yPercent: 50 });
+			// Shift only, no rotate -- keeps the illustration's own straight
+			// lines from skewing, same reasoning as the divider line fix.
+			if (previousImg) {
+				tl.fromTo(previousImg, { yPercent: 0 }, { yPercent: -25 }, '<');
 			}
-			const afterIndex = i - expandedIndex - 1;
-			return { service, variant: (afterIndex === 0 ? 'after-first' : 'after-rest') as Variant };
-		})
-	);
+			if (previousTint) {
+				tl.fromTo(previousTint, { opacity: 0 }, { opacity: 0.45 }, '<');
+			}
+
+			if (tl.scrollTrigger) triggers.push(tl.scrollTrigger);
+		});
+
+		// Thin progress bar in the sticky strip, reflecting scroll position across
+		// the whole card stack. Set directly via GSAP, not Svelte state, so it
+		// updates every scroll frame without going through reactivity.
+		if (wrapperEl && progressEl) {
+			triggers.push(
+				ScrollTrigger.create({
+					trigger: wrapperEl,
+					start: 'top top',
+					end: 'bottom bottom',
+					scrub: true,
+					onUpdate: (self) => gsap.set(progressEl, { scaleX: self.progress })
+				})
+			);
+		}
+
+		// Deep link support: if the URL already names a service on load, jump to
+		// it immediately (no smooth scroll -- this is a landing position, not a
+		// user-initiated navigation).
+		const hashIndex = tabs.findIndex((tab) => tab.serviceKey === window.location.hash.slice(1));
+		if (hashIndex > 0) {
+			goTo(hashIndex, 'auto');
+		}
+
+		return () => {
+			triggers.forEach((trigger) => trigger.kill());
+		};
+	});
 </script>
 
 <section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
@@ -37,90 +207,90 @@
 		</div>
 	</div>
 
-	<div class="flex flex-col">
-		{#each items as { service, variant } (service._key)}
-			{#if variant === 'before-a'}
-				<div class="flex px-8">
-					<div class="flex h-14 grow basis-0 items-center gap-6 bg-surface-stack-2 px-6">
-						<div class="grow basis-0 text-lg leading-[22px] font-medium tracking-tight text-muted">
-							{service.tabLabel}
-						</div>
+	<div bind:this={wrapperEl} class="relative shrink-0">
+		<nav
+			aria-label="Expertise categories"
+			class="sticky top-0 z-20 flex h-14 w-full items-center gap-8 overflow-x-auto border-b border-line bg-ground px-6"
+		>
+			{#each tabs as tab, i (tab.serviceKey)}
+				<button
+					type="button"
+					onclick={() => goTo(i)}
+					aria-current={i === activeIndex ? 'true' : undefined}
+					class="group flex shrink-0 cursor-pointer items-center gap-2 text-2xs leading-[14px] font-medium tracking-[0.15em] uppercase transition-colors font-mono {i ===
+					activeIndex
+						? 'text-ink'
+						: 'text-muted hover:text-ink'}"
+				>
+					<span
+						class="size-[5px] shrink-0 {i === activeIndex ? 'bg-signal' : 'bg-line group-hover:bg-graphite'}"
+					></span>
+					{tab.title}
+				</button>
+			{/each}
+			<div
+				bind:this={progressEl}
+				class="pointer-events-none absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-signal"
+			></div>
+			<div
+				class="pointer-events-none absolute top-0 right-0 bottom-0 w-12 bg-gradient-to-l from-ground to-transparent"
+			></div>
+		</nav>
+
+		<div class="flex shrink-0 flex-col">
+			{#each tabs as tab, i (tab.serviceKey)}
+				<div
+					bind:this={cardEls[i]}
+					class="relative flex min-h-screen w-full scroll-mt-14 shrink-0 flex-col overflow-clip border-t border-graphite bg-surface-raised"
+				>
+				<div class="flex h-14 shrink-0 items-center justify-between border-b border-line px-6">
+					<div class="text-lg leading-[22px] font-medium tracking-tight text-ink">{tab.title}</div>
+					<div class="text-2xs leading-[14px] font-medium tracking-[0.15em] text-muted uppercase font-mono">
+						{String(i + 1).padStart(2, '0')} / {String(tabs.length).padStart(2, '0')}
 					</div>
 				</div>
-			{:else if variant === 'before-b'}
-				<div class="flex px-4">
-					<div class="flex h-14 grow basis-0 items-center gap-6 bg-surface-stack-1 px-6">
-						<div class="grow basis-0 text-lg leading-[22px] font-medium tracking-tight text-muted">
-							{service.tabLabel}
+				<div class="flex grow max-[960px]:flex-col">
+					<div class="relative w-[45%] shrink-0 overflow-clip border-r border-line max-[960px]:h-[320px] max-[960px]:w-full">
+						<div bind:this={imgEls[i]} class="h-full w-full">
+							<ServiceIcon serviceKey={tab.serviceKey} class="block h-full w-full" />
 						</div>
+						<svg viewBox="0 0 760 600" class="absolute top-0 left-0 h-full w-full">
+							<path d="M24 32H40M32 24V40M720 32H736M728 24V40M24 568H40M32 560V576M720 568H736M728 560V576" fill="none" stroke="#B3B3AF" />
+						</svg>
 					</div>
-				</div>
-			{:else if variant === 'expanded'}
-				<div class="flex flex-col pt-5">
-					<div class="flex flex-col border border-graphite bg-surface-raised">
-						<div class="flex h-14 shrink-0 items-center gap-6 border-b border-line px-6">
-							<div class="grow basis-0 text-lg leading-[22px] font-medium tracking-tight text-ink">
-								{service.tabLabel}
+					<div class="flex grow basis-0 flex-col justify-center gap-10 px-8 pt-8 pb-7">
+						<div class="flex flex-col gap-[18px]">
+							<div class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink">
+								{tab.title}
+							</div>
+							<div class="text-base leading-[26px] font-regular text-muted">
+								{tab.description}
 							</div>
 						</div>
-						<div class="flex h-[600px] shrink-0">
-							<div class="relative w-[760px] shrink-0 overflow-clip border-r border-line">
-								<ServiceIcon serviceKey={service.serviceKey} class="block" />
-								<svg viewBox="0 0 760 600" class="absolute top-0 left-0">
-									<path d="M24 32H40M32 24V40M720 32H736M728 24V40M24 568H40M32 560V576M720 568H736M728 560V576" fill="none" stroke="#B3B3AF" />
-								</svg>
-							</div>
-							<div class="flex grow basis-0 flex-col gap-10 px-8 pt-8 pb-7">
-								<div class="flex flex-col gap-[18px]">
-									<div class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink">
-										{service.tabLabel}
-									</div>
-									<div class="text-base leading-[26px] font-regular text-muted">
-										{service.description}
-									</div>
+						<div class="flex flex-col border-t border-graphite">
+							{#each tab.bullets as bullet (bullet)}
+								<div class="flex justify-between border-b border-line py-3">
+									<div class="text-md leading-[18px] font-regular text-ink">{bullet}</div>
 								</div>
-								<div class="flex flex-col border-t border-graphite">
-									{#each service.scopeItems ?? [] as item (item)}
-										<div class="flex justify-between border-b border-line py-3">
-											<div class="text-md leading-[18px] font-regular text-ink">{item}</div>
-										</div>
-									{/each}
-								</div>
-								{#if service.cta}
-									<div class="flex items-end justify-between">
-										<a href={service.cta.href} class="flex h-12 border border-graphite">
-											<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-tightest text-ink">
-												{service.cta.label}
-											</span>
-											<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
-												<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
-													<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
-												</svg>
-											</span>
-										</a>
-									</div>
-								{/if}
-							</div>
+							{/each}
+						</div>
+						<div class="flex items-end justify-between">
+							<a href="/projects" class="flex h-12 border border-graphite">
+								<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-tightest text-ink">
+									{tab.ctaLabel}
+								</span>
+								<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
+									<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+										<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+									</svg>
+								</span>
+							</a>
 						</div>
 					</div>
 				</div>
-			{:else if variant === 'after-first'}
-				<div class="flex flex-col pt-5">
-					<div class="flex h-14 shrink-0 items-center gap-6 border border-graphite bg-surface-raised px-6 shadow-[0_-12px_24px_rgba(28,28,28,0.08)]">
-						<div class="grow basis-0 text-lg leading-[22px] font-medium tracking-tight text-ink">
-							{service.tabLabel}
-						</div>
-					</div>
-				</div>
-			{:else}
-				<div class="flex flex-col pt-5">
-					<div class="flex h-14 shrink-0 items-center gap-6 border border-line px-6">
-						<div class="grow basis-0 text-lg leading-[22px] font-medium tracking-tight text-ink">
-							{service.tabLabel}
-						</div>
-					</div>
-				</div>
-			{/if}
+				<div bind:this={tintEls[i]} class="pointer-events-none absolute inset-0 bg-ink opacity-0"></div>
+			</div>
 		{/each}
+		</div>
 	</div>
 </section>
