@@ -57,10 +57,10 @@
 		<div bind:this={headline} class="text-8xl leading-72 font-semibold tracking-tightest text-ink max-[960px]:w-[560px] max-[960px]:max-w-full">
 			{hero.headline}
 		</div>
-		<div class="flex flex-col gap-9 max-[960px]:flex-row max-[960px]:items-end max-[960px]:justify-between max-[960px]:gap-6">
+		<div class="flex flex-col gap-9 max-[960px]:flex-row max-[960px]:items-end max-[960px]:justify-between max-[960px]:gap-6 max-[727px]:flex-col max-[727px]:items-stretch max-[727px]:gap-5">
 			<div
 				bind:this={subcopy}
-				class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-graphite max-[960px]:w-[380px] max-[960px]:shrink-0 max-[960px]:text-2xl max-[960px]:leading-8"
+				class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-graphite max-[960px]:w-[380px] max-[960px]:shrink-0 max-[960px]:text-2xl max-[960px]:leading-8 max-[727px]:w-full"
 			>
 				{hero.subheadline}
 			</div>
@@ -142,8 +142,9 @@
 	/* While the hero is still two columns the meta strip sits in the narrow right-hand
 	   column, and four cells across get cramped. Between 961px and 1188px it becomes a
 	   2x2 grid instead. Below 961px the hero stacks and the strip spans the full width,
-	   so it goes back to four across, as drawn on Home - Tablet. */
-	@media (min-width: 961px) and (max-width: 1188px) {
+	   so it goes back to four across, as drawn on Home - Tablet — until 668px, where
+	   four across gets cramped again and it goes back to a 2x2 grid. */
+	@media (min-width: 961px) and (max-width: 1188px), (max-width: 668px) {
 		.meta-row {
 			display: grid;
 			grid-template-columns: 1fr 1fr;

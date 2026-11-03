@@ -13,21 +13,11 @@
 	const rows = $derived([points.slice(0, 2), points.slice(2, 4)]);
 </script>
 
-<section class="flex border-y border-line text-xs leading-[16px] antialiased">
-	<div class="flex w-col shrink-0 flex-col gap-4 border-r border-line p-6">
-		<div
-			class="grow basis-0 overflow-clip bg-placeholder bg-cover bg-center"
-			style={portraitUrl ? `background-image: url('${portraitUrl}')` : undefined}
-		></div>
-		<div class="flex justify-between">
-			<div class="text-md leading-[18px] font-medium text-ink">{section.portraitCaption?.name ?? ''}</div>
-			<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted uppercase font-mono">
-				{section.portraitCaption?.role ?? ''}
-			</div>
-		</div>
-	</div>
-
-	<div class="flex grow basis-0 flex-col justify-between gap-14 px-12 pt-6 pb-8">
+<!-- Grid (not flex) so the photo can sit beside the text on desktop but
+     reflow between the headline and the principles list on narrow screens,
+     without duplicating markup. -->
+<section class="company-grid border-y border-line text-xs leading-[16px] antialiased">
+	<div class="header-area flex flex-col gap-6 pt-6 pr-12 pb-14 pl-12 max-[959px]:px-6 max-[959px]:pt-5 max-[959px]:pb-0">
 		<div class="flex items-center gap-2.5">
 			<div class="size-2 shrink-0 bg-graphite"></div>
 			<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
@@ -38,46 +28,100 @@
 		<div class="text-6xl leading-[50px] font-medium tracking-[-0.035em] text-ink">
 			{section.statement}
 		</div>
-
-		<div class="flex flex-col border-t border-graphite">
-			{#each rows as row, i (i)}
-				<div class="flex" class:border-b={i === 0} class:border-line={i === 0}>
-					{#each row as point, j (point._key)}
-						<div
-							class="flex grow basis-0 flex-col gap-2.5 pt-5 pb-6"
-							class:border-r={j === 0}
-							class:border-line={j === 0}
-							class:pr-6={j === 0}
-							class:pl-6={j === 1}
-						>
-							<div class="text-xs leading-[16px] font-medium tracking-[0.08em] text-muted font-mono">
-								{String(i * 2 + j + 1).padStart(2, '0')}
-							</div>
-							<div class="pt-4 text-xl leading-6 font-medium tracking-tight text-ink">
-								{point.title}
-							</div>
-							<div class="text-md leading-[22px] font-regular text-body">
-								{point.body}
-							</div>
-						</div>
-					{/each}
-				</div>
-			{/each}
-		</div>
-
-		{#if section.cta}
-			<div class="flex gap-3">
-				<a href={section.cta.href} class="flex h-12 border border-graphite">
-					<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
-						{section.cta.label}
-					</span>
-					<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
-						<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
-							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
-						</svg>
-					</span>
-				</a>
-			</div>
-		{/if}
 	</div>
+
+	<div
+		class="photo-area flex flex-col gap-4 border-r border-line p-6 max-[959px]:mt-8 max-[959px]:border-r-0 max-[959px]:px-0"
+	>
+		<div
+			class="grow basis-0 overflow-clip bg-placeholder bg-cover bg-center max-[959px]:h-[400px] max-[959px]:grow-0 max-[959px]:basis-auto"
+			style={portraitUrl ? `background-image: url('${portraitUrl}')` : undefined}
+		></div>
+		<div class="flex justify-between max-[959px]:px-6">
+			<div class="text-md leading-[18px] font-medium text-ink">{section.portraitCaption?.name ?? ''}</div>
+			<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted uppercase font-mono">
+				{section.portraitCaption?.role ?? ''}
+			</div>
+		</div>
+	</div>
+
+	<div class="principles-area flex flex-col border-t border-graphite pr-12 pb-14 pl-12 max-[959px]:mt-4 max-[959px]:mx-6 max-[959px]:px-0 max-[959px]:pb-0">
+		{#each rows as row, i (i)}
+			<div class="flex max-[997px]:flex-col" class:border-b={i === 0} class:border-line={i === 0}>
+				{#each row as point, j (point._key)}
+					<div
+						class="flex grow basis-0 flex-col gap-2.5 pt-5 pb-6"
+						class:border-r={j === 0}
+						class:border-line={j === 0}
+						class:pr-6={j === 0}
+						class:pl-6={j === 1}
+						class:max-[997px]:border-r-0={j === 0}
+						class:max-[997px]:border-b={j === 0}
+						class:max-[997px]:pr-0={j === 0}
+						class:max-[997px]:pl-0={j === 1}
+					>
+						<div class="text-xs leading-[16px] font-medium tracking-[0.08em] text-muted font-mono">
+							{String(i * 2 + j + 1).padStart(2, '0')}
+						</div>
+						<div class="pt-4 text-xl leading-6 font-medium tracking-tight text-ink">
+							{point.title}
+						</div>
+						<div class="text-md leading-[22px] font-regular text-body">
+							{point.body}
+						</div>
+					</div>
+				{/each}
+			</div>
+		{/each}
+	</div>
+
+	{#if section.cta}
+		<div class="cta-area flex gap-3 pr-12 pb-8 pl-12 max-[959px]:mt-8 max-[959px]:px-6 max-[959px]:pb-8">
+			<a href={section.cta.href} class="flex h-12 border border-graphite">
+				<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
+					{section.cta.label}
+				</span>
+				<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
+					<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+						<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+					</svg>
+				</span>
+			</a>
+		</div>
+	{/if}
 </section>
+
+<style>
+	.company-grid {
+		display: grid;
+		grid-template-columns: var(--spacing-col) 1fr;
+		grid-template-areas:
+			'photo header'
+			'photo principles'
+			'photo cta';
+	}
+
+	.header-area {
+		grid-area: header;
+	}
+	.photo-area {
+		grid-area: photo;
+	}
+	.principles-area {
+		grid-area: principles;
+	}
+	.cta-area {
+		grid-area: cta;
+	}
+
+	@media (max-width: 959px) {
+		.company-grid {
+			grid-template-columns: 1fr;
+			grid-template-areas:
+				'header'
+				'photo'
+				'principles'
+				'cta';
+		}
+	}
+</style>

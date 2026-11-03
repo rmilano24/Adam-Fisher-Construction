@@ -9,7 +9,7 @@
 		'bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_7.8px,var(--color-tick)_7.8px,var(--color-tick)_9px)] bg-[length:9px_9px] bg-repeat-y bg-right';
 </script>
 
-<div class="flex w-full flex-col bg-ground">
+<div class="flex w-full flex-col">
 	<BlueprintRuler side="top" />
 
 	<div class="flex grow">
