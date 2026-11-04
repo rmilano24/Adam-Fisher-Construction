@@ -115,7 +115,7 @@
 						type="button"
 						{...props}
 						onclick={() => (open = false)}
-						class="flex h-[68px] w-full shrink-0 cursor-pointer bg-signal text-on-signal"
+						class="group flex h-[68px] w-full shrink-0 cursor-pointer bg-signal text-on-signal"
 					>
 						<span
 							class="flex grow items-center px-4 font-sans text-base leading-[20px] font-medium -tracking-tighter"
@@ -125,7 +125,7 @@
 						<span
 							class="flex w-[68px] shrink-0 items-center justify-center border-l border-dashed border-on-signal/60"
 						>
-							<svg width="22" height="16" viewBox="0 0 20 14" class="shrink-0" aria-hidden="true">
+							<svg width="22" height="16" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true">
 								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" />
 							</svg>
 						</span>

@@ -109,12 +109,12 @@
 								</div>
 							</div>
 						</div>
-						<a href="/projects/{featured.slug}" class="flex h-[52px] w-fit shrink-0 border border-graphite">
+						<a href="/projects/{featured.slug}" class="group flex h-[52px] w-fit shrink-0 border border-graphite">
 							<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-ink">
 								VIEW {featured.name.toUpperCase()}
 							</span>
 							<span class="flex w-[52px] shrink-0 items-center justify-center border-l border-dashed border-line">
-								<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+								<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 									<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
 								</svg>
 							</span>

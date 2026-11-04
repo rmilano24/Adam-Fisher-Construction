@@ -161,12 +161,12 @@
 
 					<ContactDrawer>
 						{#snippet trigger(props)}
-							<button type="button" {...props} class="flex h-[52px] w-fit shrink-0 cursor-pointer bg-signal">
+							<button type="button" {...props} class="group flex h-[52px] w-fit shrink-0 cursor-pointer bg-signal">
 								<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-white">
 									START A PROJECT LIKE THIS
 								</span>
 								<span class="flex w-[52px] shrink-0 items-center justify-center border-l border-dashed border-white/40">
-									<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+									<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 										<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
 									</svg>
 								</span>

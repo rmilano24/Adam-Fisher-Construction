@@ -33,9 +33,9 @@
 				<span class="size-2 shrink-0 bg-graphite"></span>
 			</a>
 		{/each}
-		<a href="tel:+18315668014" class="flex w-[440px] shrink-0 items-center justify-between px-6">
+		<a href="tel:+18315668014" class="group flex w-[440px] shrink-0 items-center justify-between px-6">
 			<span class="text-base leading-5 font-regular text-signal">Call (831) 566-8014</span>
-			<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0">
+			<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 				<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
 			</svg>
 		</a>

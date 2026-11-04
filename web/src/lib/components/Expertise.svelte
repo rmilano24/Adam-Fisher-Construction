@@ -3,6 +3,7 @@
 	import gsap from 'gsap';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import ServiceIcon from '$lib/components/expertise/ServiceIcon.svelte';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import type { ExpertiseTeaserSection, ServiceKey } from '$lib/sanity/queries';
 
 	let { section }: { section: ExpertiseTeaserSection } = $props();
@@ -200,7 +201,7 @@
 					{section.eyebrow}
 				</div>
 			</div>
-			<div class="text-7xl leading-[64px] font-semibold tracking-tightest text-ink">{section.headline}</div>
+			<div use:highlightMarkerReveal class="text-7xl leading-[64px] font-semibold tracking-tightest text-ink">{section.headline}</div>
 		</div>
 		<div class="w-[440px] shrink-0 text-lg leading-[27px] font-regular text-ink max-[960px]:w-full">
 			{section.description}
@@ -260,7 +261,7 @@
 					</div>
 					<div class="flex grow basis-0 flex-col justify-center gap-10 px-8 pt-8 pb-7">
 						<div class="flex flex-col gap-[18px]">
-							<div class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink">
+							<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink">
 								{tab.title}
 							</div>
 							<div class="text-base leading-[26px] font-regular text-muted">
@@ -275,12 +276,12 @@
 							{/each}
 						</div>
 						<div class="flex items-end justify-between">
-							<a href="/projects" class="flex h-12 border border-graphite">
+							<a href="/projects" class="group flex h-12 border border-graphite">
 								<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-tightest text-ink">
 									{tab.ctaLabel}
 								</span>
 								<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
-									<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+									<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 										<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
 									</svg>
 								</span>

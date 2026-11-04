@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { urlFor } from '$lib/sanity/image';
 	import type { ApproachTeaserSection } from '$lib/sanity/queries';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 
 	let { section }: { section: ApproachTeaserSection } = $props();
 
@@ -31,18 +32,18 @@
 					{section.eyebrow}
 				</div>
 			</div>
-			<div class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</div>
+			<div use:highlightMarkerReveal class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</div>
 			<div class="w-[420px] text-base leading-[26px] font-regular text-muted">
 				{section.description}
 			</div>
 			{#if section.cta}
 				<div class="flex pt-1">
-					<a href={section.cta.href} class="flex h-12 border border-graphite">
+					<a href={section.cta.href} class="group flex h-12 border border-graphite">
 						<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
 							{section.cta.label}
 						</span>
 						<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
-							<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+							<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
 							</svg>
 						</span>
@@ -60,18 +61,18 @@
 				{section.eyebrow}
 			</div>
 		</div>
-		<div class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</div>
+		<div use:highlightMarkerReveal class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</div>
 		<div class="text-base leading-[26px] font-regular text-muted">
 			{section.description}
 		</div>
 		{#if section.cta}
 			<div class="flex pt-1">
-				<a href={section.cta.href} class="flex h-12 border border-graphite">
+				<a href={section.cta.href} class="group flex h-12 border border-graphite">
 					<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
 						{section.cta.label}
 					</span>
 					<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
-						<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+						<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
 						</svg>
 					</span>

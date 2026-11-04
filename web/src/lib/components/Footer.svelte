@@ -1,5 +1,6 @@
 <script lang="ts">
 	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 
 	let { border = false }: { border?: boolean } = $props();
 
@@ -82,14 +83,14 @@
 				<path d="M90 378L102 366M410 378L422 366M54 146L66 134M54 333L66 321" fill="none" stroke="#1C1C1C" stroke-width="1.6" />
 			</svg>
 			<div class="absolute top-[148px] left-[520px] flex w-[360px] flex-col gap-9 max-[1367px]:hidden">
-				<div class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
+				<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
 					Building quality, delivering excellence.
 				</div>
-				<a href="/contact" class="flex items-center gap-[14px]">
+				<a href="/contact" class="group flex items-center gap-[14px]">
 					<span class="text-base leading-[22px] font-regular text-graphite">
 						Let's talk about your project
 					</span>
-					<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0">
+					<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 						<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
 					</svg>
 				</a>
@@ -104,14 +105,14 @@
 			     sitting in this same left column beside the contact panel. -->
 			<div class="hidden h-full flex-col justify-center gap-10 px-10 min-[1009px]:max-[1367px]:flex">
 				{@render logoWithTicks('h-[230px] w-auto shrink-0')}
-				<div class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
+				<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
 					Building quality, delivering excellence.
 				</div>
-				<a href="/contact" class="flex items-center gap-[14px]">
+				<a href="/contact" class="group flex items-center gap-[14px]">
 					<span class="text-base leading-[22px] font-regular text-graphite">
 						Let's talk about your project
 					</span>
-					<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0">
+					<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 						<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
 					</svg>
 				</a>
@@ -122,14 +123,14 @@
 			<div class="hidden items-start gap-8 px-6 py-10 min-[835px]:max-[1009px]:flex">
 				{@render logoWithTicks('h-[180px] w-auto shrink-0')}
 				<div class="flex flex-col gap-6 pt-2">
-					<div class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
+					<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
 						Building quality, delivering excellence.
 					</div>
-					<a href="/contact" class="flex items-center gap-[14px]">
+					<a href="/contact" class="group flex items-center gap-[14px]">
 						<span class="text-base leading-[22px] font-regular text-graphite">
 							Let's talk about your project
 						</span>
-						<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0">
+						<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 							<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
 						</svg>
 					</a>
@@ -144,14 +145,14 @@
 					{@render logoWithTicks('h-[220px] w-auto shrink-0')}
 				</div>
 				<div class="flex flex-col gap-6 px-6 py-10">
-					<div class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
+					<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
 						Building quality, delivering excellence.
 					</div>
-					<a href="/contact" class="flex items-center gap-[14px]">
+					<a href="/contact" class="group flex items-center gap-[14px]">
 						<span class="text-base leading-[22px] font-regular text-graphite">
 							Let's talk about your project
 						</span>
-						<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0">
+						<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 							<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
 						</svg>
 					</a>
@@ -204,7 +205,7 @@
 			{#each navItems as item, i (item)}
 				<a
 					href="/{item.toLowerCase()}"
-					class="group flex h-16 grow basis-0 items-center justify-between gap-2.5 border-r border-line px-6 {i ===
+					class="group flex h-16 grow basis-0 items-center justify-between gap-2.5 border-r border-line px-6 hover:bg-surface-hover {i ===
 					navItems.length - 1
 						? 'max-[1009px]:border-r-0 max-[720px]:col-span-2'
 						: ''} {i % 2 === 1 ? 'max-[720px]:border-r-0' : ''} {i !== navItems.length - 1
@@ -212,7 +213,7 @@
 						: ''}"
 				>
 					<span class="text-base leading-5 font-regular text-graphite">{item}</span>
-					<span class="size-2 shrink-0 bg-graphite"></span>
+					<span class="size-2 shrink-0 bg-graphite group-hover:bg-signal"></span>
 				</a>
 			{/each}
 		</div>
@@ -230,7 +231,7 @@
 					</span>
 					<svg
 						viewBox="0 0 22 14"
-						class="h-[clamp(9px,1vw,14px)] w-[clamp(14px,1.6vw,22px)] shrink-0 text-signal group-hover:text-on-signal max-[720px]:text-on-signal"
+						class="h-[clamp(9px,1vw,14px)] w-[clamp(14px,1.6vw,22px)] shrink-0 text-signal transition-transform group-hover:translate-x-1 group-hover:text-on-signal max-[720px]:text-on-signal"
 					>
 						<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" />
 					</svg>

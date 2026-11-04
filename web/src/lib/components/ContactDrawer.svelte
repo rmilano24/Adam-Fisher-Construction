@@ -216,14 +216,14 @@
 						/>
 					</label>
 
-					<button type="submit" class="flex h-14 shrink-0 bg-signal">
+					<button type="submit" class="group flex h-14 shrink-0 bg-signal">
 						<span class="flex grow basis-0 items-center px-5 text-md leading-[18px] font-medium tracking-wide text-on-signal">
 							SEND PROJECT DETAILS
 						</span>
 						<span
 							class="flex w-15 shrink-0 items-center justify-center border-l border-dashed border-on-signal/dashed"
 						>
-							<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
+							<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
 							</svg>
 						</span>

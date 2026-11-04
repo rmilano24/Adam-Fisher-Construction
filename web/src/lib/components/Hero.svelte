@@ -1,9 +1,8 @@
 <script lang="ts">
-	import { gsap } from 'gsap';
-	import { onMount } from 'svelte';
 	import { urlFor } from '$lib/sanity/image';
 	import type { FeaturedProject, HeroSection, SiteSettings } from '$lib/sanity/queries';
 	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 
 	let {
 		hero,
@@ -11,21 +10,6 @@
 		featuredProject
 	}: { hero: HeroSection; siteSettings?: SiteSettings | null; featuredProject?: FeaturedProject | null } =
 		$props();
-
-	let headline: HTMLDivElement;
-	let subcopy: HTMLDivElement;
-	let cta: HTMLDivElement;
-	let meta: HTMLDivElement;
-	let photo: HTMLDivElement | HTMLAnchorElement;
-
-	onMount(() => {
-		const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-		tl.from(headline, { opacity: 0, y: 24, duration: 0.7 })
-			.from(subcopy, { opacity: 0, y: 16, duration: 0.6 }, '-=0.4')
-			.from(cta, { opacity: 0, y: 16, duration: 0.6 }, '-=0.45')
-			.from(meta.children, { opacity: 0, y: 10, duration: 0.5, stagger: 0.08 }, '-=0.5')
-			.from(photo, { opacity: 0, scale: 1.03, duration: 0.9 }, '-=0.6');
-	});
 
 	const metaItems = $derived(
 		siteSettings
@@ -54,12 +38,14 @@
 	<div
 		class="flex w-col shrink-0 flex-col justify-between border-r border-line px-6 pt-[52px] pb-6 max-[960px]:w-full max-[960px]:justify-start max-[960px]:gap-14 max-[960px]:border-r-0 max-[960px]:pt-14 max-[960px]:pb-8"
 	>
-		<div bind:this={headline} class="text-8xl leading-72 font-semibold tracking-tightest text-ink max-[960px]:w-[560px] max-[960px]:max-w-full">
+		<div
+			use:highlightMarkerReveal
+			class="text-8xl leading-72 font-semibold tracking-tightest text-ink max-[960px]:w-[560px] max-[960px]:max-w-full"
+		>
 			{hero.headline}
 		</div>
 		<div class="flex flex-col gap-9 max-[960px]:flex-row max-[960px]:items-end max-[960px]:justify-between max-[960px]:gap-6 max-[727px]:flex-col max-[727px]:items-stretch max-[727px]:gap-5">
 			<div
-				bind:this={subcopy}
 				class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-graphite max-[960px]:w-[380px] max-[960px]:shrink-0 max-[960px]:text-2xl max-[960px]:leading-8 max-[727px]:w-full"
 			>
 				{hero.subheadline}
@@ -70,22 +56,22 @@
 						{hero.cta.label}
 					</span>
 					<span class="flex w-[54px] shrink-0 items-center justify-center border-l border-dashed border-on-signal/dashed">
-						<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
+						<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
 						</svg>
 					</span>
 				{/snippet}
-				<div bind:this={cta}>
+				<div>
 					{#if hero.cta.actionType === 'drawer'}
 						<ContactDrawer>
 							{#snippet trigger(props)}
-								<button type="button" {...props} class="flex h-[52px] w-fit shrink-0 cursor-pointer bg-signal">
+								<button type="button" {...props} class="group flex h-[52px] w-fit shrink-0 cursor-pointer bg-signal">
 									{@render ctaContent()}
 								</button>
 							{/snippet}
 						</ContactDrawer>
 					{:else}
-						<a href={hero.cta.href} class="flex h-[52px] w-fit shrink-0 bg-signal">
+						<a href={hero.cta.href} class="group flex h-[52px] w-fit shrink-0 bg-signal">
 							{@render ctaContent()}
 						</a>
 					{/if}
@@ -95,7 +81,7 @@
 	</div>
 
 	<div class="flex min-w-0 grow flex-col max-[960px]:w-full max-[960px]:border-t max-[960px]:border-line">
-		<div bind:this={meta} class="meta-row flex h-[76px] w-full shrink-0">
+		<div class="meta-row flex h-[76px] w-full shrink-0">
 			{#each metaItems as item, i (item.label)}
 				<div
 					class="meta-cell flex min-w-0 grow basis-0 flex-col justify-center gap-2 px-5"
@@ -114,7 +100,6 @@
 
 		<svelte:element
 			this={featuredProject ? 'a' : 'div'}
-			bind:this={photo}
 			href={featuredProject ? `/projects/${featuredProject.slug}` : undefined}
 			class="relative grow basis-0 overflow-clip border-t border-line bg-placeholder bg-cover bg-center max-[960px]:h-[560px] max-[960px]:grow-0 max-[960px]:basis-auto"
 			style={backgroundUrl ? `background-image: url('${backgroundUrl}')` : undefined}

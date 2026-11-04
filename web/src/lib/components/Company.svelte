@@ -1,6 +1,7 @@
 <script lang="ts">
 	import { urlFor } from '$lib/sanity/image';
 	import type { CompanyTeaserSection } from '$lib/sanity/queries';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 
 	let { section }: { section: CompanyTeaserSection } = $props();
 
@@ -25,7 +26,7 @@
 			</div>
 		</div>
 
-		<div class="text-6xl leading-[50px] font-medium tracking-[-0.035em] text-ink">
+		<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-medium tracking-[-0.035em] text-ink">
 			{section.statement}
 		</div>
 	</div>
@@ -77,12 +78,12 @@
 
 	{#if section.cta}
 		<div class="cta-area flex gap-3 pr-12 pb-8 pl-12 max-[959px]:mt-8 max-[959px]:px-6 max-[959px]:pb-8">
-			<a href={section.cta.href} class="flex h-12 border border-graphite">
+			<a href={section.cta.href} class="group flex h-12 border border-graphite">
 				<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
 					{section.cta.label}
 				</span>
 				<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
-					<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+					<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 						<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
 					</svg>
 				</span>
