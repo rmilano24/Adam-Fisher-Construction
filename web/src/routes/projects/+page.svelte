@@ -90,11 +90,11 @@
 						{projectsPage.eyebrow}
 					</div>
 				</div>
-				<h1 class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink">
+				<h1 class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink max-[640px]:text-[56px] max-[640px]:leading-[54px] max-[640px]:tracking-[-0.045em]">
 					{projectsPage.headline}
 				</h1>
 			</div>
-			<div class="w-[440px] shrink-0 pb-1.5 text-xl leading-[30px] text-graphite max-[960px]:w-full">
+			<div class="w-[440px] shrink-0 pb-1.5 text-xl leading-[30px] text-graphite max-[960px]:w-full max-[640px]:text-base max-[640px]:leading-24">
 				{projectsPage.description}
 			</div>
 		</section>
@@ -113,29 +113,29 @@
 								FEATURED PROJECT
 							</div>
 						</div>
-						<h2 class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink">
+						<h2 class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink max-[640px]:text-5xl max-[640px]:leading-[42px]">
 							{featured.name}
 						</h2>
-						<div class="text-lg leading-[27px] text-body">
+						<div class="text-lg leading-[27px] text-body max-[640px]:text-base max-[640px]:leading-24">
 							{featured.summary}
 						</div>
 					</div>
 					<div class="flex flex-col gap-7 max-[1009px]:min-w-0 max-[1009px]:flex-1">
 						<div class="flex flex-col border-t border-graphite">
-							<div class="flex border-b border-line py-3.5">
-								<div class="w-[120px] shrink-0 text-2xs leading-[18px] font-medium tracking-wider text-muted font-mono">
+							<div class="flex border-b border-line py-3.5 max-[640px]:py-3">
+								<div class="w-[120px] shrink-0 text-2xs leading-[18px] font-medium tracking-wider text-muted font-mono max-[640px]:w-24">
 									LOCATION
 								</div>
 								<div class="text-md leading-[18px] text-ink">{featured.location}</div>
 							</div>
-							<div class="flex border-b border-line py-3.5">
-								<div class="w-[120px] shrink-0 text-2xs leading-[18px] font-medium tracking-wider text-muted font-mono">
+							<div class="flex border-b border-line py-3.5 max-[640px]:py-3">
+								<div class="w-[120px] shrink-0 text-2xs leading-[18px] font-medium tracking-wider text-muted font-mono max-[640px]:w-24">
 									SCOPE
 								</div>
 								<div class="text-md leading-[18px] text-ink">{featured.scopeLabel}</div>
 							</div>
-							<div class="flex border-b border-line py-3.5">
-								<div class="w-[120px] shrink-0 text-2xs leading-[18px] font-medium tracking-wider text-muted font-mono">
+							<div class="flex border-b border-line py-3.5 max-[640px]:py-3">
+								<div class="w-[120px] shrink-0 text-2xs leading-[18px] font-medium tracking-wider text-muted font-mono max-[640px]:w-24">
 									STATUS
 								</div>
 								<div class="flex items-center gap-2">
@@ -144,8 +144,8 @@
 								</div>
 							</div>
 						</div>
-						<a href="/projects/{featured.slug}" class="group flex h-[52px] w-fit shrink-0 border border-graphite">
-							<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-ink">
+						<a href="/projects/{featured.slug}" class="group flex h-[52px] w-fit shrink-0 border border-graphite max-[640px]:w-full">
+							<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-ink max-[640px]:flex-1">
 								VIEW {featured.name.toUpperCase()}
 							</span>
 							<span class="flex w-[52px] shrink-0 items-center justify-center border-l border-dashed border-line">
@@ -159,13 +159,13 @@
 			</section>
 		{/if}
 
-		<section class="flex h-[60px] shrink-0 border-b border-line text-md leading-[18px] antialiased">
+		<section class="flex h-[60px] shrink-0 border-b border-line text-md leading-[18px] antialiased max-[640px]:h-[52px] max-[640px]:text-sm">
 			<div class="relative flex min-w-0 grow">
 				<div class="flex grow overflow-x-auto">
 					<button
 						type="button"
 						onclick={() => (activeFilter = 'all')}
-						class="flex shrink-0 items-center gap-2.5 border-r border-line px-6 whitespace-nowrap hover:bg-surface-hover"
+						class="flex shrink-0 items-center gap-2.5 border-r border-line px-6 whitespace-nowrap hover:bg-surface-hover max-[640px]:gap-2 max-[640px]:px-3.5"
 						class:bg-surface-hover={activeFilter === 'all'}
 					>
 						{#if activeFilter === 'all'}
@@ -177,7 +177,7 @@
 						<button
 							type="button"
 							onclick={() => (activeFilter = filter.value)}
-							class="flex shrink-0 items-center gap-2.5 border-r border-line px-6 whitespace-nowrap hover:bg-surface-hover"
+							class="flex shrink-0 items-center gap-2.5 border-r border-line px-6 whitespace-nowrap hover:bg-surface-hover max-[640px]:gap-2 max-[640px]:px-3.5"
 							class:bg-surface-hover={filter.value === activeFilter}
 						>
 							{#if filter.value === activeFilter}

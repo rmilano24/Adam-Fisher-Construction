@@ -44,11 +44,11 @@
 						{expertisePage.eyebrow}
 					</div>
 				</div>
-				<h1 class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink">
+				<h1 class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink max-[640px]:text-7xl max-[640px]:leading-64">
 					{expertisePage.headline}
 				</h1>
 			</div>
-			<div class="w-[440px] shrink-0 pb-1.5 text-xl leading-[30px] tracking-tight text-graphite max-[960px]:w-full">
+			<div class="w-[440px] shrink-0 pb-1.5 text-xl leading-[30px] tracking-tight text-graphite max-[960px]:w-full max-[640px]:text-lg max-[640px]:leading-[27px]">
 				{expertisePage.description}
 			</div>
 
@@ -73,7 +73,7 @@
 						{expertisePage.overview.eyebrow}
 					</div>
 				</div>
-				<div class="text-2xl leading-8 tracking-[-0.02em] text-ink">
+				<div class="text-2xl leading-8 tracking-[-0.02em] text-ink max-[640px]:text-xl max-[640px]:leading-28">
 					{expertisePage.overview.body}
 				</div>
 			</div>

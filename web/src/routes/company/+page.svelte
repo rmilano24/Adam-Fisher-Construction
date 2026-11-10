@@ -46,7 +46,9 @@
 						{companyPage.eyebrow}
 					</div>
 				</div>
-				<h1 class="w-[880px] text-[88px] leading-[82px] font-semibold tracking-[-0.05em] text-ink">
+				<h1
+					class="w-[880px] text-[88px] leading-[82px] font-semibold tracking-[-0.05em] text-ink max-[960px]:w-full max-[960px]:text-[72px] max-[960px]:leading-[68px] max-[640px]:text-[44px] max-[640px]:leading-[44px] max-[640px]:tracking-[-0.045em]"
+				>
 					{companyPage.headline}
 				</h1>
 			</div>
@@ -79,11 +81,13 @@
 							ABOUT
 						</div>
 					</div>
-					<h2 class="text-3xl leading-[38px] font-medium tracking-[-0.02em] text-ink">
+					<h2
+						class="text-3xl leading-[38px] font-medium tracking-[-0.02em] text-ink max-[960px]:text-2xl max-[960px]:leading-8 max-[640px]:text-xl max-[640px]:leading-[30px] max-[640px]:tracking-[-0.015em]"
+					>
 						{companyPage.aboutStatement}
 					</h2>
 					{#each companyPage.aboutParagraphs as paragraph, i (i)}
-						<div class="text-lg leading-[29px] text-body">{paragraph}</div>
+						<div class="text-lg leading-[29px] text-body max-[640px]:text-base max-[640px]:leading-26">{paragraph}</div>
 					{/each}
 				</div>
 
@@ -106,7 +110,7 @@
 										{principle.title}
 									</h3>
 								</div>
-								<div class="text-md leading-6 text-body">{principle.body}</div>
+								<div class="text-md leading-6 text-body max-[640px]:text-base">{principle.body}</div>
 							</div>
 						{/each}
 					</div>
@@ -123,7 +127,7 @@
 										{principle.title}
 									</h3>
 								</div>
-								<div class="text-md leading-6 text-body">{principle.body}</div>
+								<div class="text-md leading-6 text-body max-[640px]:text-base">{principle.body}</div>
 							</div>
 						{/each}
 					</div>
@@ -140,7 +144,7 @@
 							LEADERSHIP
 						</div>
 					</div>
-					<h2 class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink">
+					<h2 class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink max-[640px]:text-4xl max-[640px]:leading-9 max-[640px]:tracking-[-0.035em]">
 						Our leadership
 					</h2>
 				</div>
@@ -164,7 +168,7 @@
 							{/if}
 						</div>
 						<div class="flex flex-col gap-2.5 px-6 pt-5 pb-7">
-							<h3 class="text-2xl leading-7 font-semibold tracking-[-0.02em] text-ink">{leader.name}</h3>
+							<h3 class="text-2xl leading-7 font-semibold tracking-[-0.02em] text-ink max-[640px]:text-xl max-[640px]:leading-26">{leader.name}</h3>
 							<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
 								{leader.role}
 							</div>
@@ -182,7 +186,7 @@
 		</section>
 
 		<section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
-			<div class="flex items-end justify-between gap-10 px-6 pt-8 pb-7">
+			<div class="flex items-end justify-between gap-10 px-6 pt-8 pb-7 max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-5">
 				<div class="flex flex-col gap-4">
 					<div class="flex items-center gap-2.5">
 						<div class="size-2 shrink-0 bg-graphite"></div>
@@ -190,11 +194,13 @@
 							OUR TEAM
 						</div>
 					</div>
-					<h2 class="w-[760px] text-7xl leading-[64px] font-semibold tracking-[-0.045em] text-ink">
+					<h2
+						class="w-[760px] text-7xl leading-[64px] font-semibold tracking-[-0.045em] text-ink max-[960px]:w-full max-[640px]:text-4xl max-[640px]:leading-9 max-[640px]:tracking-[-0.035em]"
+					>
 						{companyPage.teamHeadline}
 					</h2>
 				</div>
-				<div class="w-[400px] shrink-0 pb-1.5 text-lg leading-7 text-body">
+				<div class="w-[400px] shrink-0 pb-1.5 text-lg leading-7 text-body max-[960px]:w-full max-[640px]:text-base max-[640px]:leading-6">
 					{companyPage.teamDescription}
 				</div>
 			</div>
@@ -232,14 +238,20 @@
 				</div>
 			</div>
 			{#each companyPage.values as value (value._key)}
-				<div class="group flex h-[120px] shrink-0 items-center gap-6 border-b border-line px-6 transition-colors hover:bg-surface-raised">
+				<div
+					class="group flex h-[120px] shrink-0 items-center gap-6 border-b border-line px-6 transition-colors hover:bg-surface-raised max-[640px]:h-auto max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-2 max-[640px]:py-5"
+				>
 					<div class="flex min-w-0 grow basis-0 items-center gap-5">
 						<span class="hidden size-[9px] shrink-0 bg-signal group-hover:block"></span>
-						<h2 class="text-7xl leading-[64px] font-semibold tracking-[-0.045em] text-ink">
+						<h2
+							class="text-7xl leading-[64px] font-semibold tracking-[-0.045em] text-ink max-[640px]:text-5xl max-[640px]:leading-[42px]"
+						>
 							{value.title}
 						</h2>
 					</div>
-					<div class="w-[520px] shrink-0 text-lg leading-7 text-body opacity-60 transition-opacity group-hover:opacity-100">
+					<div
+						class="w-[520px] shrink-0 text-lg leading-7 text-body opacity-60 transition-opacity group-hover:opacity-100 max-[640px]:w-full max-[640px]:text-base max-[640px]:leading-6"
+					>
 						{value.body}
 					</div>
 				</div>

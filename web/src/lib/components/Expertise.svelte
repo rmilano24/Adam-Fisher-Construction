@@ -203,9 +203,9 @@
 					{section.eyebrow}
 				</div>
 			</div>
-			<h2 use:highlightMarkerReveal class="text-7xl leading-[64px] font-semibold tracking-tightest text-ink">{section.headline}</h2>
+			<h2 use:highlightMarkerReveal class="text-7xl leading-[64px] font-semibold tracking-tightest text-ink max-[640px]:text-5xl max-[640px]:leading-40">{section.headline}</h2>
 		</div>
-		<div class="w-[440px] shrink-0 text-lg leading-[27px] font-regular text-ink max-[960px]:w-full">
+		<div class="w-[440px] shrink-0 text-lg leading-[27px] font-regular text-ink max-[960px]:w-full max-[640px]:text-md max-[640px]:leading-[23px]">
 			{section.description}
 		</div>
 	</div>
@@ -263,23 +263,23 @@
 					</div>
 					<div class="flex grow basis-0 flex-col justify-center gap-10 px-8 pt-8 pb-7">
 						<div class="flex flex-col gap-[18px]">
-							<h3 use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink">
+							<h3 use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink max-[640px]:text-3xl max-[640px]:leading-[30px] max-[640px]:tracking-[-0.035em]">
 								{tab.title}
 							</h3>
-							<div class="text-base leading-[26px] font-regular text-muted">
+							<div class="text-base leading-[26px] font-regular text-muted max-[640px]:text-sm max-[640px]:leading-[21px]">
 								{tab.description}
 							</div>
 						</div>
 						<div class="flex flex-col border-t border-graphite">
 							{#each tab.bullets as bullet (bullet)}
 								<div class="flex justify-between border-b border-line py-3">
-									<div class="text-md leading-[18px] font-regular text-ink">{bullet}</div>
+									<div class="text-md leading-[18px] font-regular text-ink max-[640px]:text-sm">{bullet}</div>
 								</div>
 							{/each}
 						</div>
 						<div class="flex items-center gap-8 max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-4">
 							<a href="/projects" class="group flex h-12 border border-graphite max-[640px]:w-full">
-								<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-tightest text-ink">
+								<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-tightest text-ink max-[640px]:text-xs max-[640px]:leading-4">
 									{tab.ctaLabel}
 								</span>
 								<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">

@@ -73,7 +73,7 @@
 						{contactPage.eyebrow}
 					</div>
 				</div>
-				<h1 class="text-[88px] leading-[82px] font-semibold tracking-[-0.05em] text-ink">
+				<h1 class="text-[88px] leading-[82px] font-semibold tracking-[-0.05em] text-ink max-[640px]:text-[56px] max-[640px]:leading-[54px]">
 					{contactPage.headline}
 				</h1>
 			</div>
@@ -100,7 +100,7 @@
 								required
 								bind:value={name}
 								placeholder="Jordan Reyes"
-								class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle"
+								class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle max-[640px]:text-base max-[640px]:leading-20"
 							/>
 						</div>
 					</div>
@@ -120,7 +120,7 @@
 									type="tel"
 									bind:value={phone}
 									placeholder="(831) 000-0000"
-									class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle"
+									class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle max-[640px]:text-base max-[640px]:leading-20"
 								/>
 							</div>
 						</div>
@@ -138,7 +138,7 @@
 									type="email"
 									bind:value={email}
 									placeholder="you@email.com"
-									class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle"
+									class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle max-[640px]:text-base max-[640px]:leading-20"
 								/>
 							</div>
 						</div>
@@ -158,7 +158,7 @@
 								type="text"
 								bind:value={city}
 								placeholder="Aptos, Soquel, Capitola…"
-								class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle"
+								class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle max-[640px]:text-base max-[640px]:leading-20"
 							/>
 						</div>
 					</div>
@@ -177,7 +177,7 @@
 								bind:value={description}
 								placeholder="The space, the goals, the timing…"
 								rows="4"
-								class="w-full resize-none text-base leading-6 font-regular text-ink outline-none placeholder:text-subtle"
+								class="w-full resize-none text-base leading-6 font-regular text-ink outline-none placeholder:text-subtle max-[640px]:text-sm max-[640px]:leading-20"
 							></textarea>
 						</div>
 					</div>

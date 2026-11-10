@@ -26,7 +26,7 @@
 			</div>
 		</div>
 
-		<h2 use:highlightMarkerReveal class="text-6xl leading-[50px] font-medium tracking-[-0.035em] text-ink">
+		<h2 use:highlightMarkerReveal class="text-6xl leading-[50px] font-medium tracking-[-0.035em] text-ink max-[640px]:text-4xl max-[640px]:leading-36">
 			{section.statement}
 		</h2>
 	</div>
@@ -39,7 +39,7 @@
 			style={portraitUrl ? `background-image: url('${portraitUrl}')` : undefined}
 		></div>
 		<div class="flex justify-between max-[959px]:px-6">
-			<div class="text-md leading-[18px] font-medium text-ink">{section.portraitCaption?.name ?? ''}</div>
+			<div class="text-md leading-[18px] font-medium text-ink max-[640px]:text-sm">{section.portraitCaption?.name ?? ''}</div>
 			<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted uppercase font-mono">
 				{section.portraitCaption?.role ?? ''}
 			</div>
@@ -61,10 +61,10 @@
 						class:max-[997px]:pr-0={j === 0}
 						class:max-[997px]:pl-0={j === 1}
 					>
-						<div class="text-xs leading-[16px] font-medium tracking-[0.08em] text-muted font-mono">
+						<div class="text-xs leading-[16px] font-medium tracking-[0.08em] text-muted font-mono max-[640px]:text-2xs max-[640px]:leading-14">
 							{String(i * 2 + j + 1).padStart(2, '0')}
 						</div>
-						<div class="pt-4 text-xl leading-6 font-medium tracking-tight text-ink">
+						<div class="pt-4 text-xl leading-6 font-medium tracking-tight text-ink max-[640px]:text-lg max-[640px]:leading-[22px]">
 							{point.title}
 						</div>
 						<div class="text-md leading-[22px] font-regular text-body">

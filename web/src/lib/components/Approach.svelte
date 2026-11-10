@@ -32,8 +32,8 @@
 					{section.eyebrow}
 				</div>
 			</div>
-			<h2 use:highlightMarkerReveal class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</h2>
-			<div class="w-[420px] text-base leading-[26px] font-regular text-muted">
+			<h2 use:highlightMarkerReveal class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink max-[640px]:text-5xl max-[640px]:leading-40">{section.headline}</h2>
+			<div class="w-[420px] text-base leading-[26px] font-regular text-muted max-[640px]:text-md max-[640px]:leading-[23px]">
 				{section.description}
 			</div>
 			{#if section.cta}
@@ -61,8 +61,8 @@
 				{section.eyebrow}
 			</div>
 		</div>
-		<h2 use:highlightMarkerReveal class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</h2>
-		<div class="text-base leading-[26px] font-regular text-muted">
+		<h2 use:highlightMarkerReveal class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink max-[640px]:text-5xl max-[640px]:leading-40">{section.headline}</h2>
+		<div class="text-base leading-[26px] font-regular text-muted max-[640px]:text-md max-[640px]:leading-[23px]">
 			{section.description}
 		</div>
 		{#if section.cta}
@@ -146,13 +146,13 @@
 							: 'h-px bg-graphite'}"
 					></div>
 					<div
-						class="text-2xs leading-[14px] font-medium font-mono"
+						class="text-2xs leading-[14px] font-medium font-mono max-[640px]:text-3xs max-[640px]:leading-12"
 						class:text-signal={step.highlighted}
 						class:text-muted={!step.highlighted}
 					>
 						{step.label}
 					</div>
-					<div class="text-2xl leading-7 font-medium tracking-[-0.02em] text-ink">{step.title}</div>
+					<div class="text-2xl leading-7 font-medium tracking-[-0.02em] text-ink max-[640px]:text-xl max-[640px]:leading-6">{step.title}</div>
 					{#if step.highlighted}
 						<div class="text-sm leading-[21px] font-regular text-body">{step.body}</div>
 					{/if}

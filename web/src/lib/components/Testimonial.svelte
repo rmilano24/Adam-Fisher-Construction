@@ -53,8 +53,8 @@
 			</div>
 			<div class="flex items-center gap-6 max-[515px]:hidden">
 				<div class="flex items-baseline tabular-nums">
-					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-ink">{counter}</div>
-					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-line">
+					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-ink max-[640px]:text-4xl max-[640px]:leading-[32px]">{counter}</div>
+					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-line max-[640px]:text-4xl max-[640px]:leading-[32px]">
 						/{String(testimonials.length).padStart(2, '0')}
 					</div>
 				</div>
@@ -93,7 +93,7 @@
 				{#each testimonials as t, i (t._id)}
 					<blockquote
 						bind:this={quoteEls[i]}
-						class="col-start-1 row-start-1 m-0 text-4xl leading-[40px] font-regular tracking-[-0.025em] text-ink"
+						class="col-start-1 row-start-1 m-0 text-4xl leading-[40px] font-regular tracking-[-0.025em] text-ink max-[640px]:text-2xl max-[640px]:leading-[31px]"
 						class:invisible={i !== index}
 						aria-hidden={i !== index}
 					>
@@ -103,7 +103,7 @@
 			</div>
 			<div bind:this={metaEl} class="flex items-center justify-between border-t border-line pt-5">
 				<div class="flex flex-col gap-1">
-					<div class="text-base leading-5 font-medium text-ink">{current.clientName}</div>
+					<div class="text-base leading-5 font-medium text-ink max-[640px]:text-md max-[640px]:leading-[18px]">{current.clientName}</div>
 					{#if metaLine}
 						<div class="text-3xs leading-[12px] font-medium tracking-[0.15em] text-muted font-mono">
 							{metaLine}
@@ -119,8 +119,8 @@
 			     name/meta row, instead of sitting beside the eyebrow up top. -->
 			<div class="hidden items-center gap-6 max-[515px]:flex">
 				<div class="flex items-baseline tabular-nums">
-					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-ink">{counter}</div>
-					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-line">
+					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-ink max-[640px]:text-4xl max-[640px]:leading-[32px]">{counter}</div>
+					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-line max-[640px]:text-4xl max-[640px]:leading-[32px]">
 						/{String(testimonials.length).padStart(2, '0')}
 					</div>
 				</div>

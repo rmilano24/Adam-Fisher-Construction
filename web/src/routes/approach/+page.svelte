@@ -47,11 +47,11 @@
 						{approachPage.eyebrow}
 					</div>
 				</div>
-				<h1 class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink">
+				<h1 class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink max-[640px]:text-[56px] max-[640px]:leading-[54px] max-[640px]:tracking-[-0.045em]">
 					{approachPage.headline}
 				</h1>
 			</div>
-			<div class="w-[440px] shrink-0 pb-1.5 text-xl leading-[30px] text-body max-[960px]:w-full">
+			<div class="w-[440px] shrink-0 pb-1.5 text-xl leading-[30px] text-body max-[960px]:w-full max-[640px]:text-base max-[640px]:leading-24">
 				{approachPage.description}
 			</div>
 		</section>

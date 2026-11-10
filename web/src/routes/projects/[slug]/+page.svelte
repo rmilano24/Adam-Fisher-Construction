@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { useQuery } from '@sanity/sveltekit';
 	import { urlFor } from '$lib/sanity/image';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
@@ -29,9 +30,33 @@
 		project?.heroPhoto?.asset ? urlFor(project.heroPhoto).width(1600).quality(80).url() : undefined
 	);
 
+	// Same column breakpoints as the Projects index grid: 3 columns above
+	// 960px, 2 from 641-960px, 1 at 640px and below. The masonry waterfall
+	// (variable tile heights, round-robin distribution) needs the actual
+	// column count in JS to redistribute tiles.
+	let columnCount = $state(3);
+
+	onMount(() => {
+		const mqTablet = window.matchMedia('(max-width: 960px)');
+		const mqMobile = window.matchMedia('(max-width: 640px)');
+
+		function updateColumnCount() {
+			columnCount = mqMobile.matches ? 1 : mqTablet.matches ? 2 : 3;
+		}
+
+		updateColumnCount();
+		mqTablet.addEventListener('change', updateColumnCount);
+		mqMobile.addEventListener('change', updateColumnCount);
+
+		return () => {
+			mqTablet.removeEventListener('change', updateColumnCount);
+			mqMobile.removeEventListener('change', updateColumnCount);
+		};
+	});
+
 	const columns = $derived.by(() => {
-		const cols: GalleryPhoto[][] = [[], [], []];
-		(project?.gallery ?? []).forEach((photo, i) => cols[i % 3].push(photo));
+		const cols: GalleryPhoto[][] = Array.from({ length: columnCount }, () => []);
+		(project?.gallery ?? []).forEach((photo, i) => cols[i % columnCount].push(photo));
 		return cols;
 	});
 
@@ -110,7 +135,7 @@
 				</svg>
 				<span class="text-sm leading-[18px] font-medium text-ink">All projects</span>
 			</a>
-			<div class="flex grow items-center gap-2.5 px-6">
+			<div class="flex grow items-center gap-2.5 px-6 max-[640px]:hidden">
 				<span class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
 					PROJECTS
 				</span>
@@ -122,7 +147,7 @@
 		</div>
 
 		<section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
-			<div class="flex items-end justify-between gap-10 border-b border-line px-6 py-9">
+			<div class="flex items-end justify-between gap-10 border-b border-line px-6 py-9 max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-5">
 				<div class="flex flex-col gap-[22px]">
 					<div class="flex items-center gap-2.5">
 						<div class="size-2 shrink-0 bg-graphite"></div>
@@ -130,17 +155,17 @@
 							PROJECT · {project.scopeLabel.toUpperCase()}
 						</div>
 					</div>
-					<h1 class="text-[104px] leading-[96px] font-semibold tracking-[-0.05em] text-ink">
+					<h1 class="text-[104px] leading-[96px] font-semibold tracking-[-0.05em] text-ink max-[960px]:text-8xl max-[960px]:leading-72 max-[640px]:text-[52px] max-[640px]:leading-[50px] max-[640px]:tracking-[-0.045em]">
 						{project.name}
 					</h1>
 				</div>
-				<div class="w-[320px] shrink-0 pb-2 text-xl leading-[30px] text-body">
+				<div class="w-[320px] shrink-0 pb-2 text-xl leading-[30px] text-body max-[960px]:w-full max-[640px]:text-base max-[640px]:leading-24">
 					{project.summary}
 				</div>
 			</div>
 
-			<div class="flex">
-				<div class="flex w-col shrink-0 flex-col justify-between border-r border-line px-6 pt-7 pb-6">
+			<div class="flex max-[1009px]:flex-col">
+				<div class="flex w-col shrink-0 flex-col justify-between border-r border-line px-6 pt-7 pb-6 max-[1009px]:w-full max-[1009px]:border-r-0 max-[1009px]:border-t max-[1009px]:border-line">
 					<div class="flex flex-col gap-5">
 						<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
 							PROJECT DETAILS
@@ -182,7 +207,7 @@
 					</ContactDrawer>
 				</div>
 
-				<div class="flex min-w-0 grow basis-0 flex-col">
+				<div class="flex min-w-0 grow basis-0 flex-col max-[1009px]:order-first max-[1009px]:w-full">
 					<div class="flex h-11 shrink-0 border-b border-line">
 						<div class="flex items-center gap-2 border-r border-line px-5">
 							<span class="size-[6px] shrink-0 bg-signal"></span>
@@ -193,7 +218,7 @@
 						<div class="min-w-0 grow basis-0"></div>
 					</div>
 					<div
-						class="min-h-[640px] grow basis-0 bg-placeholder bg-cover bg-[50%_45%]"
+						class="min-h-[640px] grow basis-0 bg-placeholder bg-cover bg-[50%_45%] max-[1009px]:h-[480px] max-[1009px]:min-h-0 max-[1009px]:grow-0 max-[1009px]:basis-auto"
 						style={heroPhotoUrl ? `background-image: url('${heroPhotoUrl}')` : undefined}
 					></div>
 				</div>
@@ -201,8 +226,8 @@
 		</section>
 
 		<section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
-			<div class="border-b border-line py-14 pr-6 pl-[543px]">
-				<h2 class="text-5xl leading-[48px] font-semibold tracking-[-0.035em] text-ink">
+			<div class="border-b border-line py-14 pr-6 pl-[543px] max-[1009px]:pl-6">
+				<h2 class="text-5xl leading-[48px] font-semibold tracking-[-0.035em] text-ink max-[640px]:text-3xl max-[640px]:leading-[34px] max-[640px]:tracking-tighter">
 					{project.summary}
 				</h2>
 			</div>
@@ -216,7 +241,7 @@
 								</h3>
 							</div>
 							<div class="px-5 pt-6 pb-10">
-								<div class="text-base leading-[26px] text-body">{project.challenge}</div>
+								<div class="text-base leading-[26px] text-body max-[640px]:leading-24">{project.challenge}</div>
 							</div>
 						</div>
 					{/if}
@@ -228,7 +253,7 @@
 								</h3>
 							</div>
 							<div class="px-5 pt-6 pb-10">
-								<div class="text-base leading-[26px] text-body">{project.solution}</div>
+								<div class="text-base leading-[26px] text-body max-[640px]:leading-24">{project.solution}</div>
 							</div>
 						</div>
 					{/if}
@@ -388,7 +413,7 @@
 					</div>
 				</div>
 				<div class="flex min-w-0 grow basis-0 flex-col gap-10 px-6 pt-8 pb-12">
-					<blockquote class="m-0 text-4xl leading-[40px] font-medium tracking-[-0.02em] text-ink">
+					<blockquote class="m-0 text-4xl leading-[40px] font-medium tracking-[-0.02em] text-ink max-[640px]:text-2xl max-[640px]:leading-32">
 						"{project.testimonial.quote}"
 					</blockquote>
 					<div class="flex items-center gap-3.5">

@@ -65,13 +65,13 @@
 	>
 		<h1
 			use:highlightMarkerReveal
-			class="text-8xl leading-72 font-semibold tracking-tightest text-ink max-[960px]:w-[560px] max-[960px]:max-w-full"
+			class="text-8xl leading-72 font-semibold tracking-tightest text-ink max-[960px]:w-[560px] max-[960px]:max-w-full max-[640px]:text-6xl max-[640px]:leading-48"
 		>
 			{hero.headline}
 		</h1>
 		<div class="flex flex-col gap-9 max-[960px]:flex-row max-[960px]:items-end max-[960px]:justify-between max-[960px]:gap-6 max-[727px]:flex-col max-[727px]:items-stretch max-[727px]:gap-5">
 			<div
-				class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-graphite max-[960px]:w-[380px] max-[960px]:shrink-0 max-[960px]:text-2xl max-[960px]:leading-8 max-[727px]:w-full"
+				class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-graphite max-[960px]:w-[380px] max-[960px]:shrink-0 max-[960px]:text-2xl max-[960px]:leading-8 max-[727px]:w-full max-[640px]:text-xl max-[640px]:leading-26 max-[640px]:tracking-[-0.02em]"
 			>
 				{hero.subheadline}
 			</div>
@@ -89,10 +89,10 @@
 					class:border-r={i < metaItems.length - 1}
 					class:border-line={i < metaItems.length - 1}
 				>
-					<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted uppercase font-mono">
+					<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted uppercase font-mono max-[640px]:text-3xs max-[640px]:leading-12">
 						{item.label}
 					</div>
-					<div class="text-lg leading-[22px] font-regular tracking-tight text-graphite">
+					<div class="text-lg leading-[22px] font-regular tracking-tight text-graphite max-[640px]:text-sm max-[640px]:leading-[18px] max-[640px]:tracking-normal">
 						{item.value}
 					</div>
 				</div>
@@ -112,7 +112,7 @@
 						<span class="text-3xs leading-[12px] font-medium tracking-[0.2em] text-muted font-mono">
 							FEATURED PROJECT
 						</span>
-						<span class="text-xl leading-6 font-medium tracking-tight text-ink">{featuredProject.name}</span>
+						<span class="text-xl leading-6 font-medium tracking-tight text-ink max-[640px]:text-base max-[640px]:leading-20 max-[640px]:tracking-normal">{featuredProject.name}</span>
 					</span>
 					<span class="flex w-nav-mobile shrink-0 items-center justify-center border-l border-line">
 						<svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0">
