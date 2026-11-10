@@ -1,10 +1,5 @@
-<script lang="ts">
-	import type { Snippet } from 'svelte';
-	import * as Drawer from '$lib/components/ui/drawer';
-
-	let { trigger }: { trigger: Snippet<[Record<string, unknown>]> } = $props();
-
-	const projectTypes = [
+<script module lang="ts">
+	export const projectTypes = [
 		'New home',
 		'Remodel',
 		'Addition / ADU',
@@ -13,11 +8,24 @@
 		'Other'
 	] as const;
 
+	export type ProjectType = (typeof projectTypes)[number];
+</script>
+
+<script lang="ts">
+	import type { Snippet } from 'svelte';
+	import * as Drawer from '$lib/components/ui/drawer';
+
+	let {
+		trigger,
+		initialProjectType
+	}: { trigger: Snippet<[Record<string, unknown>]>; initialProjectType?: ProjectType } =
+		$props();
+
 	let name = $state('');
 	let phone = $state('');
 	let email = $state('');
 	let description = $state('');
-	let projectType = $state<(typeof projectTypes)[number] | undefined>(undefined);
+	let projectType = $state<ProjectType | undefined>(initialProjectType);
 	let file = $state<File | undefined>(undefined);
 	let fileInput: HTMLInputElement;
 	let open = $state(false);
@@ -90,9 +98,9 @@
 				</div>
 
 				<div class="flex min-h-0 grow flex-col gap-6 overflow-y-auto px-8 pt-8">
-					<div class="flex h-19 shrink-0 flex-col justify-between border-b border-graphite py-3">
+					<div class="flex h-19 shrink-0 flex-col justify-between border-b border-line py-3 focus-within:border-graphite">
 						<div class="flex gap-5">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-signal font-mono">
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono focus-within:text-signal">
 								01
 							</div>
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -111,9 +119,9 @@
 					</div>
 
 					<div class="flex gap-6">
-						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3">
+						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3 focus-within:border-graphite">
 							<div class="flex gap-5">
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono focus-within:text-signal">
 									02
 								</div>
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -129,9 +137,9 @@
 								/>
 							</div>
 						</div>
-						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3">
+						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3 focus-within:border-graphite">
 							<div class="flex gap-5">
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono focus-within:text-signal">
 									03
 								</div>
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -150,9 +158,9 @@
 						</div>
 					</div>
 
-					<div class="flex h-40 shrink-0 flex-col gap-4 border-b border-line py-3">
+					<div class="flex h-40 shrink-0 flex-col gap-4 border-b border-line py-3 focus-within:border-graphite">
 						<div class="flex gap-5">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono focus-within:text-signal">
 								04
 							</div>
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">

@@ -103,6 +103,16 @@
 	--radius-none: 0px;
 }
 
+html {
+	scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+	html {
+		scroll-behavior: auto;
+	}
+}
+
 body {
 	background-color: var(--color-ground);
 	/* Paper layers two feTurbulence-based noise SVGs over the ground color: a

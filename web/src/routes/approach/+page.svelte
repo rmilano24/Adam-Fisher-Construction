@@ -28,11 +28,18 @@
 	const totalSteps = $derived(String(steps.length).padStart(2, '0'));
 </script>
 
+<svelte:head>
+	{#if approachPage}
+		<title>{approachPage.headline} | Adam Fisher Construction</title>
+		<meta name="description" content={approachPage.description} />
+	{/if}
+</svelte:head>
+
 <BlueprintFrame>
 	<Nav current="approach" />
 
 	{#if approachPage}
-		<section class="flex items-end justify-between border-b border-line px-6 pt-7 pb-8 text-xs leading-[16px] antialiased">
+		<section class="flex items-end justify-between border-b border-line px-6 pt-7 pb-8 text-xs leading-[16px] antialiased max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-5">
 			<div class="flex flex-col gap-5">
 				<div class="flex items-center gap-2.5">
 					<div class="size-2 shrink-0 bg-graphite"></div>
@@ -40,11 +47,11 @@
 						{approachPage.eyebrow}
 					</div>
 				</div>
-				<div class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink">
+				<h1 class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink">
 					{approachPage.headline}
-				</div>
+				</h1>
 			</div>
-			<div class="w-[440px] shrink-0 pb-1.5 text-xl leading-[30px] text-body">
+			<div class="w-[440px] shrink-0 pb-1.5 text-xl leading-[30px] text-body max-[960px]:w-full">
 				{approachPage.description}
 			</div>
 		</section>
@@ -59,9 +66,9 @@
 				</div>
 			</div>
 			<div class="min-w-0 grow basis-0 px-6 pt-10 pb-14">
-				<div class="text-4xl leading-[42px] font-medium tracking-[-0.025em] text-ink">
+				<h2 class="text-4xl leading-[42px] font-medium tracking-[-0.025em] text-ink">
 					{approachPage.statement}
-				</div>
+				</h2>
 			</div>
 		</section>
 
@@ -105,7 +112,7 @@
 								<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
 									{String(i + 1).padStart(2, '0')}
 								</div>
-								<div class="text-3xl leading-8 font-semibold tracking-[-0.03em] text-ink">{step.title}</div>
+								<h2 class="text-3xl leading-8 font-semibold tracking-[-0.03em] text-ink">{step.title}</h2>
 							</div>
 							<div class="text-md leading-[22px] font-medium text-ink">{step.tagline}</div>
 							<div class="text-md leading-6 text-body">{step.body}</div>

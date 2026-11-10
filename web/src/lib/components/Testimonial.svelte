@@ -8,7 +8,7 @@
 	const testimonials = $derived(testimonialsProp ?? []);
 
 	let index = $state(0);
-	let quoteEl: HTMLDivElement;
+	let quoteEls: HTMLQuoteElement[] = [];
 	let metaEl: HTMLDivElement;
 
 	const current = $derived(testimonials[index]);
@@ -23,7 +23,7 @@
 
 	function animateIn() {
 		gsap.fromTo(
-			[quoteEl, metaEl],
+			[quoteEls[index], metaEl],
 			{ opacity: 0, y: 8 },
 			{ opacity: 1, y: 0, duration: 0.4, ease: 'power2.out', stagger: 0.05 }
 		);
@@ -52,7 +52,7 @@
 				</div>
 			</div>
 			<div class="flex items-center gap-6 max-[515px]:hidden">
-				<div class="flex items-baseline">
+				<div class="flex items-baseline tabular-nums">
 					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-ink">{counter}</div>
 					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-line">
 						/{String(testimonials.length).padStart(2, '0')}
@@ -84,8 +84,22 @@
 		</div>
 
 		<div class="flex grow basis-0 flex-col gap-12 px-12 pt-[72px] pb-10 max-[967px]:px-6 max-[967px]:pt-10 max-[967px]:pb-8 max-[967px]:gap-8">
-			<div bind:this={quoteEl} class="text-4xl leading-[40px] font-regular tracking-[-0.025em] text-ink">
-				&ldquo;{current.quote}&rdquo;
+			<!-- Every quote stacks in the same grid cell so the grid sizes itself to
+			     the tallest one -- only the active quote is shown (others are
+			     visibility:hidden, which keeps them in the height calc without
+			     painting them), so the section stops jumping in height as you
+			     step through testimonials of different lengths. -->
+			<div class="grid">
+				{#each testimonials as t, i (t._id)}
+					<blockquote
+						bind:this={quoteEls[i]}
+						class="col-start-1 row-start-1 m-0 text-4xl leading-[40px] font-regular tracking-[-0.025em] text-ink"
+						class:invisible={i !== index}
+						aria-hidden={i !== index}
+					>
+						&ldquo;{t.quote}&rdquo;
+					</blockquote>
+				{/each}
 			</div>
 			<div bind:this={metaEl} class="flex items-center justify-between border-t border-line pt-5">
 				<div class="flex flex-col gap-1">
@@ -104,7 +118,7 @@
 			<!-- True mobile only: the counter + arrows move down here, below the
 			     name/meta row, instead of sitting beside the eyebrow up top. -->
 			<div class="hidden items-center gap-6 max-[515px]:flex">
-				<div class="flex items-baseline">
+				<div class="flex items-baseline tabular-nums">
 					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-ink">{counter}</div>
 					<div class="text-6xl leading-[48px] font-medium tracking-tighter text-line">
 						/{String(testimonials.length).padStart(2, '0')}

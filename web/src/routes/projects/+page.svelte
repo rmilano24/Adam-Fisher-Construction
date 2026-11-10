@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { onMount } from 'svelte';
 	import { useQuery } from '@sanity/sveltekit';
 	import { urlFor } from '$lib/sanity/image';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
@@ -14,6 +15,9 @@
 	const result = $derived($query.data);
 	const projectsPage = $derived(result?.projectsPage);
 	const projects = $derived(result?.projects ?? []);
+	const pageTitle = $derived(
+		projectsPage ? `${projectsPage.headline} | Adam Fisher Construction` : 'Adam Fisher Construction'
+	);
 
 	const featured = $derived(projects.find((p) => p.slug === result?.featuredProjectSlug));
 	const featuredPhotoUrl = $derived(
@@ -28,9 +32,33 @@
 		activeFilter === 'all' ? tiles : tiles.filter((t) => t.category === activeFilter)
 	);
 
+	// Same column breakpoints as the Expertise grid: 3 columns above 960px, 2
+	// from 641-960px, 1 at 640px and below. The masonry waterfall (variable
+	// tile heights, round-robin distribution) needs the actual column count in
+	// JS to redistribute tiles, unlike Expertise's uniform flex-wrap grid.
+	let columnCount = $state(3);
+
+	onMount(() => {
+		const mqTablet = window.matchMedia('(max-width: 960px)');
+		const mqMobile = window.matchMedia('(max-width: 640px)');
+
+		function updateColumnCount() {
+			columnCount = mqMobile.matches ? 1 : mqTablet.matches ? 2 : 3;
+		}
+
+		updateColumnCount();
+		mqTablet.addEventListener('change', updateColumnCount);
+		mqMobile.addEventListener('change', updateColumnCount);
+
+		return () => {
+			mqTablet.removeEventListener('change', updateColumnCount);
+			mqMobile.removeEventListener('change', updateColumnCount);
+		};
+	});
+
 	const columns = $derived.by(() => {
-		const cols: GridPhoto[][] = [[], [], []];
-		filteredTiles.forEach((tile, i) => cols[i % 3].push(tile));
+		const cols: GridPhoto[][] = Array.from({ length: columnCount }, () => []);
+		filteredTiles.forEach((tile, i) => cols[i % columnCount].push(tile));
 		return cols;
 	});
 
@@ -43,11 +71,18 @@
 	}
 </script>
 
+<svelte:head>
+	<title>{pageTitle}</title>
+	{#if projectsPage}
+		<meta name="description" content={projectsPage.description} />
+	{/if}
+</svelte:head>
+
 <BlueprintFrame>
 	<Nav current="projects" />
 
 	{#if projectsPage}
-		<section class="flex items-end justify-between px-6 pt-10 pb-8 text-xs leading-[16px] antialiased">
+		<section class="flex items-end justify-between px-6 pt-10 pb-8 text-xs leading-[16px] antialiased max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-5">
 			<div class="flex flex-col gap-6">
 				<div class="flex items-center gap-2.5">
 					<div class="size-2 shrink-0 bg-graphite"></div>
@@ -55,37 +90,37 @@
 						{projectsPage.eyebrow}
 					</div>
 				</div>
-				<div class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink">
+				<h1 class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink">
 					{projectsPage.headline}
-				</div>
+				</h1>
 			</div>
-			<div class="w-[440px] shrink-0 pb-1.5 text-xl leading-[30px] text-graphite">
+			<div class="w-[440px] shrink-0 pb-1.5 text-xl leading-[30px] text-graphite max-[960px]:w-full">
 				{projectsPage.description}
 			</div>
 		</section>
 
 		{#if featured}
-			<section class="flex h-[560px] shrink-0 border-t border-b border-line text-xs leading-[16px] antialiased">
+			<section class="flex h-[560px] shrink-0 border-t border-b border-line text-xs leading-[16px] antialiased max-[1009px]:h-auto max-[1009px]:flex-col">
 				<div
-					class="min-w-0 grow basis-0 bg-placeholder bg-cover bg-[50%_55%]"
+					class="min-w-0 grow basis-0 bg-placeholder bg-cover bg-[50%_55%] max-[1009px]:h-[480px] max-[1009px]:w-full max-[1009px]:grow-0 max-[1009px]:basis-auto"
 					style={featuredPhotoUrl ? `background-image: url('${featuredPhotoUrl}')` : undefined}
 				></div>
-				<div class="flex w-col shrink-0 flex-col justify-between border-l border-line px-6 pt-7 pb-6">
-					<div class="flex flex-col gap-5">
+				<div class="flex w-col shrink-0 flex-col justify-between border-l border-line px-6 pt-7 pb-6 max-[1009px]:w-full max-[1009px]:flex-row max-[1009px]:gap-10 max-[1009px]:border-t max-[1009px]:border-l-0 max-[1009px]:py-7 max-[768px]:flex-col">
+					<div class="flex flex-col gap-5 max-[1009px]:min-w-0 max-[1009px]:flex-1">
 						<div class="flex items-center gap-2.5">
 							<div class="size-2 shrink-0 bg-graphite"></div>
 							<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
 								FEATURED PROJECT
 							</div>
 						</div>
-						<div class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink">
+						<h2 class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink">
 							{featured.name}
-						</div>
+						</h2>
 						<div class="text-lg leading-[27px] text-body">
 							{featured.summary}
 						</div>
 					</div>
-					<div class="flex flex-col gap-7">
+					<div class="flex flex-col gap-7 max-[1009px]:min-w-0 max-[1009px]:flex-1">
 						<div class="flex flex-col border-t border-graphite">
 							<div class="flex border-b border-line py-3.5">
 								<div class="w-[120px] shrink-0 text-2xs leading-[18px] font-medium tracking-wider text-muted font-mono">
@@ -125,32 +160,38 @@
 		{/if}
 
 		<section class="flex h-[60px] shrink-0 border-b border-line text-md leading-[18px] antialiased">
-			<button
-				type="button"
-				onclick={() => (activeFilter = 'all')}
-				class="flex items-center gap-2.5 border-r border-line px-6 hover:bg-surface-hover"
-				class:bg-surface-hover={activeFilter === 'all'}
-			>
-				{#if activeFilter === 'all'}
-					<span class="size-[6px] shrink-0 bg-signal"></span>
-				{/if}
-				<span class={activeFilter === 'all' ? 'text-ink' : 'text-body'}>All</span>
-			</button>
-			{#each PROJECT_CATEGORIES as filter (filter.value)}
-				<button
-					type="button"
-					onclick={() => (activeFilter = filter.value)}
-					class="flex items-center gap-2.5 border-r border-line px-6 hover:bg-surface-hover"
-					class:bg-surface-hover={filter.value === activeFilter}
-				>
-					{#if filter.value === activeFilter}
-						<span class="size-[6px] shrink-0 bg-signal"></span>
-					{/if}
-					<span class={filter.value === activeFilter ? 'text-ink' : 'text-body'}>{filter.label}</span>
-				</button>
-			{/each}
-			<div class="grow"></div>
-			<div class="flex items-center border-l border-line px-6 text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
+			<div class="relative flex min-w-0 grow">
+				<div class="flex grow overflow-x-auto">
+					<button
+						type="button"
+						onclick={() => (activeFilter = 'all')}
+						class="flex shrink-0 items-center gap-2.5 border-r border-line px-6 whitespace-nowrap hover:bg-surface-hover"
+						class:bg-surface-hover={activeFilter === 'all'}
+					>
+						{#if activeFilter === 'all'}
+							<span class="size-[6px] shrink-0 bg-signal"></span>
+						{/if}
+						<span class={activeFilter === 'all' ? 'text-ink' : 'text-body'}>All</span>
+					</button>
+					{#each PROJECT_CATEGORIES as filter (filter.value)}
+						<button
+							type="button"
+							onclick={() => (activeFilter = filter.value)}
+							class="flex shrink-0 items-center gap-2.5 border-r border-line px-6 whitespace-nowrap hover:bg-surface-hover"
+							class:bg-surface-hover={filter.value === activeFilter}
+						>
+							{#if filter.value === activeFilter}
+								<span class="size-[6px] shrink-0 bg-signal"></span>
+							{/if}
+							<span class={filter.value === activeFilter ? 'text-ink' : 'text-body'}>{filter.label}</span>
+						</button>
+					{/each}
+				</div>
+
+				<!-- Cues that the filter row scrolls horizontally past this edge. -->
+				<div class="pointer-events-none absolute top-0 right-0 bottom-0 w-12 bg-gradient-to-l from-ground to-transparent"></div>
+			</div>
+			<div class="hidden shrink-0 items-center border-l border-line px-6 text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono min-[1232px]:flex">
 				FILTER BY SCOPE
 			</div>
 		</section>

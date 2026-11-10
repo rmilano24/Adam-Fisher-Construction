@@ -26,9 +26,9 @@
 			</div>
 		</div>
 
-		<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-medium tracking-[-0.035em] text-ink">
+		<h2 use:highlightMarkerReveal class="text-6xl leading-[50px] font-medium tracking-[-0.035em] text-ink">
 			{section.statement}
-		</div>
+		</h2>
 	</div>
 
 	<div

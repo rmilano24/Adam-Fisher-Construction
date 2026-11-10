@@ -54,11 +54,18 @@
 	}
 </script>
 
+<svelte:head>
+	{#if contactPage}
+		<title>{contactPage.headline} | Adam Fisher Construction</title>
+		<meta name="description" content={contactPage.description} />
+	{/if}
+</svelte:head>
+
 <BlueprintFrame>
 	<Nav />
 
 	{#if contactPage}
-		<section class="flex items-end justify-between gap-10 border-b border-line px-6 pt-9 pb-10 text-xs leading-[16px] antialiased">
+		<section class="flex items-end justify-between gap-10 border-b border-line px-6 pt-9 pb-10 text-xs leading-[16px] antialiased max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-5">
 			<div class="flex flex-col gap-[22px]">
 				<div class="flex items-center gap-2.5">
 					<div class="size-2 shrink-0 bg-graphite"></div>
@@ -66,11 +73,11 @@
 						{contactPage.eyebrow}
 					</div>
 				</div>
-				<div class="text-[88px] leading-[82px] font-semibold tracking-[-0.05em] text-ink">
+				<h1 class="text-[88px] leading-[82px] font-semibold tracking-[-0.05em] text-ink">
 					{contactPage.headline}
-				</div>
+				</h1>
 			</div>
-			<div class="w-[470px] shrink-0 pb-1.5 text-base leading-[24px] text-body">
+			<div class="w-[470px] shrink-0 pb-1.5 text-base leading-[24px] text-body max-[960px]:w-full">
 				{contactPage.description}
 			</div>
 		</section>

@@ -3,7 +3,9 @@
 	import gsap from 'gsap';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import ServiceIcon from '$lib/components/expertise/ServiceIcon.svelte';
+	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
+	import { projectTypeByServiceKey } from '$lib/serviceProjectType';
 	import type { ExpertiseTeaserSection, ServiceKey } from '$lib/sanity/queries';
 
 	let { section }: { section: ExpertiseTeaserSection } = $props();
@@ -201,7 +203,7 @@
 					{section.eyebrow}
 				</div>
 			</div>
-			<div use:highlightMarkerReveal class="text-7xl leading-[64px] font-semibold tracking-tightest text-ink">{section.headline}</div>
+			<h2 use:highlightMarkerReveal class="text-7xl leading-[64px] font-semibold tracking-tightest text-ink">{section.headline}</h2>
 		</div>
 		<div class="w-[440px] shrink-0 text-lg leading-[27px] font-regular text-ink max-[960px]:w-full">
 			{section.description}
@@ -261,9 +263,9 @@
 					</div>
 					<div class="flex grow basis-0 flex-col justify-center gap-10 px-8 pt-8 pb-7">
 						<div class="flex flex-col gap-[18px]">
-							<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink">
+							<h3 use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink">
 								{tab.title}
-							</div>
+							</h3>
 							<div class="text-base leading-[26px] font-regular text-muted">
 								{tab.description}
 							</div>
@@ -275,8 +277,8 @@
 								</div>
 							{/each}
 						</div>
-						<div class="flex items-end justify-between">
-							<a href="/projects" class="group flex h-12 border border-graphite">
+						<div class="flex items-center gap-8 max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-4">
+							<a href="/projects" class="group flex h-12 border border-graphite max-[640px]:w-full">
 								<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-tightest text-ink">
 									{tab.ctaLabel}
 								</span>
@@ -286,6 +288,18 @@
 									</svg>
 								</span>
 							</a>
+							<ContactDrawer initialProjectType={projectTypeByServiceKey[tab.serviceKey]}>
+								{#snippet trigger(props)}
+									<button type="button" {...props} class="group flex cursor-pointer items-center gap-[14px]">
+										<span class="text-sm leading-[18px] font-regular text-graphite transition-colors duration-300 group-hover:text-signal">
+											Let's talk about this
+										</span>
+										<svg width="18" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
+											<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
+										</svg>
+									</button>
+								{/snippet}
+							</ContactDrawer>
 						</div>
 					</div>
 				</div>

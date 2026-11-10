@@ -32,7 +32,7 @@
 					{section.eyebrow}
 				</div>
 			</div>
-			<div use:highlightMarkerReveal class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</div>
+			<h2 use:highlightMarkerReveal class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</h2>
 			<div class="w-[420px] text-base leading-[26px] font-regular text-muted">
 				{section.description}
 			</div>
@@ -61,7 +61,7 @@
 				{section.eyebrow}
 			</div>
 		</div>
-		<div use:highlightMarkerReveal class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</div>
+		<h2 use:highlightMarkerReveal class="text-7xl leading-[62px] font-semibold tracking-tightest text-ink">{section.headline}</h2>
 		<div class="text-base leading-[26px] font-regular text-muted">
 			{section.description}
 		</div>
@@ -128,17 +128,22 @@
 			</div>
 		</div>
 
-		<!-- Below 880px: vertical ruler, steps stacked top to bottom instead of
-		     left to right. Only the highlighted step shows its body copy. -->
+		<!-- 516-880px (tablet): vertical ruler, steps stacked top to bottom instead
+		     of left to right. Only the highlighted step shows its body copy. -->
+		<!-- 515px and below (mobile): same vertical ruler, just tightened up --
+		     less inset from the ruler line and a shorter tick, so it doesn't feel
+		     cramped against the narrower column. -->
 		<div class="hidden flex-col max-[880px]:flex">
 			{#each steps as step, i (step._key)}
 				<div
-					class="relative flex flex-col gap-2.5 py-6 pl-6 {step.highlighted
+					class="relative flex flex-col gap-2.5 py-6 pl-6 max-[515px]:gap-2 max-[515px]:py-5 max-[515px]:pl-4 {step.highlighted
 						? 'border-l-2 border-signal'
 						: 'border-l border-line'}"
 				>
 					<div
-						class="absolute top-0 left-0 w-4 {step.highlighted ? 'h-[2px] bg-signal' : 'h-px bg-graphite'}"
+						class="absolute top-0 left-0 w-4 max-[515px]:w-3 {step.highlighted
+							? 'h-[2px] bg-signal'
+							: 'h-px bg-graphite'}"
 					></div>
 					<div
 						class="text-2xs leading-[14px] font-medium font-mono"

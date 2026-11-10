@@ -198,7 +198,7 @@
 		</div>
 	</div>
 
-	<div class="flex h-16 shrink-0 border-t border-b border-line max-[1009px]:h-auto max-[1009px]:flex-col">
+	<div class="flex shrink-0 border-t border-b border-line max-[1009px]:flex-col">
 		<div
 			class="flex grow-[5] basis-0 max-[1009px]:w-full max-[1009px]:grow-0 max-[1009px]:basis-auto max-[720px]:grid max-[720px]:grid-cols-2"
 		>

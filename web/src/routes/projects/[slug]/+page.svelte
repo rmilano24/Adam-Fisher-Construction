@@ -92,6 +92,13 @@
 
 <svelte:window onpointermove={onPointerMove} onpointerup={onPointerUp} />
 
+<svelte:head>
+	{#if project}
+		<title>{project.name} | Adam Fisher Construction</title>
+		<meta name="description" content={project.summary} />
+	{/if}
+</svelte:head>
+
 <BlueprintFrame>
 	<Nav current="projects" />
 
@@ -123,9 +130,9 @@
 							PROJECT · {project.scopeLabel.toUpperCase()}
 						</div>
 					</div>
-					<div class="text-[104px] leading-[96px] font-semibold tracking-[-0.05em] text-ink">
+					<h1 class="text-[104px] leading-[96px] font-semibold tracking-[-0.05em] text-ink">
 						{project.name}
-					</div>
+					</h1>
 				</div>
 				<div class="w-[320px] shrink-0 pb-2 text-xl leading-[30px] text-body">
 					{project.summary}
@@ -195,18 +202,18 @@
 
 		<section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
 			<div class="border-b border-line py-14 pr-6 pl-[543px]">
-				<div class="text-5xl leading-[48px] font-semibold tracking-[-0.035em] text-ink">
+				<h2 class="text-5xl leading-[48px] font-semibold tracking-[-0.035em] text-ink">
 					{project.summary}
-				</div>
+				</h2>
 			</div>
 			{#if project.challenge || project.solution || project.servicesProvided?.length}
 				<div class="flex">
 					{#if project.challenge}
 						<div class="flex min-w-0 grow basis-0 flex-col border-r border-line">
 							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5">
-								<div class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
+								<h3 class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
 									THE CHALLENGE
-								</div>
+								</h3>
 							</div>
 							<div class="px-5 pt-6 pb-10">
 								<div class="text-base leading-[26px] text-body">{project.challenge}</div>
@@ -216,9 +223,9 @@
 					{#if project.solution}
 						<div class="flex min-w-0 grow basis-0 flex-col border-r border-line">
 							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5">
-								<div class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
+								<h3 class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
 									THE SOLUTION
-								</div>
+								</h3>
 							</div>
 							<div class="px-5 pt-6 pb-10">
 								<div class="text-base leading-[26px] text-body">{project.solution}</div>
@@ -228,9 +235,9 @@
 					{#if project.servicesProvided?.length}
 						<div class="flex min-w-0 grow basis-0 flex-col">
 							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5">
-								<div class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
+								<h3 class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
 									SERVICES
-								</div>
+								</h3>
 							</div>
 							<div class="px-5 pt-3.5 pb-10">
 								<div class="flex flex-col">
@@ -381,9 +388,9 @@
 					</div>
 				</div>
 				<div class="flex min-w-0 grow basis-0 flex-col gap-10 px-6 pt-8 pb-12">
-					<div class="text-4xl leading-[40px] font-medium tracking-[-0.02em] text-ink">
+					<blockquote class="m-0 text-4xl leading-[40px] font-medium tracking-[-0.02em] text-ink">
 						"{project.testimonial.quote}"
-					</div>
+					</blockquote>
 					<div class="flex items-center gap-3.5">
 						<div class="size-11 shrink-0 rounded-full bg-placeholder"></div>
 						<div class="flex flex-col gap-1.5">

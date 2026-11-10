@@ -19,6 +19,13 @@
 	const featuredProject = $derived(homePage?.featuredProject);
 </script>
 
+<svelte:head>
+	{#if homePage}
+		<title>Adam Fisher Construction | {homePage.hero.headline}</title>
+		<meta name="description" content={homePage.hero.subheadline} />
+	{/if}
+</svelte:head>
+
 <BlueprintFrame>
 	<Nav />
 	{#if homePage}
