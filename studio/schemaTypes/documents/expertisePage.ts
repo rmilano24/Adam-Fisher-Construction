@@ -1,0 +1,85 @@
+import {defineArrayMember, defineField, defineType} from 'sanity'
+import {BookIcon} from '@sanity/icons/Book'
+import {imageField} from '../shared/imageField'
+
+/**
+ * Singleton for the "/expertise" route. Enforced as a singleton via
+ * Structure, with a fixed document ID of "expertisePage". Mirrors the
+ * `homePage` singleton pattern.
+ */
+export const expertisePage = defineType({
+  name: 'expertisePage',
+  title: 'Expertise Page',
+  type: 'document',
+  icon: BookIcon,
+  fields: [
+    defineField({
+      name: 'eyebrow',
+      title: 'Eyebrow label',
+      type: 'string',
+      initialValue: 'EXPERTISE',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'headline',
+      title: 'Headline',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'description',
+      title: 'Description',
+      description: 'The intro copy next to the headline.',
+      type: 'text',
+      rows: 3,
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'cta',
+      title: 'Sub-nav call to action button',
+      description: 'The "Start a project" button at the end of the page sub-nav.',
+      type: 'ctaButton',
+      validation: (rule) => rule.required(),
+    }),
+    imageField('photo', 'Full-bleed photo', {
+      recommendedWidth: 1920,
+      recommendedHeight: 800,
+    }),
+    defineField({
+      name: 'overview',
+      title: 'Overview',
+      description: 'The card overlaid on the bottom-left of the photo.',
+      type: 'object',
+      fields: [
+        defineField({
+          name: 'eyebrow',
+          title: 'Eyebrow label',
+          type: 'string',
+          initialValue: 'OVERVIEW',
+          validation: (rule) => rule.required(),
+        }),
+        defineField({
+          name: 'body',
+          title: 'Body',
+          type: 'text',
+          rows: 4,
+          validation: (rule) => rule.required(),
+        }),
+      ],
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'services',
+      title: 'Service grid',
+      description: 'Shown as a 3-column grid. Also drives the page sub-nav.',
+      type: 'array',
+      of: [defineArrayMember({type: 'expertiseServiceTile'})],
+      validation: (rule) => rule.min(1),
+    }),
+  ],
+  preview: {
+    prepare() {
+      return {title: 'Expertise Page'}
+    },
+  },
+})

@@ -1,0 +1,80 @@
+import {defineArrayMember, defineField, defineType} from 'sanity'
+import {ThLargeIcon} from '@sanity/icons/ThLarge'
+import {imageField} from '../shared/imageField'
+import {PROJECT_CATEGORIES} from '../shared/projectCategories'
+
+/**
+ * Singleton for the "/projects" route's page-level copy. The featured
+ * callout and each project's detail page are driven by `project` documents
+ * (see `project.ts`) — but the photo grid below the featured callout is
+ * just a general-purpose photo wall, not tied to any specific project, so
+ * it's modeled here instead.
+ */
+export const projectsPage = defineType({
+  name: 'projectsPage',
+  title: 'Projects Page',
+  type: 'document',
+  icon: ThLargeIcon,
+  fields: [
+    defineField({
+      name: 'eyebrow',
+      title: 'Eyebrow label',
+      type: 'string',
+      initialValue: 'PROJECTS',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'headline',
+      title: 'Headline',
+      type: 'string',
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'description',
+      title: 'Description',
+      type: 'text',
+      rows: 2,
+      validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'galleryPhotos',
+      title: 'Photo grid',
+      description: 'Shown below the featured project. General portfolio photos — not tied to a specific project.',
+      type: 'array',
+      of: [
+        defineArrayMember({
+          type: 'object',
+          name: 'gridPhoto',
+          fields: [
+            imageField('photo', 'Photo', {recommendedWidth: 1200, recommendedHeight: 1500}),
+            defineField({
+              name: 'caption',
+              title: 'Caption',
+              description: 'Optional label shown under the photo (e.g. "Custom tile work").',
+              type: 'string',
+            }),
+            defineField({
+              name: 'category',
+              title: 'Category',
+              description: 'Controls which filter tab this photo shows up under.',
+              type: 'string',
+              options: {list: PROJECT_CATEGORIES, layout: 'dropdown'},
+              validation: (rule) => rule.required(),
+            }),
+          ],
+          preview: {
+            select: {title: 'caption', subtitle: 'category', media: 'photo'},
+            prepare({title, subtitle, media}) {
+              return {title: title || 'Untitled photo', subtitle, media}
+            },
+          },
+        }),
+      ],
+    }),
+  ],
+  preview: {
+    prepare() {
+      return {title: 'Projects Page'}
+    },
+  },
+})
