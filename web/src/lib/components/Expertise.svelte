@@ -253,7 +253,7 @@
 					</div>
 				</div>
 				<div class="flex grow max-[960px]:flex-col">
-					<div class="relative w-[45%] shrink-0 overflow-clip border-r border-line max-[960px]:h-[320px] max-[960px]:w-full">
+					<div class="relative w-[45%] shrink-0 overflow-clip border-r border-line max-[960px]:h-[320px] max-[960px]:w-full max-[960px]:border-r-0 max-[960px]:border-b">
 						<div bind:this={imgEls[i]} class="h-full w-full">
 							<ServiceIcon serviceKey={tab.serviceKey} class="block h-full w-full" />
 						</div>
