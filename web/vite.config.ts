@@ -11,6 +11,11 @@ export default defineConfig({
 		// to match a clean build.
 		hmr: false
 	},
+	ssr: {
+		// gsap ships ES module files without "type": "module", so Node can't load
+		// it on the server. Bundling it into the server build avoids that crash.
+		noExternal: ['gsap']
+	},
 	plugins: [
 		tailwindcss(),
 		sveltekit({

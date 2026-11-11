@@ -9,7 +9,7 @@
 
 	let index = $state(0);
 	let quoteEls: HTMLQuoteElement[] = [];
-	let metaEl: HTMLDivElement;
+	let metaEl = $state<HTMLDivElement>();
 
 	const current = $derived(testimonials[index]);
 	const counter = $derived(String(index + 1).padStart(2, '0'));
