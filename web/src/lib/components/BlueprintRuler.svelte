@@ -15,6 +15,7 @@
      MobileMenu pins a copy over the page where there is no such ancestor, and the tick
      gradient is transparent between marks. -->
 <div
+	data-blueprint-ruler={side}
 	class="flex h-6 w-full shrink-0 border-line bg-ground max-[515px]:h-4 {side === 'top' ? 'border-b' : 'border-t'}"
 >
 	<div class="flex w-[25px] shrink-0 items-center justify-center border-r border-line max-[515px]:w-[13px]">
