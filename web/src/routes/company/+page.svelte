@@ -4,6 +4,7 @@
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
+	import BioModal from '$lib/components/BioModal.svelte';
 	import type { CompanyPageQueryResult } from '$lib/sanity/queries';
 	import type { PageProps } from './$types';
 
@@ -22,6 +23,14 @@
 		return leader.photo?.asset ? urlFor(leader.photo).width(700).quality(80).url() : undefined;
 	}
 
+	let bioModalOpen = $state(false);
+	let bioModalIndex = $state(0);
+
+	function openBio(i: number) {
+		bioModalIndex = i;
+		bioModalOpen = true;
+	}
+
 	function teamPhotoUrl(photo: NonNullable<CompanyPageQueryResult['companyPage']>['teamPhotos'][number]['photo']) {
 		return photo.asset ? urlFor(photo).width(900).height(675).fit('crop').quality(80).url() : undefined;
 	}
@@ -38,8 +47,8 @@
 	<Nav current="company" />
 
 	{#if companyPage}
-		<section class="flex items-end justify-between gap-10 border-b border-line px-6 pt-9 pb-10 text-xs leading-[16px] antialiased">
-			<div class="flex flex-col gap-[22px]">
+		<section class="flex items-end justify-between gap-10 border-b border-line px-6 pt-9 pb-10 text-xs leading-[16px] antialiased max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-6">
+			<div class="min-w-0 grow flex flex-col gap-[22px]">
 				<div class="flex items-center gap-2.5">
 					<div class="size-2 shrink-0 bg-graphite"></div>
 					<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
@@ -47,20 +56,20 @@
 					</div>
 				</div>
 				<h1
-					class="w-[880px] text-[88px] leading-[82px] font-semibold tracking-[-0.05em] text-ink max-[960px]:w-full max-[960px]:text-[72px] max-[960px]:leading-[68px] max-[640px]:text-[44px] max-[640px]:leading-[44px] max-[640px]:tracking-[-0.045em]"
+					class="w-full max-w-[880px] text-[88px] leading-[82px] font-semibold tracking-[-0.05em] text-ink max-[960px]:max-w-none max-[960px]:text-[72px] max-[960px]:leading-[68px] max-[640px]:text-[44px] max-[640px]:leading-[44px] max-[640px]:tracking-[-0.045em]"
 				>
 					{companyPage.headline}
 				</h1>
 			</div>
-			<div class="pb-2 text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
+			<div class="w-max shrink-0 pb-2 text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono whitespace-nowrap">
 				{companyPage.locationLabel}
 			</div>
 		</section>
 
-		<section class="flex border-b border-line text-xs leading-[16px] antialiased">
-			<div class="flex w-col shrink-0 flex-col border-r border-line">
+		<section class="flex border-b border-line text-xs leading-[16px] antialiased max-[720px]:flex-col">
+			<div class="flex w-col shrink-0 flex-col border-r border-line max-[1111px]:w-[37%] max-[1111px]:shrink max-[720px]:w-full max-[720px]:border-r-0 max-[720px]:border-b">
 				<div
-					class="min-h-[720px] grow bg-placeholder bg-cover bg-[50%_30%]"
+					class="min-h-[720px] grow bg-placeholder bg-cover bg-[50%_30%] max-[720px]:h-[440px] max-[720px]:min-h-0 max-[720px]:grow-0"
 					style={adamPhotoUrl ? `background-image: url('${adamPhotoUrl}')` : undefined}
 				></div>
 				{#if adam}
@@ -73,7 +82,7 @@
 				{/if}
 			</div>
 
-			<div class="flex min-w-0 grow basis-0 flex-col justify-between">
+			<div class="flex min-w-0 grow basis-0 flex-col justify-between max-[720px]:w-full">
 				<div class="flex flex-col gap-[22px] px-6 pt-8 pb-10">
 					<div class="flex items-center gap-2.5">
 						<div class="size-2 shrink-0 bg-graphite"></div>
@@ -97,12 +106,12 @@
 							ADAM'S PRINCIPLES
 						</div>
 					</div>
-					<div class="flex border-b border-line">
+					<div class="flex border-b border-line max-[640px]:flex-col max-[640px]:border-b-0">
 						{#each companyPage.principles.slice(0, 2) as principle, i (principle._key)}
 							<div
-								class="flex min-w-0 grow basis-0 flex-col gap-2.5 px-6 pt-[22px] pb-[26px]"
-								class:border-r={i === 0}
-								class:border-line={i === 0}
+								class="flex min-w-0 grow basis-0 flex-col gap-2.5 px-6 pt-[22px] pb-[26px] {i === 0
+									? 'border-r border-line max-[640px]:border-r-0 max-[640px]:border-b'
+									: 'max-[640px]:border-b max-[640px]:border-line'}"
 							>
 								<div class="flex items-center gap-2.5">
 									<span class="size-[7px] shrink-0 bg-graphite"></span>
@@ -114,12 +123,12 @@
 							</div>
 						{/each}
 					</div>
-					<div class="flex">
+					<div class="flex max-[640px]:flex-col">
 						{#each companyPage.principles.slice(2, 4) as principle, i (principle._key)}
 							<div
-								class="flex min-w-0 grow basis-0 flex-col gap-2.5 px-6 pt-[22px] pb-[26px]"
-								class:border-r={i === 0}
-								class:border-line={i === 0}
+								class="flex min-w-0 grow basis-0 flex-col gap-2.5 px-6 pt-[22px] pb-[26px] {i === 0
+									? 'border-r border-line max-[640px]:border-r-0 max-[640px]:border-b'
+									: ''}"
 							>
 								<div class="flex items-center gap-2.5">
 									<span class="size-[7px] shrink-0 bg-graphite"></span>
@@ -152,7 +161,13 @@
 
 			<div class="flex">
 				{#each leaders as leader, i (leader._key)}
-					<div class="flex min-w-0 grow basis-0 flex-col" class:border-r={i < leaders.length - 1} class:border-line={i < leaders.length - 1}>
+					<button
+						type="button"
+						onclick={() => openBio(i)}
+						class="group flex min-w-0 grow basis-0 cursor-pointer flex-col text-left"
+						class:border-r={i < leaders.length - 1}
+						class:border-line={i < leaders.length - 1}
+					>
 						<div class="px-6 pt-6">
 							{#if leader.photo?.asset}
 								<div
@@ -174,20 +189,22 @@
 							</div>
 							<div class="text-md leading-6 text-body">{leader.bio}</div>
 							<div class="flex items-center gap-2.5 pt-1.5">
-								<span class="text-2xs leading-[14px] font-medium tracking-wider text-ink font-mono">READ BIO</span>
-								<svg width="12" height="12" viewBox="0 0 20 14" class="shrink-0">
+								<span class="text-2xs leading-[14px] font-medium tracking-wider text-ink font-mono transition-colors group-hover:text-signal">READ BIO</span>
+								<svg width="12" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
 									<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
 								</svg>
 							</div>
 						</div>
-					</div>
+					</button>
 				{/each}
 			</div>
 		</section>
 
+		<BioModal bind:open={bioModalOpen} {leaders} startIndex={bioModalIndex} />
+
 		<section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
 			<div class="flex items-end justify-between gap-10 px-6 pt-8 pb-7 max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-5">
-				<div class="flex flex-col gap-4">
+				<div class="min-w-0 grow flex flex-col gap-4">
 					<div class="flex items-center gap-2.5">
 						<div class="size-2 shrink-0 bg-graphite"></div>
 						<div class="text-2xs leading-[14px] font-medium tracking-[0.2em] text-graphite font-mono">
@@ -195,7 +212,7 @@
 						</div>
 					</div>
 					<h2
-						class="w-[760px] text-7xl leading-[64px] font-semibold tracking-[-0.045em] text-ink max-[960px]:w-full max-[640px]:text-4xl max-[640px]:leading-9 max-[640px]:tracking-[-0.035em]"
+						class="w-full max-w-[760px] text-7xl leading-[64px] font-semibold tracking-[-0.045em] text-ink max-[960px]:max-w-none max-[640px]:text-4xl max-[640px]:leading-9 max-[640px]:tracking-[-0.035em]"
 					>
 						{companyPage.teamHeadline}
 					</h2>
@@ -237,12 +254,15 @@
 					</div>
 				</div>
 			</div>
-			{#each companyPage.values as value (value._key)}
+			{#each companyPage.values as value, i (value._key)}
 				<div
-					class="group flex h-[120px] shrink-0 items-center gap-6 border-b border-line px-6 transition-colors hover:bg-surface-raised max-[640px]:h-auto max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-2 max-[640px]:py-5"
+					class="group flex h-[120px] shrink-0 items-center gap-6 px-6 transition-colors min-[1057px]:hover:bg-surface-raised max-[1056px]:h-auto max-[1056px]:flex-col max-[1056px]:items-start max-[1056px]:gap-2 max-[1056px]:py-5 {i <
+					companyPage.values.length - 1
+						? 'border-b border-line'
+						: ''}"
 				>
 					<div class="flex min-w-0 grow basis-0 items-center gap-5">
-						<span class="hidden size-[9px] shrink-0 bg-signal group-hover:block"></span>
+						<span class="hidden size-[9px] shrink-0 bg-signal min-[1057px]:group-hover:block"></span>
 						<h2
 							class="text-7xl leading-[64px] font-semibold tracking-[-0.045em] text-ink max-[640px]:text-5xl max-[640px]:leading-[42px]"
 						>
@@ -250,7 +270,7 @@
 						</h2>
 					</div>
 					<div
-						class="w-[520px] shrink-0 text-lg leading-7 text-body opacity-60 transition-opacity group-hover:opacity-100 max-[640px]:w-full max-[640px]:text-base max-[640px]:leading-6"
+						class="w-[520px] shrink-0 text-lg leading-7 text-body opacity-60 transition-opacity min-[1057px]:group-hover:opacity-100 max-[1056px]:w-full max-[1056px]:opacity-100 max-[640px]:text-base max-[640px]:leading-6"
 					>
 						{value.body}
 					</div>
