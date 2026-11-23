@@ -1,6 +1,7 @@
 <script lang="ts">
-	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 	import BlueprintRuler from '$lib/components/BlueprintRuler.svelte';
+	import { portal } from '$lib/actions/portal';
+	import { smoothScroll } from '$lib/smoothScroll';
 
 	let {
 		open = $bindable(false),
@@ -19,12 +20,27 @@
 		if (event.key === 'Escape') open = false;
 	}
 
+	// Lock page scroll while open: pause Lenis (it drives wheel/touch scrolling
+	// itself, so CSS alone won't stop it) and clip the root scroller. This leaves
+	// scrollY untouched (unlike freezing <body> with position:fixed), so GSAP
+	// ScrollTriggers -- e.g. the Approach page's pinned stage -- don't see a jump
+	// to 0 and re-lay themselves out behind the menu. iOS Safari honors
+	// overflow:hidden on <html> since 16; overscroll-behavior stops the rubber-band
+	// from chaining to the page. The gutter keeps desktop scrollbars from shifting
+	// the layout when they disappear.
 	$effect(() => {
 		if (!open) return;
-		const previous = document.body.style.overflow;
-		document.body.style.overflow = 'hidden';
+		const { style } = document.documentElement;
+		const previous = {
+			overflow: style.overflow,
+			overscrollBehavior: style.overscrollBehavior,
+			scrollbarGutter: style.scrollbarGutter
+		};
+		Object.assign(style, { overflow: 'hidden', overscrollBehavior: 'none', scrollbarGutter: 'stable' });
+		smoothScroll.lenis?.stop();
 		return () => {
-			document.body.style.overflow = previous;
+			Object.assign(style, previous);
+			smoothScroll.lenis?.start();
 		};
 	});
 </script>
@@ -32,9 +48,16 @@
 <svelte:window {onkeydown} />
 
 {#if open}
+	<!-- The fixed layers are portaled to <body>: on the Approach page this menu
+	     renders inside the GSAP-pinned stage, whose transform would otherwise make
+	     "fixed" relative to the stage instead of the viewport. The outer element
+	     stays put so Svelte can tear the block down normally. -->
+	<div class="contents">
+	<div use:portal class="contents">
 	<div
 		id="mobile-menu"
-		class="fixed top-24 right-rail bottom-rail left-rail z-40 flex flex-col overflow-y-auto border-r border-l border-line bg-ground max-[515px]:top-[76px] max-[515px]:right-rail-mobile max-[515px]:bottom-rail-mobile max-[515px]:left-rail-mobile"
+		data-lenis-prevent
+		class="fixed top-24 right-rail bottom-rail left-rail z-40 flex flex-col overflow-y-auto overscroll-contain border-r border-l border-line bg-ground max-[515px]:top-[76px] max-[515px]:right-rail-mobile max-[515px]:bottom-rail-mobile max-[515px]:left-rail-mobile"
 	>
 		<!-- Back to home, above the section links -->
 		<a
@@ -109,29 +132,24 @@
 				</div>
 			</div>
 
-			<ContactDrawer>
-				{#snippet trigger(props)}
-					<button
-						type="button"
-						{...props}
-						onclick={() => (open = false)}
-						class="group flex h-[68px] w-full shrink-0 cursor-pointer bg-signal text-on-signal"
-					>
-						<span
-							class="flex grow items-center px-4 font-sans text-base leading-[20px] font-medium -tracking-tighter"
-						>
-							START A PROJECT
-						</span>
-						<span
-							class="flex w-[68px] shrink-0 items-center justify-center border-l border-dashed border-on-signal/60"
-						>
-							<svg width="22" height="16" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true">
-								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" />
-							</svg>
-						</span>
-					</button>
-				{/snippet}
-			</ContactDrawer>
+			<a
+				href="/contact"
+				onclick={() => (open = false)}
+				class="group flex h-[68px] w-full shrink-0 bg-signal text-on-signal"
+			>
+				<span
+					class="flex grow items-center px-4 font-sans text-base leading-[20px] font-medium -tracking-tighter"
+				>
+					START A PROJECT
+				</span>
+				<span
+					class="flex w-[68px] shrink-0 items-center justify-center border-l border-dashed border-on-signal/60"
+				>
+					<svg width="22" height="16" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true">
+						<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" />
+					</svg>
+				</span>
+			</a>
 		</div>
 	</div>
 
@@ -141,5 +159,13 @@
 	     top ruler rather than being inset by the rail width. -->
 	<div class="fixed inset-x-0 bottom-0 z-40">
 		<BlueprintRuler side="bottom" />
+	</div>
+
+	<!-- Same for the top ruler: the page may be scrolled past it, so pin a copy above
+	     the (also pinned) nav. -->
+	<div class="fixed inset-x-0 top-0 z-50">
+		<BlueprintRuler side="top" />
+	</div>
+	</div>
 	</div>
 {/if}

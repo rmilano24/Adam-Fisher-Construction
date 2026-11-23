@@ -5,6 +5,7 @@
 	import Lenis from 'lenis';
 	import gsap from 'gsap';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
+	import { smoothScroll } from '$lib/smoothScroll';
 	import type { LayoutProps } from './$types';
 
 	const { children }: LayoutProps = $props();
@@ -17,6 +18,7 @@
 		// about it on every smoothed tick, not just native scroll events.
 		const lenis = new Lenis();
 		lenis.on('scroll', ScrollTrigger.update);
+		smoothScroll.lenis = lenis;
 
 		function raf(time: number) {
 			lenis.raf(time * 1000);
@@ -29,6 +31,7 @@
 		return () => {
 			gsap.ticker.remove(raf);
 			lenis.destroy();
+			smoothScroll.lenis = null;
 		};
 	});
 </script>

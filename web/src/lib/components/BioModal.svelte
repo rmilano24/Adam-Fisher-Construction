@@ -1,6 +1,7 @@
 <script lang="ts">
 	import * as Dialog from '$lib/components/ui/dialog';
 	import { urlFor } from '$lib/sanity/image';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import type { CompanyLeader } from '$lib/sanity/queries';
 
 	let {
@@ -145,9 +146,12 @@
 								</div>
 							</div>
 							<div class="flex flex-col gap-3.5">
-								<div class="text-6xl leading-[60px] font-semibold tracking-[-0.045em] text-ground">
-									{current.name}
-								</div>
+								<!-- Keyed so the reveal replays on prev/next, not just on open. -->
+								{#key current._key}
+									<div use:highlightMarkerReveal={{ active: true }} class="text-6xl leading-[60px] font-semibold tracking-[-0.045em] text-ground">
+										{current.name}
+									</div>
+								{/key}
 								<div class="w-max text-2xs leading-[14px] font-medium tracking-wider text-subtle font-mono">
 									{current.role.toUpperCase()}
 								</div>
@@ -205,9 +209,11 @@
 
 				<div class="flex flex-col gap-6 px-5 py-6">
 					<div class="flex flex-col gap-2">
-						<div class="text-4xl leading-9 font-semibold tracking-[-0.035em] text-ground">
-							{current.name}
-						</div>
+						{#key current._key}
+							<div use:highlightMarkerReveal={{ active: true }} class="text-4xl leading-9 font-semibold tracking-[-0.035em] text-ground">
+								{current.name}
+							</div>
+						{/key}
 						<div class="w-max text-2xs leading-[14px] font-medium tracking-wider text-subtle font-mono">
 							{current.role.toUpperCase()}
 						</div>

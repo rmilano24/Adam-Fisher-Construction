@@ -4,6 +4,7 @@
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
 	import ContactFooter from '$lib/components/ContactFooter.svelte';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import type { ContactPageQueryResult } from '$lib/sanity/queries';
 	import type { PageProps } from './$types';
 
@@ -73,7 +74,7 @@
 						{contactPage.eyebrow}
 					</div>
 				</div>
-				<h1 class="text-[88px] leading-[82px] font-semibold tracking-[-0.05em] text-ink max-[640px]:text-[56px] max-[640px]:leading-[54px]">
+				<h1 use:highlightMarkerReveal class="text-[88px] leading-[82px] font-semibold tracking-[-0.05em] text-ink max-[640px]:text-[56px] max-[640px]:leading-[54px]">
 					{contactPage.headline}
 				</h1>
 			</div>
@@ -82,12 +83,14 @@
 			</div>
 		</section>
 
-		<section class="flex text-xs leading-[16px] antialiased">
-			<form onsubmit={handleSubmit} class="flex min-w-0 grow basis-0 flex-col pt-8 pr-10 pb-12 pl-6">
+		<!-- Below 1140px the form takes the full width and the sidebar drops under it,
+		     with Office and What happens next side by side (stacked again at 880px and below). -->
+		<section class="flex text-xs leading-[16px] antialiased max-[1140px]:flex-col">
+			<form onsubmit={handleSubmit} class="flex min-w-0 grow basis-0 flex-col pt-8 pr-10 pb-12 pl-6 max-[640px]:pr-6">
 				<div class="flex flex-col gap-6">
-					<div class="flex h-19 shrink-0 flex-col justify-between border-b border-graphite pt-3.5 pb-2.5">
+					<div class="flex h-19 shrink-0 flex-col justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 						<div class="flex gap-4">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-signal font-mono">
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								01
 							</div>
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -106,9 +109,9 @@
 					</div>
 
 					<div class="flex gap-8">
-						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line pt-3.5 pb-2.5">
+						<div class="flex h-19 grow basis-0 flex-col justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 							<div class="flex gap-4">
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									02
 								</div>
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -124,9 +127,9 @@
 								/>
 							</div>
 						</div>
-						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line pt-3.5 pb-2.5">
+						<div class="flex h-19 grow basis-0 flex-col justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 							<div class="flex gap-4">
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									03
 								</div>
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -144,9 +147,9 @@
 						</div>
 					</div>
 
-					<div class="flex h-19 shrink-0 flex-col justify-between border-b border-line pt-3.5 pb-2.5">
+					<div class="flex h-19 shrink-0 flex-col justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 						<div class="flex gap-4">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								04
 							</div>
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -163,9 +166,9 @@
 						</div>
 					</div>
 
-					<div class="flex min-h-[160px] shrink-0 flex-col gap-4 border-b border-line pt-3.5 pb-2.5">
+					<div class="flex min-h-[160px] shrink-0 flex-col gap-4 group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 						<div class="flex gap-4">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								05
 							</div>
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -233,7 +236,7 @@
 					</label>
 
 					<div class="flex items-center gap-6">
-						<button type="submit" class="group flex h-16 w-[360px] shrink-0 cursor-pointer bg-signal">
+						<button type="submit" class="group flex h-16 w-[360px] shrink-0 cursor-pointer bg-signal max-[640px]:w-full max-[640px]:shrink">
 							<span class="flex grow basis-0 items-center px-5 text-md leading-[18px] font-medium tracking-wide text-on-signal">
 								SEND PROJECT DETAILS
 							</span>
@@ -243,14 +246,12 @@
 								</svg>
 							</span>
 						</button>
-						<div class="text-3xs leading-[12px] font-medium tracking-[0.14em] text-muted font-mono">
-							REQUIRED: NAME + PHONE OR EMAIL
-						</div>
 					</div>
 				</div>
 			</form>
 
-			<div class="flex w-col shrink-0 flex-col border-l border-line">
+			<div class="flex w-col shrink-0 flex-col border-l border-line max-[1140px]:w-full max-[1140px]:flex-row max-[1140px]:border-t max-[1140px]:border-l-0 max-[881px]:flex-col">
+				<div class="flex min-w-0 grow basis-0 flex-col">
 				<div class="flex h-12 shrink-0 items-center justify-between border-b border-line px-6">
 					<div class="flex items-center gap-2.5">
 						<div class="size-2 shrink-0 bg-graphite"></div>
@@ -320,10 +321,12 @@
 						</div>
 					</div>
 				{/if}
+				</div>
 
-				<div class="h-8 shrink-0"></div>
+				<div class="flex min-w-0 grow basis-0 flex-col max-[1140px]:border-l max-[1140px]:border-line max-[881px]:border-l-0">
+				<div class="h-8 shrink-0 max-[1140px]:hidden max-[881px]:block"></div>
 
-				<div class="border-t border-line">
+				<div class="border-t border-line max-[1140px]:border-t-0 max-[881px]:border-t">
 					<div class="flex h-12 items-center justify-between border-b border-line px-6">
 						<div class="flex items-center gap-2.5">
 							<div class="size-2 shrink-0 bg-graphite"></div>
@@ -362,6 +365,7 @@
 						</div>
 					</div>
 				{/if}
+				</div>
 			</div>
 		</section>
 	{/if}

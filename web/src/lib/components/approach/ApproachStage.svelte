@@ -4,6 +4,7 @@
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import ApproachIllustration, { type ApproachStepIcon } from './ApproachIllustration.svelte';
 	import ScrollRuler from './ScrollRuler.svelte';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import type { Snippet } from 'svelte';
 	import type { ApproachPageStep } from '$lib/sanity/queries';
 
@@ -174,7 +175,7 @@
 							Step {String(i + 1).padStart(2, '0')} / {String(steps.length).padStart(2, '0')}
 						</span>
 					</div>
-					<h2 class="text-8xl leading-[68px] font-semibold tracking-tightest text-[#F5F5EC] max-[960px]:text-6xl max-[960px]:leading-[52px] max-[640px]:text-4xl max-[640px]:leading-9">
+					<h2 use:highlightMarkerReveal={{ active: i === activeIndex }} class="text-8xl leading-[68px] font-semibold tracking-tightest text-[#F5F5EC] max-[960px]:text-6xl max-[960px]:leading-[52px] max-[640px]:text-4xl max-[640px]:leading-9">
 						{step.title}
 					</h2>
 					<div class="text-lg leading-6 font-medium text-[#D6D6D1] max-[640px]:text-base">

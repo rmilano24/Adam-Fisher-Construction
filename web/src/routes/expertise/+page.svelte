@@ -8,6 +8,7 @@
 	import ServiceIcon from '$lib/components/expertise/ServiceIcon.svelte';
 	import SubNav from '$lib/components/expertise/SubNav.svelte';
 	import CtaButton from '$lib/components/CtaButton.svelte';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import { projectTypeByServiceKey } from '$lib/serviceProjectType';
 	import type { ExpertisePageQueryResult } from '$lib/sanity/queries';
 	import type { PageProps } from './$types';
@@ -44,7 +45,7 @@
 						{expertisePage.eyebrow}
 					</div>
 				</div>
-				<h1 class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink max-[640px]:text-7xl max-[640px]:leading-64">
+				<h1 use:highlightMarkerReveal class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink max-[640px]:text-7xl max-[640px]:leading-64">
 					{expertisePage.headline}
 				</h1>
 			</div>

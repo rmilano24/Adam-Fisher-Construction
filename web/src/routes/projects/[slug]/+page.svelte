@@ -7,6 +7,7 @@
 	import Footer from '$lib/components/Footer.svelte';
 	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 	import ProjectLightbox from '$lib/components/ProjectLightbox.svelte';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import type { GalleryPhoto, ProjectQueryResult } from '$lib/sanity/queries';
 	import type { PageProps } from './$types';
 
@@ -155,9 +156,11 @@
 							PROJECT · {project.scopeLabel.toUpperCase()}
 						</div>
 					</div>
-					<h1 class="text-[104px] leading-[96px] font-semibold tracking-[-0.05em] text-ink max-[960px]:text-8xl max-[960px]:leading-72 max-[640px]:text-[52px] max-[640px]:leading-[50px] max-[640px]:tracking-[-0.045em]">
-						{project.name}
-					</h1>
+					{#key project.name}
+						<h1 use:highlightMarkerReveal class="text-[104px] leading-[96px] font-semibold tracking-[-0.05em] text-ink max-[960px]:text-8xl max-[960px]:leading-72 max-[640px]:text-[52px] max-[640px]:leading-[50px] max-[640px]:tracking-[-0.045em]">
+							{project.name}
+						</h1>
+					{/key}
 				</div>
 				<div class="w-[320px] shrink-0 pb-2 text-xl leading-[30px] text-body max-[960px]:w-full max-[640px]:text-base max-[640px]:leading-24">
 					{project.summary}
@@ -227,9 +230,11 @@
 
 		<section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
 			<div class="border-b border-line py-14 pr-6 pl-[543px] max-[1009px]:pl-6">
-				<h2 class="text-5xl leading-[48px] font-semibold tracking-[-0.035em] text-ink max-[640px]:text-3xl max-[640px]:leading-[34px] max-[640px]:tracking-tighter">
-					{project.summary}
-				</h2>
+				{#key project.summary}
+					<h2 use:highlightMarkerReveal class="text-5xl leading-[48px] font-semibold tracking-[-0.035em] text-ink max-[640px]:text-3xl max-[640px]:leading-[34px] max-[640px]:tracking-tighter">
+						{project.summary}
+					</h2>
+				{/key}
 			</div>
 			{#if project.challenge || project.solution || project.servicesProvided?.length}
 				<div class="flex">

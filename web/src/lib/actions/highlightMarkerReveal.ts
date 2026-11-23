@@ -7,6 +7,10 @@ export interface HighlightMarkerRevealOptions {
 	scrollStart?: string;
 	stagger?: number;
 	staggerStart?: 'start' | 'end';
+	// Manual mode: when set, the reveal ignores scroll position and plays each
+	// time this flips to true instead (e.g. headings stacked in the same spot that
+	// take turns being shown, like the Approach page's pinned steps).
+	active?: boolean;
 }
 
 const DIRECTION_MAP = {
@@ -24,6 +28,8 @@ export function highlightMarkerReveal(node: HTMLElement, options: HighlightMarke
 	let split: SplitText | undefined;
 	let timeline: gsap.core.Timeline | undefined;
 	let trigger: ScrollTrigger | undefined;
+	const manual = options.active !== undefined;
+	let active = options.active ?? false;
 
 	const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 	// Some headings have a duplicate markup for a different breakpoint (one
@@ -114,14 +120,19 @@ export function highlightMarkerReveal(node: HTMLElement, options: HighlightMarke
 
 				gsap.set(node, { autoAlpha: 1 });
 
+				timeline = tl;
+
+				if (manual) {
+					if (active) tl.play();
+					return;
+				}
+
 				trigger = ScrollTrigger.create({
 					trigger: node,
 					start: scrollStart,
 					once: true,
 					onEnter: () => tl.play()
 				});
-
-				timeline = tl;
 			}
 		});
 	}
@@ -129,6 +140,14 @@ export function highlightMarkerReveal(node: HTMLElement, options: HighlightMarke
 	document.fonts.ready.then(setup);
 
 	return {
+		update(next: HighlightMarkerRevealOptions = {}) {
+			if (!manual) return;
+			const wasActive = active;
+			active = next.active ?? false;
+			// Re-cover and replay on each activation. Deactivating leaves it revealed
+			// so it doesn't flash bars over the text while it fades out.
+			if (active && !wasActive) timeline?.restart();
+		},
 		destroy() {
 			timeline?.kill();
 			trigger?.kill();

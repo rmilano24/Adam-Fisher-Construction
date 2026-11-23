@@ -3,3 +3,11 @@
   base = "web"
   command = "npm run build"
   publish = "build"
+
+# Public Sanity config, read at build time via $env/static/public.
+# Not secret (also committed in studio/sanity.config.ts). The read token
+# and PUBLIC_SANITY_STUDIO_URL stay in the Netlify UI.
+[build.environment]
+  PUBLIC_SANITY_PROJECT_ID = "3w4fnh9m"
+  PUBLIC_SANITY_DATASET = "production"
+  PUBLIC_SANITY_API_VERSION = "2026-05-15"

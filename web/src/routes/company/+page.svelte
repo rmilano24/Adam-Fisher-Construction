@@ -5,6 +5,7 @@
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import BioModal from '$lib/components/BioModal.svelte';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import type { CompanyPageQueryResult } from '$lib/sanity/queries';
 	import type { PageProps } from './$types';
 
@@ -56,6 +57,7 @@
 					</div>
 				</div>
 				<h1
+					use:highlightMarkerReveal
 					class="w-full max-w-[880px] text-[88px] leading-[82px] font-semibold tracking-[-0.05em] text-ink max-[960px]:max-w-none max-[960px]:text-[72px] max-[960px]:leading-[68px] max-[640px]:text-[44px] max-[640px]:leading-[44px] max-[640px]:tracking-[-0.045em]"
 				>
 					{companyPage.headline}
@@ -153,20 +155,23 @@
 							LEADERSHIP
 						</div>
 					</div>
-					<h2 class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink max-[640px]:text-4xl max-[640px]:leading-9 max-[640px]:tracking-[-0.035em]">
+					<h2 use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink max-[640px]:text-4xl max-[640px]:leading-9 max-[640px]:tracking-[-0.035em]">
 						Our leadership
 					</h2>
 				</div>
 			</div>
 
-			<div class="flex">
+			<!-- Fixed columns (3 desktop / 2 tablet / 1 mobile) so a short list doesn't
+			     stretch cards across the row. Every card draws its own right + bottom
+			     divider; the grid hangs 1px past the clipped wrapper so the outer edge's
+			     dividers fall outside and don't double up with the frame/section border. -->
+			<div class="overflow-hidden">
+			<div class="-mr-px -mb-px grid grid-cols-3 max-[1056px]:grid-cols-2 max-[640px]:grid-cols-1">
 				{#each leaders as leader, i (leader._key)}
 					<button
 						type="button"
 						onclick={() => openBio(i)}
-						class="group flex min-w-0 grow basis-0 cursor-pointer flex-col text-left"
-						class:border-r={i < leaders.length - 1}
-						class:border-line={i < leaders.length - 1}
+						class="group flex min-w-0 cursor-pointer flex-col border-r border-b border-line text-left"
 					>
 						<div class="px-6 pt-6">
 							{#if leader.photo?.asset}
@@ -198,6 +203,7 @@
 					</button>
 				{/each}
 			</div>
+			</div>
 		</section>
 
 		<BioModal bind:open={bioModalOpen} {leaders} startIndex={bioModalIndex} />
@@ -212,6 +218,7 @@
 						</div>
 					</div>
 					<h2
+						use:highlightMarkerReveal
 						class="w-full max-w-[760px] text-7xl leading-[64px] font-semibold tracking-[-0.045em] text-ink max-[960px]:max-w-none max-[640px]:text-4xl max-[640px]:leading-9 max-[640px]:tracking-[-0.035em]"
 					>
 						{companyPage.teamHeadline}
@@ -264,6 +271,7 @@
 					<div class="flex min-w-0 grow basis-0 items-center gap-5">
 						<span class="hidden size-[9px] shrink-0 bg-signal min-[1057px]:group-hover:block"></span>
 						<h2
+							use:highlightMarkerReveal
 							class="text-7xl leading-[64px] font-semibold tracking-[-0.045em] text-ink max-[640px]:text-5xl max-[640px]:leading-[42px]"
 						>
 							{value.title}

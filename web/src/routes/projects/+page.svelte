@@ -6,6 +6,7 @@
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
 	import ProjectLightbox from '$lib/components/ProjectLightbox.svelte';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import { PROJECT_CATEGORIES, type GridPhoto, type ProjectCategory } from '$lib/sanity/queries';
 	import type { ProjectsPageQueryResult } from '$lib/sanity/queries';
 	import type { PageProps } from './$types';
@@ -90,7 +91,7 @@
 						{projectsPage.eyebrow}
 					</div>
 				</div>
-				<h1 class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink max-[640px]:text-[56px] max-[640px]:leading-[54px] max-[640px]:tracking-[-0.045em]">
+				<h1 use:highlightMarkerReveal class="text-[96px] leading-[88px] font-semibold tracking-[-0.05em] text-ink max-[640px]:text-[56px] max-[640px]:leading-[54px] max-[640px]:tracking-[-0.045em]">
 					{projectsPage.headline}
 				</h1>
 			</div>
@@ -113,7 +114,7 @@
 								FEATURED PROJECT
 							</div>
 						</div>
-						<h2 class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink max-[640px]:text-5xl max-[640px]:leading-[42px]">
+						<h2 use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink max-[640px]:text-5xl max-[640px]:leading-[42px]">
 							{featured.name}
 						</h2>
 						<div class="text-lg leading-[27px] text-body max-[640px]:text-base max-[640px]:leading-24">

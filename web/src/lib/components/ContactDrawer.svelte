@@ -14,6 +14,7 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
 	import * as Drawer from '$lib/components/ui/drawer';
+	import { smoothScroll } from '$lib/smoothScroll';
 
 	let {
 		trigger,
@@ -34,6 +35,22 @@
 		'bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_7.8px,var(--color-tick)_7.8px,var(--color-tick)_9px)] bg-[length:9px_9px] bg-repeat-y bg-left';
 	const hTicks =
 		'bg-[repeating-linear-gradient(to_right,transparent_0,transparent_7.8px,var(--color-tick)_7.8px,var(--color-tick)_9px)] bg-[length:9px_9px] bg-repeat-x bg-bottom';
+
+	// Lenis drives page scrolling itself, so it keeps scrolling the page behind
+	// the overlay unless paused. The form body opts out of Lenis
+	// (data-lenis-prevent) so it scrolls natively between the sticky header and
+	// footer.
+	$effect(() => {
+		if (!open) return;
+		const { style } = document.documentElement;
+		const previous = { overflow: style.overflow, overscrollBehavior: style.overscrollBehavior };
+		Object.assign(style, { overflow: 'hidden', overscrollBehavior: 'none' });
+		smoothScroll.lenis?.stop();
+		return () => {
+			Object.assign(style, previous);
+			smoothScroll.lenis?.start();
+		};
+	});
 
 	function handleFileChange(e: Event) {
 		file = (e.target as HTMLInputElement).files?.[0];
@@ -97,10 +114,13 @@
 					</Drawer.Close>
 				</div>
 
-				<div class="flex min-h-0 grow flex-col gap-6 overflow-y-auto px-8 pt-8">
-					<div class="flex h-19 shrink-0 flex-col justify-between border-b border-line py-3 focus-within:border-graphite">
+				<div
+					data-lenis-prevent
+					class="flex min-h-0 grow flex-col gap-6 overflow-y-auto overscroll-contain px-8 pt-8 pb-8"
+				>
+					<div class="flex h-19 shrink-0 flex-col justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
 						<div class="flex gap-5">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono focus-within:text-signal">
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								01
 							</div>
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -118,10 +138,10 @@
 						</div>
 					</div>
 
-					<div class="flex gap-6">
-						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3 focus-within:border-graphite">
+					<div class="flex shrink-0 gap-6">
+						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
 							<div class="flex gap-5">
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono focus-within:text-signal">
+								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									02
 								</div>
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -137,9 +157,9 @@
 								/>
 							</div>
 						</div>
-						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3 focus-within:border-graphite">
+						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
 							<div class="flex gap-5">
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono focus-within:text-signal">
+								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									03
 								</div>
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -158,9 +178,9 @@
 						</div>
 					</div>
 
-					<div class="flex h-40 shrink-0 flex-col gap-4 border-b border-line py-3 focus-within:border-graphite">
+					<div class="flex h-40 shrink-0 flex-col gap-4 border-b border-line py-3 transition-colors focus-within:border-graphite group">
 						<div class="flex gap-5">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono focus-within:text-signal">
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								04
 							</div>
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
@@ -176,7 +196,7 @@
 						</div>
 					</div>
 
-					<div class="flex flex-col gap-4 pt-1">
+					<div class="flex shrink-0 flex-col gap-4 pt-1">
 						<div class="flex gap-5">
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 								05

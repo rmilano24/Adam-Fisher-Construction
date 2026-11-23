@@ -1,6 +1,7 @@
 <script lang="ts">
 	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 	import MobileMenu from '$lib/components/MobileMenu.svelte';
+	import { portal } from '$lib/actions/portal';
 
 	let { current = undefined }: { current?: 'expertise' | 'projects' | 'approach' | 'company' } =
 		$props();
@@ -17,8 +18,22 @@
 	];
 </script>
 
+<!-- While the mobile menu is open the nav pins to the viewport (under the pinned top
+     ruler copy in MobileMenu) so the logo + close button stay visible however far the
+     page was scrolled. The spacer keeps the page from shifting up underneath it. It's
+     also portaled to <body> while open, so "fixed" means the viewport even when the
+     nav sits inside a transformed ancestor (the Approach page's pinned stage). -->
+{#if menuOpen}
+	<div aria-hidden="true" class="h-20 shrink-0 max-[1056px]:h-[72px] max-[515px]:h-nav-mobile"></div>
+{/if}
+
 <!-- Below 1056px the section links collapse into the hamburger, per Home · Tablet -->
-<nav class="flex h-20 shrink-0 border-b border-line antialiased max-[1056px]:h-[72px] max-[515px]:h-nav-mobile">
+<nav
+	use:portal={menuOpen}
+	class="flex h-20 shrink-0 border-b border-line antialiased max-[1056px]:h-[72px] max-[515px]:h-nav-mobile {menuOpen
+		? 'fixed top-6 right-rail left-rail z-50 border-x bg-ground max-[515px]:top-4 max-[515px]:right-rail-mobile max-[515px]:left-rail-mobile'
+		: ''}"
+>
 	<a href="/" class="flex grow items-center gap-3.5 px-[22px] max-[1056px]:px-5 max-[515px]:px-rail-mobile" aria-label="Adam Fisher Construction — Home">
 		<svg viewBox="0 0 2674 642" class="h-[57px] w-[237px] shrink-0 max-[1056px]:h-12 max-[1056px]:w-[200px] max-[515px]:h-10 max-[515px]:w-[167px]">
 			<path d="M1085.68 320.985C1085.68 143.709 842.649 0 542.842 0C243.043 0 0 143.709 0 320.985C0 498.262 243.043 641.971 542.842 641.971C842.649 641.971 1085.68 498.262 1085.68 320.985Z" fill="#FFFFFF" />

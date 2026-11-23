@@ -1,16 +1,41 @@
 <script lang="ts">
 	const navItems = ['Expertise', 'Projects', 'Approach', 'Company', 'Contact'];
 	const year = new Date().getFullYear();
+
+	// Ends of the two dimension lines in the 760×480 drawing. 'v' = vertical cap
+	// (on the horizontal width line), 'h' = horizontal cap (on the height line).
+	const endMarks = [
+		{ x: 80, y: 446, cap: 'v' },
+		{ x: 720, y: 446, cap: 'v' },
+		{ x: 36, y: 24, cap: 'h' },
+		{ x: 36, y: 402, cap: 'h' }
+	] as const;
 </script>
 
 <footer class="flex flex-col border-t border-line text-xs leading-[16px] antialiased">
-	<div class="flex h-[600px] shrink-0 items-center justify-center border-b border-line">
-		<div class="relative h-[480px] w-[760px] shrink-0">
-			<svg width="760" height="480" viewBox="0 0 760 480" class="absolute top-0 left-0">
-				<path d="M80 446H720M80 436V456M720 436V456M36 24V402M26 24H46M26 402H46" fill="none" stroke="#8A8A84" />
-				<path d="M74 452L86 440M714 452L726 440M30 30L42 18M30 408L42 396" fill="none" stroke="#1C1C1C" stroke-width="1.6" />
+	<!-- The logo + dimension-line drawing is a 760×480 composition that scales as one
+	     piece: the wrapper keeps the aspect ratio and both SVGs are sized in % of it
+	     (logo at 80,24 / 640×378 in the original), with non-scaling strokes so the
+	     dimension lines stay hairline-thin as it shrinks and fixed-size end marks. -->
+	<div class="flex shrink-0 items-center justify-center border-b border-line py-[60px] max-[640px]:py-[68px]">
+		<div class="relative aspect-[760/480] w-[760px] max-w-[calc(100%-96px)] max-[640px]:w-[56%]">
+			<svg viewBox="0 0 760 480" preserveAspectRatio="none" class="absolute inset-0 size-full overflow-visible">
+				<path d="M80 446H720M36 24V402" fill="none" stroke="#8A8A84" vector-effect="non-scaling-stroke" />
 			</svg>
-			<svg width="640" height="378" viewBox="0 0 1086 642" class="absolute top-6 left-20">
+			<!-- End marks stay full size at every scale, centred on each line end. -->
+			{#each endMarks as mark (mark.x + '-' + mark.y)}
+				<svg
+					width="20"
+					height="20"
+					viewBox="0 0 20 20"
+					class="absolute -translate-1/2 overflow-visible"
+					style="left: {(mark.x / 760) * 100}%; top: {(mark.y / 480) * 100}%"
+				>
+					<path d={mark.cap === 'v' ? 'M10 0V20' : 'M0 10H20'} fill="none" stroke="#8A8A84" />
+					<path d="M4 16L16 4" fill="none" stroke="#1C1C1C" stroke-width="1.6" />
+				</svg>
+			{/each}
+			<svg viewBox="0 0 1086 642" class="absolute top-[5%] left-[10.526%] h-[78.75%] w-[84.21%]">
 				<path d="M1085.68 320.985C1085.68 143.709 842.649 0 542.842 0C243.043 0 0 143.709 0 320.985C0 498.262 243.043 641.971 542.842 641.971C842.649 641.971 1085.68 498.262 1085.68 320.985Z" fill="#FFFFFF" />
 				<path d="M1067.97 323.342C1067.97 153.887 832.331 16.516 541.646 16.516C250.968 16.516 15.328 153.887 15.328 323.342C15.328 492.797 250.968 630.168 541.646 630.168C832.331 630.168 1067.97 492.797 1067.97 323.342Z" fill="#231F20" />
 				<path d="M1003.07 326.884C1003.07 170.466 797.549 43.659 544.021 43.659C290.492 43.659 84.961 170.466 84.961 326.884C84.961 483.302 290.492 610.109 544.021 610.109C797.549 610.109 1003.07 483.302 1003.07 326.884Z" fill="#B3995D" />
@@ -23,25 +48,32 @@
 		</div>
 	</div>
 
-	<div class="flex h-16 shrink-0 border-b border-line">
-		{#each navItems as item (item)}
+	<!-- One row on desktop. At 767px and below it wraps into the mobile title block
+	     from Paper: links two-up (Contact full width), then a full-width red call bar. -->
+	<div class="flex h-16 shrink-0 border-b border-line max-[767px]:h-auto max-[767px]:flex-wrap max-[767px]:border-b-0">
+		{#each navItems as item, i (item)}
 			<a
 				href="/{item.toLowerCase()}"
-				class="group flex grow basis-0 items-center justify-between gap-2.5 border-r border-line px-6"
+				class="group flex min-w-0 grow basis-0 items-center justify-between gap-2.5 border-r border-line px-6 max-[1056px]:px-4 max-[767px]:h-[52px] max-[767px]:basis-1/2 max-[767px]:border-b {i % 2 === 1 || i === navItems.length - 1
+					? 'max-[767px]:border-r-0'
+					: ''} {i === navItems.length - 1 ? 'max-[767px]:basis-full' : ''}"
 			>
-				<span class="text-base leading-5 font-regular text-graphite">{item}</span>
-				<span class="size-2 shrink-0 bg-graphite"></span>
+				<span class="text-base leading-5 font-regular text-graphite max-[767px]:text-md max-[767px]:leading-18">{item}</span>
+				<span class="size-2 shrink-0 bg-graphite max-[767px]:size-[7px]"></span>
 			</a>
 		{/each}
-		<a href="tel:+18315668014" class="group flex w-[440px] shrink-0 items-center justify-between px-6">
-			<span class="text-base leading-5 font-regular text-signal">Call (831) 566-8014</span>
+		<a
+			href="tel:+18315668014"
+			class="group flex w-[440px] shrink-0 items-center justify-between px-6 text-signal max-[1056px]:w-[280px] max-[1056px]:px-4 max-[767px]:h-nav-mobile max-[767px]:w-full max-[767px]:bg-signal max-[767px]:text-on-signal"
+		>
+			<span class="text-base leading-5 font-regular max-[767px]:font-medium">Call (831) 566-8014</span>
 			<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 transition-transform group-hover:translate-x-1">
-				<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
+				<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" />
 			</svg>
 		</a>
 	</div>
 
-	<div class="flex h-12 shrink-0 items-center justify-between px-6">
+	<div class="flex h-12 shrink-0 items-center justify-between px-6 max-[767px]:h-auto max-[767px]:flex-col max-[767px]:items-start max-[767px]:gap-2 max-[767px]:p-4">
 		<div class="text-2xs leading-[14px] font-medium tracking-widest text-muted font-mono">
 			© {year} ADAM FISHER CONSTRUCTION
 		</div>

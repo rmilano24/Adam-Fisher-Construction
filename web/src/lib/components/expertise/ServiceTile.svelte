@@ -1,5 +1,6 @@
 <script lang="ts">
 	import type { Snippet } from 'svelte';
+	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import ContactDrawer, { type ProjectType } from '$lib/components/ContactDrawer.svelte';
 
 	let {
@@ -67,7 +68,7 @@
 
 			<div class="flex flex-col gap-7 px-6 pt-7 pb-9">
 				<div class="flex flex-col gap-3.5">
-					<h2 class="text-4xl leading-9 font-semibold tracking-tighter text-ink">{title}</h2>
+					<h2 use:highlightMarkerReveal class="text-4xl leading-9 font-semibold tracking-tighter text-ink">{title}</h2>
 					<div class="text-md leading-6 text-body">{description}</div>
 				</div>
 				<div class="flex flex-col gap-2.5 border-t border-dashed border-line pt-4">
