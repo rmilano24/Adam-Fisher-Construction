@@ -11,6 +11,12 @@ export default defineConfig({
 		// to match a clean build.
 		hmr: false
 	},
+	ssr: {
+		// GSAP's ESM entry (index.js) uses `import` but the package lacks
+		// "type": "module", so Node crashes loading it in the serverless
+		// function. Bundling it into the SSR output sidesteps Node's resolver.
+		noExternal: ['gsap']
+	},
 	plugins: [
 		tailwindcss(),
 		sveltekit({
