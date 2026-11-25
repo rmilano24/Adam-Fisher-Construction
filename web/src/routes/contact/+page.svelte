@@ -7,6 +7,7 @@
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import type { ContactPageQueryResult } from '$lib/sanity/queries';
 	import type { PageProps } from './$types';
+	import { attachmentTooLarge, submitContactForm, type ContactFormStatus } from '$lib/contactForm';
 
 	const { data }: PageProps = $props();
 	const query = $derived(useQuery<ContactPageQueryResult>(data));
@@ -30,28 +31,45 @@
 	let description = $state('');
 	let projectType = $state<string | undefined>(undefined);
 	let file = $state<File | undefined>(undefined);
-	let fileInput: HTMLInputElement;
+	let fileInput = $state<HTMLInputElement>();
+	let botField = $state('');
+	let status = $state<ContactFormStatus>('idle');
+	let errorMessage = $state('');
 
 	function handleFileChange(e: Event) {
 		file = (e.target as HTMLInputElement).files?.[0];
 	}
 
-	function handleSubmit(e: SubmitEvent) {
+	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
-		const subject = `New project inquiry from ${name}`;
-		const lines = [
-			`Name: ${name}`,
-			phone ? `Phone: ${phone}` : null,
-			email ? `Email: ${email}` : null,
-			city ? `Project location: ${city}` : null,
-			projectType ? `Project type: ${projectType}` : null,
-			file
-				? `Attachment: ${file.name} (please attach this manually — it can't travel through email links)`
-				: null,
-			description ? `\nProject description:\n${description}` : null
-		].filter(Boolean);
-		const recipient = siteSettings?.email ?? 'adam@adamfisherconstruction.com';
-		window.location.href = `mailto:${recipient}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+		if (status === 'submitting') return;
+		if (attachmentTooLarge(file)) {
+			status = 'error';
+			errorMessage = 'That file is over 8 MB. Please attach a smaller one, or email it to us.';
+			return;
+		}
+		status = 'submitting';
+		const ok = await submitContactForm({
+			name,
+			phone,
+			email,
+			location: city,
+			projectType,
+			message: description,
+			attachment: file,
+			source: 'contact-page',
+			botField
+		});
+		if (ok) {
+			status = 'success';
+			name = phone = email = city = description = '';
+			projectType = undefined;
+			file = undefined;
+			if (fileInput) fileInput.value = '';
+		} else {
+			status = 'error';
+			errorMessage = 'Something went wrong sending your message. Please try again, or call us.';
+		}
 	}
 </script>
 
@@ -224,7 +242,7 @@
 							{file ? file.name : 'Attach plans or photos'}
 						</span>
 						<span class="text-3xs leading-[12px] font-medium tracking-wider text-muted font-mono">
-							PDF · JPG · DWG
+							PDF · JPG · DWG — 8 MB
 						</span>
 						<input
 							bind:this={fileInput}
@@ -235,10 +253,19 @@
 						/>
 					</label>
 
-					<div class="flex items-center gap-6">
-						<button type="submit" class="group flex h-16 w-[360px] shrink-0 cursor-pointer bg-signal max-[640px]:w-full max-[640px]:shrink">
+					<!-- Honeypot: hidden from people, filled in by bots. -->
+					<p hidden>
+						<label>Don't fill this out: <input name="bot-field" bind:value={botField} tabindex="-1" autocomplete="off" /></label>
+					</p>
+
+					<div class="flex items-center gap-6 max-[640px]:flex-col max-[640px]:items-start">
+						<button
+							type="submit"
+							disabled={status === 'submitting'}
+							class="group flex h-16 w-[360px] shrink-0 cursor-pointer bg-signal disabled:cursor-wait disabled:opacity-70 max-[640px]:w-full max-[640px]:shrink"
+						>
 							<span class="flex grow basis-0 items-center px-5 text-md leading-[18px] font-medium tracking-wide text-on-signal">
-								SEND PROJECT DETAILS
+								{status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}
 							</span>
 							<span class="flex w-16 shrink-0 items-center justify-center border-l border-dashed border-white/40">
 								<svg width="18" height="13" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
@@ -246,6 +273,17 @@
 								</svg>
 							</span>
 						</button>
+
+						<div aria-live="polite">
+							{#if status === 'success'}
+								<p class="flex items-center gap-2.5 text-sm leading-[18px] font-medium text-ink">
+									<span class="size-2 shrink-0 bg-signal"></span>
+									Thanks — your project details are in. We'll be in touch soon.
+								</p>
+							{:else if status === 'error'}
+								<p class="text-sm leading-[18px] font-medium text-signal">{errorMessage}</p>
+							{/if}
+						</div>
 					</div>
 				</div>
 			</form>

@@ -15,6 +15,7 @@
 	import type { Snippet } from 'svelte';
 	import * as Drawer from '$lib/components/ui/drawer';
 	import { smoothScroll } from '$lib/smoothScroll';
+	import { attachmentTooLarge, submitContactForm, type ContactFormStatus } from '$lib/contactForm';
 
 	let {
 		trigger,
@@ -25,11 +26,15 @@
 	let name = $state('');
 	let phone = $state('');
 	let email = $state('');
+	let city = $state('');
 	let description = $state('');
 	let projectType = $state<ProjectType | undefined>(initialProjectType);
 	let file = $state<File | undefined>(undefined);
 	let fileInput: HTMLInputElement;
 	let open = $state(false);
+	let botField = $state('');
+	let status = $state<ContactFormStatus>('idle');
+	let errorMessage = $state('');
 
 	const vTicks =
 		'bg-[repeating-linear-gradient(to_bottom,transparent_0,transparent_7.8px,var(--color-tick)_7.8px,var(--color-tick)_9px)] bg-[length:9px_9px] bg-repeat-y bg-left';
@@ -56,20 +61,42 @@
 		file = (e.target as HTMLInputElement).files?.[0];
 	}
 
-	function handleSubmit(e: SubmitEvent) {
+	async function handleSubmit(e: SubmitEvent) {
 		e.preventDefault();
-		const subject = `New project inquiry from ${name}`;
-		const lines = [
-			`Name: ${name}`,
-			`Phone: ${phone}`,
-			`Email: ${email}`,
-			projectType ? `Project type: ${projectType}` : null,
-			file ? `Attachment: ${file.name} (please attach this manually — it can't travel through email links)` : null,
-			description ? `\nProject description:\n${description}` : null
-		].filter(Boolean);
-		window.location.href = `mailto:adam@adamfisherconstruction.com?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
-		open = false;
+		if (status === 'submitting') return;
+		if (attachmentTooLarge(file)) {
+			status = 'error';
+			errorMessage = 'That file is over 8 MB. Please attach a smaller one, or email it to us.';
+			return;
+		}
+		status = 'submitting';
+		const ok = await submitContactForm({
+			name,
+			phone,
+			email,
+			location: city,
+			projectType,
+			message: description,
+			attachment: file,
+			source: 'drawer',
+			botField
+		});
+		if (ok) {
+			status = 'success';
+			name = phone = email = city = description = '';
+			projectType = initialProjectType;
+			file = undefined;
+			if (fileInput) fileInput.value = '';
+		} else {
+			status = 'error';
+			errorMessage = 'Something went wrong sending your message. Please try again, or call us.';
+		}
 	}
+
+	// Let a reopened drawer start fresh after a successful send.
+	$effect(() => {
+		if (!open && status === 'success') status = 'idle';
+	});
 </script>
 
 {#snippet corner()}
@@ -178,10 +205,29 @@
 						</div>
 					</div>
 
-					<div class="flex h-40 shrink-0 flex-col gap-4 border-b border-line py-3 transition-colors focus-within:border-graphite group">
+					<div class="flex h-19 shrink-0 flex-col justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
 						<div class="flex gap-5">
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								04
+							</div>
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+								PROJECT CITY OR NEIGHBORHOOD
+							</div>
+						</div>
+						<div class="pl-[38px]">
+							<input
+								type="text"
+								bind:value={city}
+								placeholder="Aptos, Soquel, Capitola…"
+								class="w-full text-lg leading-[22px] font-regular text-ink outline-none placeholder:text-subtle"
+							/>
+						</div>
+					</div>
+
+					<div class="flex h-40 shrink-0 flex-col gap-4 border-b border-line py-3 transition-colors focus-within:border-graphite group">
+						<div class="flex gap-5">
+							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
+								05
 							</div>
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 								BRIEF PROJECT DESCRIPTION
@@ -199,7 +245,7 @@
 					<div class="flex shrink-0 flex-col gap-4 pt-1">
 						<div class="flex gap-5">
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-								05
+								06
 							</div>
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 								PROJECT TYPE
@@ -233,7 +279,7 @@
 							{file ? file.name : 'Attach plans or photos'}
 						</span>
 						<span class="text-3xs leading-[12px] font-medium tracking-wider text-muted font-mono">
-							PDF · JPG · DWG — 25 MB
+							PDF · JPG · DWG — 8 MB
 						</span>
 						<input
 							bind:this={fileInput}
@@ -244,9 +290,18 @@
 						/>
 					</label>
 
-					<button type="submit" class="group flex h-14 shrink-0 bg-signal">
+					<!-- Honeypot: hidden from people, filled in by bots. -->
+					<p hidden>
+						<label>Don't fill this out: <input name="bot-field" bind:value={botField} tabindex="-1" autocomplete="off" /></label>
+					</p>
+
+					<button
+						type="submit"
+						disabled={status === 'submitting'}
+						class="group flex h-14 shrink-0 bg-signal disabled:cursor-wait disabled:opacity-70"
+					>
 						<span class="flex grow basis-0 items-center px-5 text-md leading-[18px] font-medium tracking-wide text-on-signal">
-							SEND PROJECT DETAILS
+							{status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}
 						</span>
 						<span
 							class="flex w-15 shrink-0 items-center justify-center border-l border-dashed border-on-signal/dashed"
@@ -256,6 +311,17 @@
 							</svg>
 						</span>
 					</button>
+
+					<div aria-live="polite" class="shrink-0">
+						{#if status === 'success'}
+							<p class="flex items-center gap-2.5 text-sm leading-[18px] font-medium text-ink">
+								<span class="size-2 shrink-0 bg-signal"></span>
+								Thanks — your project details are in. We'll be in touch soon.
+							</p>
+						{:else if status === 'error'}
+							<p class="text-sm leading-[18px] font-medium text-signal">{errorMessage}</p>
+						{/if}
+					</div>
 				</div>
 
 				<div class="flex shrink-0 border-t border-graphite">

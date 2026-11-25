@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<!--
+	Netlify Forms registration. The real forms (ContactDrawer.svelte and
+	routes/contact/+page.svelte) are rendered by a serverless function, so
+	Netlify's build-time form detection can't see them. This static copy
+	declares the "contact" form and its fields; both components POST to
+	/__forms.html via $lib/contactForm.ts.
+
+	Field names must match CONTACT_FIELDS in src/lib/contactForm.ts — if you
+	add or rename a field there, update this file too.
+-->
+<html>
+	<body>
+		<form name="contact" netlify netlify-honeypot="bot-field" enctype="multipart/form-data" hidden>
+			<input name="name" />
+			<input name="phone" />
+			<input name="email" />
+			<input name="location" />
+			<input name="project-type" />
+			<textarea name="message"></textarea>
+			<input name="attachment" type="file" />
+			<input name="source" />
+			<input name="bot-field" />
+		</form>
+	</body>
+</html>
