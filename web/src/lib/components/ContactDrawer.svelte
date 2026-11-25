@@ -30,7 +30,7 @@
 	let description = $state('');
 	let projectType = $state<ProjectType | undefined>(initialProjectType);
 	let file = $state<File | undefined>(undefined);
-	let fileInput: HTMLInputElement;
+	let fileInput = $state<HTMLInputElement>();
 	let open = $state(false);
 	let botField = $state('');
 	let status = $state<ContactFormStatus>('idle');
@@ -93,9 +93,12 @@
 		}
 	}
 
-	// Let a reopened drawer start fresh after a successful send.
+	// Let a reopened drawer start fresh after a successful send. Wait for the
+	// close animation so the form doesn't flash back in as the drawer slides out.
 	$effect(() => {
-		if (!open && status === 'success') status = 'idle';
+		if (open || status !== 'success') return;
+		const t = setTimeout(() => (status = 'idle'), 600);
+		return () => clearTimeout(t);
 	});
 </script>
 
@@ -128,7 +131,7 @@
 					<Drawer.Title
 						class="flex grow basis-0 items-center px-8 text-4xl leading-[32px] font-semibold tracking-[-0.035em] text-ink"
 					>
-						Let's talk
+						{status === 'success' ? 'Message sent' : "Let's talk"}
 					</Drawer.Title>
 					<Drawer.Close
 						type="button"
@@ -145,6 +148,71 @@
 					data-lenis-prevent
 					class="flex min-h-0 grow flex-col gap-6 overflow-y-auto overscroll-contain px-8 pt-8 pb-8"
 				>
+					{#if status === 'success'}
+						<div class="flex size-14 shrink-0 items-center justify-center border border-graphite bg-surface-raised">
+							<svg width="22" height="16" viewBox="0 0 22 16" class="shrink-0" aria-hidden="true">
+								<path d="M1 8l6 6L21 1" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+							</svg>
+						</div>
+
+						<div class="flex shrink-0 flex-col gap-3.5" role="status">
+							<div class="flex items-center gap-2.5">
+								<div class="size-2 shrink-0 bg-signal"></div>
+								<div class="font-mono text-2xs leading-14 font-medium tracking-[0.2em] text-signal uppercase">
+									Sent
+								</div>
+							</div>
+							<div class="text-4xl leading-36 font-semibold tracking-[-0.035em] text-ink">
+								Thanks — we've got it.
+							</div>
+							<div class="flex items-center gap-4">
+								<div
+									class="size-[72px] shrink-0 bg-placeholder bg-cover bg-[position:50%_22%]"
+									style="background-image: url('/images/adam-portrait.jpg')"
+									role="img"
+									aria-label="Adam Fisher"
+								></div>
+								<p class="max-w-copy flex-1 text-base leading-26 text-body">
+									Adam personally reviews each inquiry and will be in touch soon. If it's urgent, call or text
+									<a href="tel:+18315668014" class="text-ink hover:text-signal">(831) 566-8014</a>.
+								</p>
+							</div>
+						</div>
+
+						<div class="flex shrink-0 flex-col border-t border-line">
+							<div class="flex gap-4 border-b border-line py-4">
+								<div class="w-6 shrink-0 pt-px font-mono text-3xs leading-[12px] font-medium tracking-wider text-muted">
+									01
+								</div>
+								<div class="flex flex-col gap-1">
+									<div class="text-md leading-20 font-medium text-ink">We'll follow up within 1–2 business days</div>
+									<div class="text-[13px] leading-[19px] text-body">
+										Usually faster — Adam or Jeremy will call or email to set up a time to talk through the project.
+									</div>
+								</div>
+							</div>
+							<div class="flex gap-4 py-4">
+								<div class="w-6 shrink-0 pt-px font-mono text-3xs leading-[12px] font-medium tracking-wider text-muted">
+									02
+								</div>
+								<div class="flex flex-col gap-1">
+									<div class="text-md leading-20 font-medium text-ink">Can't wait? Call the office</div>
+									<div class="text-[13px] leading-[19px] text-body">
+										Mon–Fri · 7am–4pm.
+										<a href="tel:+18315668014" class="font-medium text-ink hover:text-signal">(831) 566-8014</a>
+									</div>
+								</div>
+							</div>
+						</div>
+
+						<button
+							type="button"
+							onclick={() => (open = false)}
+							class="flex h-[52px] shrink-0 items-center border border-graphite px-5 text-left text-md leading-18 font-medium tracking-wide text-ink transition-colors hover:bg-graphite hover:text-surface-raised"
+						>
+							Close
+						</button>
+					{:else}
 					<div class="flex h-19 shrink-0 flex-col justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
 						<div class="flex gap-5">
 							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
@@ -312,16 +380,10 @@
 						</span>
 					</button>
 
-					<div aria-live="polite" class="shrink-0">
-						{#if status === 'success'}
-							<p class="flex items-center gap-2.5 text-sm leading-[18px] font-medium text-ink">
-								<span class="size-2 shrink-0 bg-signal"></span>
-								Thanks — your project details are in. We'll be in touch soon.
-							</p>
-						{:else if status === 'error'}
-							<p class="text-sm leading-[18px] font-medium text-signal">{errorMessage}</p>
-						{/if}
-					</div>
+					{#if status === 'error'}
+						<p role="alert" class="shrink-0 text-sm leading-[18px] font-medium text-signal">{errorMessage}</p>
+					{/if}
+					{/if}
 				</div>
 
 				<div class="flex shrink-0 border-t border-graphite">

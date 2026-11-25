@@ -8,6 +8,8 @@
 	import type { ContactPageQueryResult } from '$lib/sanity/queries';
 	import type { PageProps } from './$types';
 	import { attachmentTooLarge, submitContactForm, type ContactFormStatus } from '$lib/contactForm';
+	import { smoothScroll } from '$lib/smoothScroll';
+	import { tick } from 'svelte';
 
 	const { data }: PageProps = $props();
 	const query = $derived(useQuery<ContactPageQueryResult>(data));
@@ -35,6 +37,8 @@
 	let botField = $state('');
 	let status = $state<ContactFormStatus>('idle');
 	let errorMessage = $state('');
+	let submittedName = $state('');
+	let successEl = $state<HTMLElement>();
 
 	function handleFileChange(e: Event) {
 		file = (e.target as HTMLInputElement).files?.[0];
@@ -61,11 +65,18 @@
 			botField
 		});
 		if (ok) {
+			submittedName = name.trim().split(/\s+/)[0] ?? '';
 			status = 'success';
 			name = phone = email = city = description = '';
 			projectType = undefined;
 			file = undefined;
 			if (fileInput) fileInput.value = '';
+			// The success panel is much shorter than the form, so bring it into view.
+			await tick();
+			if (successEl) {
+				if (smoothScroll.lenis) smoothScroll.lenis.scrollTo(successEl, { offset: -120 });
+				else successEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+			}
 		} else {
 			status = 'error';
 			errorMessage = 'Something went wrong sending your message. Please try again, or call us.';
@@ -104,6 +115,116 @@
 		<!-- Below 1140px the form takes the full width and the sidebar drops under it,
 		     with Office and What happens next side by side (stacked again at 880px and below). -->
 		<section class="flex text-xs leading-[16px] antialiased max-[1140px]:flex-col">
+			{#if status === 'success'}
+				<div
+					bind:this={successEl}
+					class="flex min-w-0 grow basis-0 flex-col pt-8 pr-10 pb-12 pl-6 text-xs leading-[16px] antialiased max-[640px]:pr-6"
+				>
+					<div class="flex size-16 shrink-0 items-center justify-center border border-graphite bg-surface-raised">
+						<svg width="26" height="19" viewBox="0 0 22 16" class="shrink-0" aria-hidden="true">
+							<path d="M1 8l6 6L21 1" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+						</svg>
+					</div>
+
+					<div class="flex flex-col gap-4 pt-6" role="status">
+						<div class="flex items-center gap-2.5">
+							<div class="size-2 shrink-0 bg-signal"></div>
+							<div class="font-mono text-2xs leading-14 font-medium tracking-[0.2em] text-signal uppercase">
+								Request received
+							</div>
+						</div>
+						<h2 class="text-5xl leading-44 font-semibold tracking-tightest text-ink max-[640px]:text-3xl max-[640px]:leading-36">
+							{submittedName ? `Thanks, ${submittedName} — we got your request.` : 'Thanks — we got your request.'}
+						</h2>
+						<p class="text-base leading-26 text-body">
+							Adam personally reviews each inquiry and will be in touch soon. If it's urgent, call or text
+							{#if siteSettings?.phone}
+								<a href={phoneHref} class="text-ink underline-offset-2 hover:text-signal hover:underline">{siteSettings.phone}</a>.
+							{:else}
+								<a href="tel:+18315668014" class="text-ink underline-offset-2 hover:text-signal hover:underline">(831) 566-8014</a>.
+							{/if}
+						</p>
+					</div>
+
+					{#snippet step(
+						num: string,
+						title: string,
+						body: string,
+						state: 'done' | 'next' | 'later'
+					)}
+						<div
+							class="flex min-w-0 grow basis-0 flex-col gap-3 border border-t-[3px] px-6 pt-5 pb-6"
+							class:bg-ground={state !== 'next'}
+							class:bg-surface-raised={state === 'next'}
+							class:border-graphite={state === 'next'}
+							class:border-line={state !== 'next'}
+							class:border-t-graphite={state === 'done'}
+							class:border-t-tick={state === 'later'}
+						>
+							<div class="flex h-[22px] shrink-0 items-center justify-between">
+								<div
+									class="font-mono text-2xs leading-14 font-medium tracking-[0.16em]"
+									class:text-muted={state !== 'later'}
+									class:text-subtle={state === 'later'}
+								>
+									{num}
+								</div>
+								{#if state === 'done'}
+									<div class="flex items-center gap-1.5">
+										<svg width="12" height="9" viewBox="0 0 22 16" class="shrink-0" aria-hidden="true">
+											<path d="M1 8l6 6L21 1" fill="none" stroke="#1C1C1C" stroke-width="2.4" />
+										</svg>
+										<div class="font-mono text-2xs leading-14 font-medium tracking-[0.16em] text-graphite">DONE</div>
+									</div>
+								{:else if state === 'next'}
+									<div class="flex items-center gap-1.5 bg-graphite px-2 py-1">
+										<div class="size-1.5 shrink-0 bg-signal"></div>
+										<div class="font-mono text-2xs leading-14 font-medium tracking-[0.16em] text-surface-raised">
+											UP NEXT
+										</div>
+									</div>
+								{:else}
+									<div class="font-mono text-2xs leading-14 font-medium tracking-[0.16em] text-subtle">THEN</div>
+								{/if}
+							</div>
+							<div
+								class="text-xl leading-26 font-medium tracking-tight"
+								class:text-ink={state !== 'later'}
+								class:text-muted={state === 'later'}
+							>
+								{title}
+							</div>
+							<div
+								class="text-md leading-[23px]"
+								class:text-body={state !== 'later'}
+								class:text-subtle={state === 'later'}
+							>
+								{body}
+							</div>
+						</div>
+					{/snippet}
+
+					<div class="flex flex-col gap-4 pt-8">
+						<div class="flex gap-4 max-[640px]:flex-col">
+							{@render step('01', 'Request sent', "We've got your details and any plans you uploaded.", 'done')}
+							{@render step('02', 'Adam reviews it', 'Within 1–2 business days.', 'next')}
+						</div>
+						<div class="flex gap-4 max-[640px]:flex-col">
+							{@render step('03', 'Adam calls you', 'To talk through scope, budget and timing.', 'later')}
+							{@render step('04', 'Site walk + proposal', "A written proposal after we've walked the site together.", 'later')}
+						</div>
+					</div>
+
+					<div class="flex items-center gap-6 pt-6">
+						<a
+							href="/"
+							class="flex h-14 shrink-0 items-center border border-graphite px-6 text-md leading-18 font-medium tracking-wide text-ink transition-colors hover:bg-graphite hover:text-surface-raised"
+						>
+							Back to homepage
+						</a>
+					</div>
+				</div>
+			{:else}
 			<form onsubmit={handleSubmit} class="flex min-w-0 grow basis-0 flex-col pt-8 pr-10 pb-12 pl-6 max-[640px]:pr-6">
 				<div class="flex flex-col gap-6">
 					<div class="flex h-19 shrink-0 flex-col justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
@@ -274,22 +395,16 @@
 							</span>
 						</button>
 
-						<div aria-live="polite">
-							{#if status === 'success'}
-								<p class="flex items-center gap-2.5 text-sm leading-[18px] font-medium text-ink">
-									<span class="size-2 shrink-0 bg-signal"></span>
-									Thanks — your project details are in. We'll be in touch soon.
-								</p>
-							{:else if status === 'error'}
-								<p class="text-sm leading-[18px] font-medium text-signal">{errorMessage}</p>
-							{/if}
-						</div>
+						{#if status === 'error'}
+							<p role="alert" class="text-sm leading-[18px] font-medium text-signal">{errorMessage}</p>
+						{/if}
 					</div>
 				</div>
 			</form>
+			{/if}
 
 			<div class="flex w-col shrink-0 flex-col border-l border-line max-[1140px]:w-full max-[1140px]:flex-row max-[1140px]:border-t max-[1140px]:border-l-0 max-[881px]:flex-col">
-				<div class="flex min-w-0 grow basis-0 flex-col">
+				<div class="flex min-w-0 grow basis-0 flex-col {status === 'success' ? 'min-[1141px]:flex-none' : ''}">
 				<div class="flex h-12 shrink-0 items-center justify-between border-b border-line px-6">
 					<div class="flex items-center gap-2.5">
 						<div class="size-2 shrink-0 bg-graphite"></div>
@@ -362,6 +477,8 @@
 				</div>
 
 				<div class="flex min-w-0 grow basis-0 flex-col max-[1140px]:border-l max-[1140px]:border-line max-[881px]:border-l-0">
+				<!-- The success panel shows its own next steps, so don't repeat them here. -->
+				{#if status !== 'success'}
 				<div class="h-8 shrink-0 max-[1140px]:hidden max-[881px]:block"></div>
 
 				<div class="border-t border-line max-[1140px]:border-t-0 max-[881px]:border-t">
@@ -386,6 +503,7 @@
 						</div>
 					</div>
 				{/each}
+				{/if}
 
 				{#if contactPerson}
 					<div class="flex items-center gap-4 px-6 py-5">
