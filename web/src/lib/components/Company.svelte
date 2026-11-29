@@ -78,14 +78,17 @@
 
 	{#if section.cta}
 		<div class="cta-area flex gap-3 pr-12 pb-8 pl-12 max-[959px]:mt-8 max-[959px]:px-6 max-[959px]:pb-8">
-			<a href={section.cta.href} class="group flex h-12 border border-graphite">
-				<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
-					{section.cta.label}
+			<a href={section.cta.href} class="btn-fx group flex h-12 border border-graphite">
+				<span class="btn-fx-label flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
+					<span class="btn-fx-text"><span data-text={section.cta.label}>{section.cta.label}</span></span>
 				</span>
-				<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
-					<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
+				<span class="btn-fx-arrow flex w-12 shrink-0 items-center justify-center border-l border-graphite">
+					<span class="btn-fx-arrow-cur"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
 						<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
-					</svg>
+					</svg></span>
+					<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+						<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+					</svg></span>
 				</span>
 			</a>
 		</div>

@@ -1,5 +1,6 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
 import {CogIcon} from '@sanity/icons/Cog'
+import {SearchIcon} from '@sanity/icons/Search'
 
 /**
  * Singleton for company-wide info reused across the site (the hero's
@@ -11,6 +12,7 @@ export const siteSettings = defineType({
   title: 'Site Settings',
   type: 'document',
   icon: CogIcon,
+  groups: [{name: 'seo', title: 'SEO', icon: SearchIcon}],
   fields: [
     defineField({
       name: 'phone',
@@ -90,6 +92,50 @@ export const siteSettings = defineType({
             }),
           ],
           preview: {select: {title: 'platform', subtitle: 'url'}},
+        }),
+      ],
+    }),
+    defineField({
+      name: 'serviceAreas',
+      title: 'Service areas',
+      description:
+        'Towns and neighborhoods Adam works in, most important first. Tells Google where the business serves (structured data) — list each place on its own line.',
+      type: 'array',
+      of: [defineArrayMember({type: 'string'})],
+      options: {layout: 'tags'},
+      group: 'seo',
+    }),
+    defineField({
+      name: 'seo',
+      title: 'Site-wide search defaults',
+      description: 'Used on any page that doesn’t set its own search title, description or share image.',
+      type: 'object',
+      group: 'seo',
+      options: {collapsible: false},
+      fields: [
+        defineField({
+          name: 'siteName',
+          title: 'Site name',
+          description: 'Added to the end of page titles, e.g. "Projects | Adam Fisher Construction".',
+          type: 'string',
+          initialValue: 'Adam Fisher Construction',
+        }),
+        defineField({
+          name: 'description',
+          title: 'Default search description',
+          type: 'text',
+          rows: 3,
+          validation: (rule) =>
+            rule.max(160).warning('Over 160 characters — Google will likely cut the end off.'),
+        }),
+        defineField({
+          name: 'image',
+          title: 'Default share image',
+          description:
+            'Shown in link previews for pages without their own image. Cropped to 1200×630. Falls back to the homepage’s featured project photo.',
+          type: 'image',
+          options: {hotspot: true},
+          fields: [defineField({name: 'alt', title: 'Alternative text', type: 'string'})],
         }),
       ],
     }),

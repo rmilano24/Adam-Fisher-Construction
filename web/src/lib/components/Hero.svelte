@@ -107,17 +107,18 @@
 			style={backgroundUrl ? `background-image: url('${backgroundUrl}')` : undefined}
 		>
 			{#if featuredProject}
-				<div class="absolute right-6 bottom-6 flex bg-surface">
-					<span class="flex flex-col gap-[6px] px-5 py-4">
-						<span class="text-3xs leading-[12px] font-medium tracking-[0.2em] text-muted font-mono">
+				<!-- Button effect (.btn-fx) when the card itself is hovered (the whole
+				     photo stays clickable); the ↗ arrow pushes out diagonally. -->
+				<div class="btn-fx absolute right-6 bottom-6 flex bg-surface">
+					<span class="btn-fx-label flex flex-col gap-[6px] px-5 py-4 text-ink">
+						<span class="text-3xs leading-[12px] font-medium tracking-[0.2em] text-muted font-mono transition-colors duration-300 ease-in-out [.btn-fx:hover_&]:text-subtle">
 							FEATURED PROJECT
 						</span>
-						<span class="text-xl leading-6 font-medium tracking-tight text-ink max-[640px]:text-base max-[640px]:leading-20 max-[640px]:tracking-normal">{featuredProject.name}</span>
+						<span class="text-xl leading-6 font-medium tracking-tight max-[640px]:text-base max-[640px]:leading-20 max-[640px]:tracking-normal"><span class="btn-fx-text"><span data-text={featuredProject.name}>{featuredProject.name}</span></span></span>
 					</span>
-					<span class="flex w-nav-mobile shrink-0 items-center justify-center border-l border-line">
-						<svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0">
-							<path d="M3 13L13 3M5 3h8v8" fill="none" stroke="#1C1C1C" stroke-width="1.6" />
-						</svg>
+					<span class="btn-fx-arrow btn-fx-arrow--diagonal w-nav-mobile shrink-0 border-l border-line">
+						<span class="btn-fx-arrow-cur"><svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0"><path d="M3 13L13 3M5 3h8v8" fill="none" stroke="#1C1C1C" stroke-width="1.6" /></svg></span>
+						<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0"><path d="M3 13L13 3M5 3h8v8" fill="none" stroke="#1C1C1C" stroke-width="1.6" /></svg></span>
 					</span>
 				</div>
 			{/if}

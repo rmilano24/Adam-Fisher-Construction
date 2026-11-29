@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {SearchIcon} from '@sanity/icons/Search'
 import {CaseIcon} from '@sanity/icons/Case'
 import {imageField} from '../shared/imageField'
 import {PROJECT_CATEGORIES} from '../shared/projectCategories'
@@ -13,6 +14,7 @@ export const project = defineType({
   title: 'Project',
   type: 'document',
   icon: CaseIcon,
+  groups: [{name: 'seo', title: 'SEO', icon: SearchIcon}],
   fields: [
     defineField({
       name: 'name',
@@ -158,6 +160,12 @@ export const project = defineType({
           validation: (rule) => rule.required(),
         }),
       ],
+    }),
+    defineField({
+      name: 'seo',
+      title: 'Search & sharing',
+      type: 'seo',
+      group: 'seo',
     }),
   ],
   preview: {

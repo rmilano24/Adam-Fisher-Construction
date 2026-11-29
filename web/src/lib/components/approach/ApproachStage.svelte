@@ -4,9 +4,13 @@
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import ApproachIllustration, { type ApproachStepIcon } from './ApproachIllustration.svelte';
 	import ScrollRuler from './ScrollRuler.svelte';
+	import { draw, ghost, undraw, complete } from './drawIllustration';
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import type { Snippet } from 'svelte';
 	import type { ApproachPageStep } from '$lib/sanity/queries';
+	import { APPROACH_STEP_SLUGS } from '$lib/approachSteps';
+	import { smoothScroll } from '$lib/smoothScroll';
+	import { replaceState } from '$app/navigation';
 
 	// `header` (the site Nav) renders inside the pinned block so it stays
 	// visible for the whole horizontal scroll instead of scrolling away.
@@ -35,6 +39,9 @@
 	let slotEls: HTMLElement[] = $state([]);
 	let activeIndex = $state(0);
 	let position = $state(0);
+	// URL syncing waits until any deep-link jump has landed, so it can't wipe
+	// the incoming #step before we've read and acted on it.
+	let urlSyncReady = $state(false);
 
 	function applyProgress(p: number) {
 		// Slot spacing comes from the --slot CSS var (a % of the stage width)
@@ -53,9 +60,35 @@
 	// a continuous "position" p from 0 to steps-1: the illustration strip
 	// slides by p slots and each drawing's opacity/scale follows its distance
 	// from p, while the copy and ghost number crossfade on the rounded step.
+	// Drafting animation: the drawing at the centre of the stage is drawn in;
+	// the rest sit as ghosts (construction lines only). See drawIllustration.ts.
+	let drawnIndex = -1;
+	let reduceMotion = false;
+
+	function svgAt(i: number) {
+		return slotEls[i]?.querySelector('svg') ?? null;
+	}
+
+	function setDrawn(i: number) {
+		if (reduceMotion || i === drawnIndex) return;
+		const previous = svgAt(drawnIndex);
+		if (previous) undraw(previous);
+		const next = svgAt(i);
+		if (next) draw(next);
+		drawnIndex = i;
+	}
+
 	onMount(() => {
 		gsap.registerPlugin(ScrollTrigger);
-		if (steps.length < 2) return;
+		reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		slotEls.forEach((_, i) => {
+			const svg = svgAt(i);
+			if (svg) (reduceMotion ? complete : ghost)(svg);
+		});
+		if (steps.length < 2) {
+			setDrawn(0);
+			return;
+		}
 
 		const distance = () => (steps.length - 1) * window.innerHeight;
 
@@ -92,14 +125,64 @@
 				applyProgress(p);
 				position = p;
 				activeIndex = Math.round(p);
+				setDrawn(activeIndex);
 			},
 			onRefresh: (self) => applyProgress(self.progress * (steps.length - 1))
 		});
 
+		setDrawn(Math.round(trigger.progress * (steps.length - 1)));
+
+		// Deep link from the homepage ruler (/approach#permitting etc.): land on
+		// that step. Deferred a frame so it runs after SvelteKit's own
+		// navigation scroll (which finds no element with that id and resets to
+		// the top), and after ScrollTrigger has measured the pin.
+		const linked = APPROACH_STEP_SLUGS.indexOf(
+			window.location.hash.slice(1) as (typeof APPROACH_STEP_SLUGS)[number]
+		);
+		let frame = 0;
+		if (linked > 0 && linked < steps.length) {
+			frame = requestAnimationFrame(() => {
+				ScrollTrigger.refresh();
+				const y = trigger.start + (linked / (steps.length - 1)) * (trigger.end - trigger.start);
+				if (smoothScroll.lenis) smoothScroll.lenis.scrollTo(y, { immediate: true, force: true });
+				else window.scrollTo(0, y);
+				urlSyncReady = true;
+			});
+		} else {
+			urlSyncReady = true;
+		}
+
+		// Same-page hash changes (back/forward, or a #step link while already
+		// here) don't remount the stage, so follow them directly. Our own URL
+		// syncing uses replaceState, which doesn't fire this.
+		function onHashChange() {
+			const i = APPROACH_STEP_SLUGS.indexOf(
+				window.location.hash.slice(1) as (typeof APPROACH_STEP_SLUGS)[number]
+			);
+			jumpTo(i > 0 && i < steps.length ? i : 0);
+		}
+		window.addEventListener('hashchange', onHashChange);
+
 		return () => {
+			cancelAnimationFrame(frame);
+			window.removeEventListener('hashchange', onHashChange);
 			trigger.kill();
 			rulerTrigger?.kill();
 		};
+	});
+
+	// Keep the URL on the step you're looking at, so it can be shared and so
+	// it matches the homepage links. replaceState: no history entry per step.
+	$effect(() => {
+		const slug = APPROACH_STEP_SLUGS[activeIndex];
+		if (!urlSyncReady || !slug) return;
+		const hash = activeIndex === 0 ? '' : `#${slug}`;
+		if (window.location.hash === hash) return;
+		try {
+			replaceState(`${window.location.pathname}${window.location.search}${hash}`, {});
+		} catch {
+			// Router not ready yet (very early in hydration) -- the next step change retries.
+		}
 	});
 
 	function jumpTo(i: number) {
@@ -189,7 +272,7 @@
 		</div>
 
 		<!-- Ground ruler (Osmo Scroll Ruler, horizontal) -->
-		<div class="absolute inset-x-0 bottom-0 h-[112px] px-6 max-[640px]:h-24 max-[640px]:px-4">
+		<div class="absolute inset-x-0 bottom-0 h-[112px] max-[640px]:h-24">
 			<ScrollRuler labels={steps.map((step, i) => `${String(i + 1).padStart(2, '0')} ${step.title}`)} {position} onjump={jumpTo} />
 		</div>
 	</section>

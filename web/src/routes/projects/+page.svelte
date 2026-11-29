@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import { onMount } from 'svelte';
 	import { useQuery } from '@sanity/sveltekit';
 	import { urlFor } from '$lib/sanity/image';
@@ -16,9 +17,6 @@
 	const result = $derived($query.data);
 	const projectsPage = $derived(result?.projectsPage);
 	const projects = $derived(result?.projects ?? []);
-	const pageTitle = $derived(
-		projectsPage ? `${projectsPage.headline} | Adam Fisher Construction` : 'Adam Fisher Construction'
-	);
 
 	const featured = $derived(projects.find((p) => p.slug === result?.featuredProjectSlug));
 	const featuredPhotoUrl = $derived(
@@ -72,12 +70,12 @@
 	}
 </script>
 
-<svelte:head>
-	<title>{pageTitle}</title>
-	{#if projectsPage}
-		<meta name="description" content={projectsPage.description} />
-	{/if}
-</svelte:head>
+<Seo
+	seo={projectsPage?.seo}
+	title={projectsPage?.headline}
+	description={projectsPage?.description}
+	image={featured?.heroPhoto}
+/>
 
 <BlueprintFrame>
 	<Nav current="projects" />
@@ -145,14 +143,17 @@
 								</div>
 							</div>
 						</div>
-						<a href="/projects/{featured.slug}" class="group flex h-[52px] w-fit shrink-0 border border-graphite max-[640px]:w-full">
-							<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-ink max-[640px]:flex-1">
-								VIEW {featured.name.toUpperCase()}
+						<a href="/projects/{featured.slug}" class="btn-fx group flex h-[52px] w-fit shrink-0 border border-graphite max-[640px]:w-full">
+							<span class="btn-fx-label flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-ink max-[640px]:flex-1">
+								<span class="btn-fx-text"><span data-text={`VIEW ${featured.name.toUpperCase()}`}>VIEW {featured.name.toUpperCase()}</span></span>
 							</span>
-							<span class="flex w-[52px] shrink-0 items-center justify-center border-l border-dashed border-line">
-								<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
+							<span class="btn-fx-arrow flex w-[52px] shrink-0 items-center justify-center border-l border-graphite">
+								<span class="btn-fx-arrow-cur"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
 									<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
-								</svg>
+								</svg></span>
+								<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+									<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+								</svg></span>
 							</span>
 						</a>
 					</div>
@@ -166,25 +167,25 @@
 					<button
 						type="button"
 						onclick={() => (activeFilter = 'all')}
-						class="flex shrink-0 items-center gap-2.5 border-r border-line px-6 whitespace-nowrap hover:bg-surface-hover max-[640px]:gap-2 max-[640px]:px-3.5"
+						class="fx-roll flex shrink-0 cursor-pointer items-center gap-2.5 border-r border-line px-6 whitespace-nowrap transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none max-[640px]:gap-2 max-[640px]:px-3.5"
 						class:bg-surface-hover={activeFilter === 'all'}
 					>
 						{#if activeFilter === 'all'}
 							<span class="size-[6px] shrink-0 bg-signal"></span>
 						{/if}
-						<span class={activeFilter === 'all' ? 'text-ink' : 'text-body'}>All</span>
+						<span class={activeFilter === 'all' ? 'text-ink' : 'text-body'}><span class="btn-fx-text"><span data-text="All">All</span></span></span>
 					</button>
 					{#each PROJECT_CATEGORIES as filter (filter.value)}
 						<button
 							type="button"
 							onclick={() => (activeFilter = filter.value)}
-							class="flex shrink-0 items-center gap-2.5 border-r border-line px-6 whitespace-nowrap hover:bg-surface-hover max-[640px]:gap-2 max-[640px]:px-3.5"
+							class="fx-roll flex shrink-0 cursor-pointer items-center gap-2.5 border-r border-line px-6 whitespace-nowrap transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none max-[640px]:gap-2 max-[640px]:px-3.5"
 							class:bg-surface-hover={filter.value === activeFilter}
 						>
 							{#if filter.value === activeFilter}
 								<span class="size-[6px] shrink-0 bg-signal"></span>
 							{/if}
-							<span class={filter.value === activeFilter ? 'text-ink' : 'text-body'}>{filter.label}</span>
+							<span class={filter.value === activeFilter ? 'text-ink' : 'text-body'}><span class="btn-fx-text"><span data-text={filter.label}>{filter.label}</span></span></span>
 						</button>
 					{/each}
 				</div>
@@ -206,12 +207,16 @@
 								<button
 									type="button"
 									onclick={() => openLightbox(tile)}
-									class="group relative block w-full shrink-0 overflow-clip bg-placeholder bg-cover text-left"
-									style="aspect-ratio: {tile.photo.aspectRatio ?? 1.4}; background-image: url('{urlFor(tile.photo)
-										.width(640)
-										.quality(80)
-										.url()}')"
+									class="group relative block w-full shrink-0 cursor-pointer overflow-clip bg-placeholder text-left"
+									style="aspect-ratio: {tile.photo.aspectRatio ?? 1.4}"
 								>
+									<!-- The photo sits on its own layer so it can zoom slowly on hover
+									     without scaling the corner marks and VIEW PHOTO tag above it. -->
+									<div
+										aria-hidden="true"
+										class="absolute inset-0 bg-cover bg-center transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
+										style="background-image: url('{urlFor(tile.photo).width(640).quality(80).url()}')"
+									></div>
 									<svg width="13" height="13" viewBox="0 0 13 13" class="absolute top-4 left-4 opacity-0 transition-opacity group-hover:opacity-100">
 										<path d="M6.5 0v13M0 6.5h13" fill="#000000" stroke="#FFFFFF" stroke-width="1.2" />
 									</svg>

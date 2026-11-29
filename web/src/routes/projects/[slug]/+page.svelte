@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import { onMount } from 'svelte';
 	import { useQuery } from '@sanity/sveltekit';
 	import { urlFor } from '$lib/sanity/image';
@@ -118,23 +119,25 @@
 
 <svelte:window onpointermove={onPointerMove} onpointerup={onPointerUp} />
 
-<svelte:head>
-	{#if project}
-		<title>{project.name} | Adam Fisher Construction</title>
-		<meta name="description" content={project.summary} />
-	{/if}
-</svelte:head>
+<Seo
+	seo={project?.seo}
+	title={project ? `${project.name}${project.location ? `, ${project.location}` : ''}` : undefined}
+	description={project?.summary}
+	image={project?.heroPhoto}
+	type="article"
+/>
 
 <BlueprintFrame>
 	<Nav current="projects" />
 
 	{#if project}
 		<div class="flex h-12 shrink-0 border-b border-line text-xs leading-[16px] antialiased">
-			<a href="/projects" class="flex items-center gap-3 border-r border-line px-6">
-				<svg width="14" height="10" viewBox="0 0 20 14" class="shrink-0">
-					<path d="M20 7H2M8 1L2 7l6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
-				</svg>
-				<span class="text-sm leading-[18px] font-medium text-ink">All projects</span>
+			<a href="/projects" class="fx-roll flex items-center gap-3 border-r border-line px-6 transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none">
+				<span class="fx-arrow fx-arrow--reverse">
+					<span><svg width="14" height="10" viewBox="0 0 20 14" class="shrink-0"><path d="M20 7H2M8 1L2 7l6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" /></svg></span>
+					<span aria-hidden="true"><svg width="14" height="10" viewBox="0 0 20 14" class="shrink-0"><path d="M20 7H2M8 1L2 7l6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" /></svg></span>
+				</span>
+				<span class="text-sm leading-[18px] font-medium text-ink"><span class="btn-fx-text"><span data-text="All projects">All projects</span></span></span>
 			</a>
 			<div class="flex grow items-center gap-2.5 px-6 max-[640px]:hidden">
 				<span class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
@@ -196,14 +199,17 @@
 
 					<ContactDrawer>
 						{#snippet trigger(props)}
-							<button type="button" {...props} class="group flex h-[52px] w-fit shrink-0 cursor-pointer bg-signal">
-								<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-white">
-									START A PROJECT LIKE THIS
+							<button type="button" {...props} class="btn-fx group flex h-[52px] w-fit shrink-0 cursor-pointer bg-signal">
+								<span class="btn-fx-label flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-white">
+									<span class="btn-fx-text"><span data-text="START A PROJECT LIKE THIS">START A PROJECT LIKE THIS</span></span>
 								</span>
-								<span class="flex w-[52px] shrink-0 items-center justify-center border-l border-dashed border-white/40">
-									<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
+								<span class="btn-fx-arrow flex w-[52px] shrink-0 items-center justify-center border-l border-white/40">
+									<span class="btn-fx-arrow-cur"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
 										<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
-									</svg>
+									</svg></span>
+									<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+										<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+									</svg></span>
 								</span>
 							</button>
 						{/snippet}
@@ -229,7 +235,7 @@
 		</section>
 
 		<section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
-			<div class="border-b border-line py-14 pr-6 pl-[543px] max-[1009px]:pl-6">
+			<div class="border-b border-line py-14 pr-6 pl-[543px] max-[1009px]:pl-6 max-[640px]:px-3 max-[640px]:py-8">
 				{#key project.summary}
 					<h2 use:highlightMarkerReveal class="text-5xl leading-[48px] font-semibold tracking-[-0.035em] text-ink max-[640px]:text-3xl max-[640px]:leading-[34px] max-[640px]:tracking-tighter">
 						{project.summary}
@@ -237,39 +243,42 @@
 				{/key}
 			</div>
 			{#if project.challenge || project.solution || project.servicesProvided?.length}
-				<div class="flex">
+				<!-- Desktop: three columns. Tablet (641-1009px): challenge + solution side
+				     by side, services full width below. Phones: stacked full-width blocks
+				     (Paper: "Project Detail · Mobile" → Story). -->
+				<div class="flex max-[1009px]:flex-wrap max-[640px]:flex-col max-[640px]:flex-nowrap">
 					{#if project.challenge}
-						<div class="flex min-w-0 grow basis-0 flex-col border-r border-line">
-							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5">
-								<h3 class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
+						<div class="flex min-w-0 grow basis-0 flex-col border-r border-line max-[1009px]:basis-1/2 max-[640px]:basis-auto max-[640px]:border-r-0 max-[640px]:not-last:border-b">
+							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5 max-[640px]:h-10 max-[640px]:px-3">
+								<h3 class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono max-[640px]:tracking-[0.16em]">
 									THE CHALLENGE
 								</h3>
 							</div>
-							<div class="px-5 pt-6 pb-10">
+							<div class="px-5 pt-6 pb-10 max-[640px]:px-3 max-[640px]:pt-4 max-[640px]:pb-6">
 								<div class="text-base leading-[26px] text-body max-[640px]:leading-24">{project.challenge}</div>
 							</div>
 						</div>
 					{/if}
 					{#if project.solution}
-						<div class="flex min-w-0 grow basis-0 flex-col border-r border-line">
-							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5">
-								<h3 class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
+						<div class="flex min-w-0 grow basis-0 flex-col border-r border-line max-[1009px]:basis-1/2 max-[1009px]:border-r-0 max-[640px]:basis-auto max-[640px]:border-r-0 max-[640px]:not-last:border-b">
+							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5 max-[640px]:h-10 max-[640px]:px-3">
+								<h3 class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono max-[640px]:tracking-[0.16em]">
 									THE SOLUTION
 								</h3>
 							</div>
-							<div class="px-5 pt-6 pb-10">
+							<div class="px-5 pt-6 pb-10 max-[640px]:px-3 max-[640px]:pt-4 max-[640px]:pb-6">
 								<div class="text-base leading-[26px] text-body max-[640px]:leading-24">{project.solution}</div>
 							</div>
 						</div>
 					{/if}
 					{#if project.servicesProvided?.length}
-						<div class="flex min-w-0 grow basis-0 flex-col">
-							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5">
-								<h3 class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono">
+						<div class="flex min-w-0 grow basis-0 flex-col max-[1009px]:basis-full max-[1009px]:border-t max-[1009px]:border-line max-[640px]:basis-auto max-[640px]:border-t-0">
+							<div class="flex h-11 shrink-0 items-center justify-between border-b border-dashed border-line px-5 max-[640px]:h-10 max-[640px]:px-3">
+								<h3 class="text-2xs leading-[14px] font-medium tracking-wider text-graphite font-mono max-[640px]:tracking-[0.16em]">
 									SERVICES
 								</h3>
 							</div>
-							<div class="px-5 pt-3.5 pb-10">
+							<div class="px-5 pt-3.5 pb-10 max-[640px]:px-3 max-[640px]:pt-2 max-[640px]:pb-5">
 								<div class="flex flex-col">
 									{#each project.servicesProvided as service (service)}
 										<div class="flex items-center gap-3 border-b border-line py-2.5">
@@ -309,14 +318,36 @@
 											type="button"
 											onclick={() => openLightbox(photo)}
 											aria-label="Enlarge {photo.room.toLowerCase()} photo"
-											class="block w-full shrink-0 bg-placeholder bg-cover text-left"
-											style="aspect-ratio: {photo.photo.aspectRatio ?? 1.4}; background-image: url('{urlFor(
-												photo.photo
-											)
-												.width(640)
-												.quality(80)
-												.url()}')"
-										></button>
+											class="group relative block w-full shrink-0 cursor-pointer overflow-clip bg-placeholder text-left"
+											style="aspect-ratio: {photo.photo.aspectRatio ?? 1.4}"
+										>
+										<!-- Same hover as the /projects gallery: slow photo zoom on its own
+										     layer, corner marks and the VIEW PHOTO tag. -->
+										<div
+											aria-hidden="true"
+											class="absolute inset-0 bg-cover bg-center transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
+											style="background-image: url('{urlFor(photo.photo).width(640).quality(80).url()}')"
+										></div>
+										<svg width="13" height="13" viewBox="0 0 13 13" class="absolute top-4 left-4 opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
+											<path d="M6.5 0v13M0 6.5h13" fill="#000000" stroke="#FFFFFF" stroke-width="1.2" />
+										</svg>
+										<svg width="13" height="13" viewBox="0 0 13 13" class="absolute top-4 right-4 opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
+											<path d="M6.5 0v13M0 6.5h13" fill="#000000" stroke="#FFFFFF" stroke-width="1.2" />
+										</svg>
+										<svg width="13" height="13" viewBox="0 0 13 13" class="absolute bottom-4 left-4 opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
+											<path d="M6.5 0v13M0 6.5h13" fill="#000000" stroke="#FFFFFF" stroke-width="1.2" />
+										</svg>
+										<div aria-hidden="true" class="absolute right-0 bottom-0 flex h-11 translate-y-2 bg-graphite opacity-0 transition-all duration-300 ease-in-out group-hover:translate-y-0 group-hover:opacity-100 group-focus-visible:translate-y-0 group-focus-visible:opacity-100">
+											<div class="flex items-center px-4 text-2xs leading-[14px] font-medium tracking-wider text-ground font-mono">
+												VIEW PHOTO
+											</div>
+											<div class="flex w-11 shrink-0 items-center justify-center border-l border-[#EFEFE433]">
+												<svg width="12" height="12" viewBox="0 0 12 12" class="shrink-0">
+													<path d="M1 4.5V1h3.5M7.5 1H11v3.5M11 7.5V11H7.5M4.5 11H1V7.5" fill="none" stroke="#EFEFE4" stroke-width="1.3" />
+												</svg>
+											</div>
+										</div>
+										</button>
 									{:else}
 										<div class="relative shrink-0 bg-placeholder" style="height: 360px">
 											<div class="absolute top-3.5 left-4 text-3xs leading-[12px] font-medium tracking-[0.16em] text-subtle font-mono">

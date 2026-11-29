@@ -15,6 +15,25 @@
 	const year = new Date().getFullYear();
 </script>
 
+{#snippet talkLink()}
+	<!-- Opens the "Let's talk" drawer (same as "Start a project") rather than
+	     sending people off to /contact. -->
+	<ContactDrawer>
+		{#snippet trigger(props)}
+			<button type="button" {...props} class="fx-roll group flex cursor-pointer items-center gap-[14px] text-left">
+				<span class="text-base leading-[22px] font-regular text-graphite">
+					<span class="btn-fx-text"><span data-text="Let's talk about your project">Let's talk about your project</span></span>
+				</span>
+				<span class="fx-arrow">
+					<span><svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0"><path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" /></svg></span>
+					<span aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0"><path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" /></svg></span>
+				</span>
+			</button>
+		{/snippet}
+	</ContactDrawer>
+{/snippet}
+
+
 {#snippet shieldLogo(klass: string)}
 	<svg viewBox="0 0 1086 642" class={klass}>
 		<path d="M1085.68 320.985C1085.68 143.709 842.649 0 542.842 0C243.043 0 0 143.709 0 320.985C0 498.262 243.043 641.971 542.842 641.971C842.649 641.971 1085.68 498.262 1085.68 320.985Z" fill="#FFFFFF" />
@@ -86,14 +105,7 @@
 				<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
 					Building quality, delivering excellence.
 				</div>
-				<a href="/contact" class="group flex items-center gap-[14px]">
-					<span class="text-base leading-[22px] font-regular text-graphite">
-						Let's talk about your project
-					</span>
-					<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 transition-transform group-hover:translate-x-1">
-						<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
-					</svg>
-				</a>
+				{@render talkLink()}
 			</div>
 
 			<!-- 1009-1367px only (Tailwind's max-[Npx] is exclusive, width < N, so the
@@ -108,14 +120,7 @@
 				<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
 					Building quality, delivering excellence.
 				</div>
-				<a href="/contact" class="group flex items-center gap-[14px]">
-					<span class="text-base leading-[22px] font-regular text-graphite">
-						Let's talk about your project
-					</span>
-					<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 transition-transform group-hover:translate-x-1">
-						<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
-					</svg>
-				</a>
+				{@render talkLink()}
 			</div>
 
 			<!-- 835-1009px: logo stays beside the headline (like desktop), just
@@ -126,14 +131,7 @@
 					<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
 						Building quality, delivering excellence.
 					</div>
-					<a href="/contact" class="group flex items-center gap-[14px]">
-						<span class="text-base leading-[22px] font-regular text-graphite">
-							Let's talk about your project
-						</span>
-						<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 transition-transform group-hover:translate-x-1">
-							<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
-						</svg>
-					</a>
+					{@render talkLink()}
 				</div>
 			</div>
 
@@ -148,14 +146,7 @@
 					<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
 						Building quality, delivering excellence.
 					</div>
-					<a href="/contact" class="group flex items-center gap-[14px]">
-						<span class="text-base leading-[22px] font-regular text-graphite">
-							Let's talk about your project
-						</span>
-						<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 transition-transform group-hover:translate-x-1">
-							<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
-						</svg>
-					</a>
+					{@render talkLink()}
 				</div>
 			</div>
 		</div>
@@ -205,36 +196,34 @@
 			{#each navItems as item, i (item)}
 				<a
 					href="/{item.toLowerCase()}"
-					class="group flex h-16 grow basis-0 items-center justify-between gap-2.5 border-r border-line px-6 hover:bg-surface-hover {i ===
+					class="fx-roll group flex h-16 grow basis-0 items-center justify-between gap-2.5 border-r border-line px-6 transition-colors duration-300 ease-in-out motion-reduce:transition-none hover:bg-surface-hover {i ===
 					navItems.length - 1
 						? 'max-[1009px]:border-r-0 max-[720px]:col-span-2'
 						: ''} {i % 2 === 1 ? 'max-[720px]:border-r-0' : ''} {i !== navItems.length - 1
 						? 'max-[720px]:border-b max-[720px]:border-line'
 						: ''}"
 				>
-					<span class="text-base leading-5 font-regular text-graphite">{item}</span>
-					<span class="size-2 shrink-0 bg-graphite group-hover:bg-signal"></span>
+					<span class="text-base leading-5 font-regular text-graphite"><span class="btn-fx-text"><span data-text={item}>{item}</span></span></span>
+					<span class="size-2 shrink-0 bg-graphite transition-colors duration-300 ease-in-out motion-reduce:transition-none group-hover:bg-signal"></span>
 				</a>
 			{/each}
 		</div>
 		<ContactDrawer>
 			{#snippet trigger(props)}
+				<!-- Uses the site button effect (.btn-fx): the arrow sits in its own
+				     square cell, divided like the rest of this row. Red-filled below 720px. -->
 				<button
 					type="button"
 					{...props}
-					class="group flex h-16 grow-[2] basis-0 cursor-pointer items-center justify-between px-6 hover:bg-signal max-[1009px]:w-full max-[1009px]:grow-0 max-[1009px]:basis-auto max-[1009px]:border-t max-[1009px]:border-line max-[720px]:bg-signal"
+					class="btn-fx group flex h-16 grow-[2] basis-0 cursor-pointer max-[1009px]:w-full max-[1009px]:grow-0 max-[1009px]:basis-auto max-[1009px]:border-t max-[1009px]:border-line max-[720px]:bg-signal"
 				>
-					<span
-						class="text-base leading-5 font-regular text-signal group-hover:text-on-signal max-[720px]:text-on-signal"
-					>
-						Start a project
+					<span class="btn-fx-label flex grow items-center px-6 text-left text-base leading-5 font-regular text-signal max-[720px]:text-on-signal">
+						<span class="btn-fx-text"><span data-text="Start a project">Start a project</span></span>
 					</span>
-					<svg
-						viewBox="0 0 22 14"
-						class="h-[clamp(9px,1vw,14px)] w-[clamp(14px,1.6vw,22px)] shrink-0 text-signal transition-transform group-hover:translate-x-1 group-hover:text-on-signal max-[720px]:text-on-signal"
-					>
-						<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" />
-					</svg>
+					<span class="btn-fx-arrow w-16 shrink-0 border-l border-line max-[720px]:border-on-signal/40">
+						<span class="btn-fx-arrow-cur text-signal max-[720px]:text-on-signal"><svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0"><path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></span>
+						<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0"><path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></span>
+					</span>
 				</button>
 			{/snippet}
 		</ContactDrawer>
@@ -250,9 +239,9 @@
 			href="https://www.nmbl.digital/"
 			target="_blank"
 			rel="noopener noreferrer"
-			class="text-2xs leading-[14px] font-medium tracking-widest text-muted font-mono"
+			class="fx-roll text-2xs leading-[14px] font-medium tracking-widest text-muted font-mono transition-colors duration-300 ease-in-out hover:text-ink motion-reduce:transition-none"
 		>
-			WEBSITE BY
+			<span class="btn-fx-text"><span data-text="WEBSITE BY">WEBSITE BY</span></span>
 		</a>
 	</div>
 </footer>

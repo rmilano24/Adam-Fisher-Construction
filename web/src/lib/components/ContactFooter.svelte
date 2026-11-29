@@ -54,22 +54,23 @@
 		{#each navItems as item, i (item)}
 			<a
 				href="/{item.toLowerCase()}"
-				class="group flex min-w-0 grow basis-0 items-center justify-between gap-2.5 border-r border-line px-6 max-[1056px]:px-4 max-[767px]:h-[52px] max-[767px]:basis-1/2 max-[767px]:border-b {i % 2 === 1 || i === navItems.length - 1
+				class="fx-roll group flex min-w-0 grow basis-0 items-center justify-between gap-2.5 border-r border-line px-6 transition-colors duration-300 ease-in-out motion-reduce:transition-none hover:bg-surface-hover max-[1056px]:px-4 max-[767px]:h-[52px] max-[767px]:basis-1/2 max-[767px]:border-b {i % 2 === 1 || i === navItems.length - 1
 					? 'max-[767px]:border-r-0'
 					: ''} {i === navItems.length - 1 ? 'max-[767px]:basis-full' : ''}"
 			>
-				<span class="text-base leading-5 font-regular text-graphite max-[767px]:text-md max-[767px]:leading-18">{item}</span>
-				<span class="size-2 shrink-0 bg-graphite max-[767px]:size-[7px]"></span>
+				<span class="text-base leading-5 font-regular text-graphite max-[767px]:text-md max-[767px]:leading-18"><span class="btn-fx-text"><span data-text={item}>{item}</span></span></span>
+				<span class="size-2 shrink-0 bg-graphite transition-colors duration-300 ease-in-out motion-reduce:transition-none group-hover:bg-signal max-[767px]:size-[7px]"></span>
 			</a>
 		{/each}
 		<a
 			href="tel:+18315668014"
-			class="group flex w-[440px] shrink-0 items-center justify-between px-6 text-signal max-[1056px]:w-[280px] max-[1056px]:px-4 max-[767px]:h-nav-mobile max-[767px]:w-full max-[767px]:bg-signal max-[767px]:text-on-signal"
+			class="fx-roll group flex w-[440px] shrink-0 items-center justify-between px-6 text-signal transition-colors duration-300 ease-in-out motion-reduce:transition-none hover:bg-signal hover:text-on-signal max-[1056px]:w-[280px] max-[1056px]:px-4 max-[767px]:h-nav-mobile max-[767px]:w-full max-[767px]:bg-signal max-[767px]:text-on-signal"
 		>
-			<span class="text-base leading-5 font-regular max-[767px]:font-medium">Call (831) 566-8014</span>
-			<svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0 transition-transform group-hover:translate-x-1">
-				<path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" />
-			</svg>
+			<span class="text-base leading-5 font-regular max-[767px]:font-medium"><span class="btn-fx-text"><span data-text="Call (831) 566-8014">Call (831) 566-8014</span></span></span>
+			<span class="fx-arrow">
+				<span><svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0"><path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></span>
+				<span aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0"><path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></span>
+			</span>
 		</a>
 	</div>
 
@@ -77,8 +78,13 @@
 		<div class="text-2xs leading-[14px] font-medium tracking-widest text-muted font-mono">
 			© {year} ADAM FISHER CONSTRUCTION
 		</div>
-		<div class="text-2xs leading-[14px] font-medium tracking-widest text-muted font-mono">
-			WEBSITE BY
-		</div>
+		<a
+			href="https://www.nmbl.digital/"
+			target="_blank"
+			rel="noopener noreferrer"
+			class="fx-roll text-2xs leading-[14px] font-medium tracking-widest text-muted font-mono transition-colors duration-300 ease-in-out hover:text-ink motion-reduce:transition-none"
+		>
+			<span class="btn-fx-text"><span data-text="WEBSITE BY">WEBSITE BY</span></span>
+		</a>
 	</div>
 </footer>

@@ -28,6 +28,20 @@
 	// overflow:hidden on <html> since 16; overscroll-behavior stops the rubber-band
 	// from chaining to the page. The gutter keeps desktop scrollbars from shifting
 	// the layout when they disappear.
+	// Close when the window grows to desktop width: the hamburger is hidden from
+	// 1056px up (Nav's max-[1056px] breakpoint), so an open menu would otherwise
+	// be stranded with no button to close it.
+	$effect(() => {
+		if (!open) return;
+		const desktop = window.matchMedia('(min-width: 1056px)');
+		const close = () => {
+			if (desktop.matches) open = false;
+		};
+		close();
+		desktop.addEventListener('change', close);
+		return () => desktop.removeEventListener('change', close);
+	});
+
 	$effect(() => {
 		if (!open) return;
 		const { style } = document.documentElement;
@@ -135,19 +149,20 @@
 			<a
 				href="/contact"
 				onclick={() => (open = false)}
-				class="group flex h-[68px] w-full shrink-0 bg-signal text-on-signal"
+				class="btn-fx group flex h-[68px] w-full shrink-0 bg-signal text-on-signal"
 			>
 				<span
-					class="flex grow items-center px-4 font-sans text-base leading-[20px] font-medium -tracking-tighter"
+					class="btn-fx-label flex grow items-center px-4 font-sans text-base leading-[20px] font-medium -tracking-tighter"
 				>
-					START A PROJECT
+					<span class="btn-fx-text"><span data-text="START A PROJECT">START A PROJECT</span></span>
 				</span>
-				<span
-					class="flex w-[68px] shrink-0 items-center justify-center border-l border-dashed border-on-signal/60"
-				>
-					<svg width="22" height="16" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1" aria-hidden="true">
+				<span class="btn-fx-arrow flex w-[68px] shrink-0 items-center justify-center border-l border-on-signal/60">
+					<span class="btn-fx-arrow-cur"><svg width="22" height="16" viewBox="0 0 20 14" class="shrink-0" aria-hidden="true">
 						<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" />
-					</svg>
+					</svg></span>
+					<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="22" height="16" viewBox="0 0 20 14" class="shrink-0" aria-hidden="true">
+						<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" />
+					</svg></span>
 				</span>
 			</a>
 		</div>

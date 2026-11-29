@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {SearchIcon} from '@sanity/icons/Search'
 import {EnvelopeIcon} from '@sanity/icons/Envelope'
 
 /**
@@ -17,6 +18,7 @@ export const contactPage = defineType({
   title: 'Contact Page',
   type: 'document',
   icon: EnvelopeIcon,
+  groups: [{name: 'seo', title: 'SEO', icon: SearchIcon}],
   fields: [
     defineField({
       name: 'eyebrow',
@@ -71,6 +73,12 @@ export const contactPage = defineType({
       description: 'E.g. "You\'ll be talking with Adam." Shown above the photo at the bottom of the sidebar.',
       type: 'string',
       validation: (rule) => rule.required(),
+    }),
+    defineField({
+      name: 'seo',
+      title: 'Search & sharing',
+      type: 'seo',
+      group: 'seo',
     }),
   ],
   preview: {

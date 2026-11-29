@@ -2,6 +2,7 @@ import { groq } from '@sanity/sveltekit';
 
 export const homePageQuery = groq`{
   "homePage": *[_id == "homePage"][0]{
+    seo{title, description, image, noIndex},
     hero,
     featuredProject->{name, "slug": slug.current, heroPhoto},
     companySection{
@@ -48,6 +49,7 @@ export const homePageQuery = groq`{
 
 export const expertisePageQuery = groq`{
   "expertisePage": *[_id == "expertisePage"][0]{
+    seo{title, description, image, noIndex},
     eyebrow,
     headline,
     description,
@@ -60,6 +62,7 @@ export const expertisePageQuery = groq`{
 
 export const projectsPageQuery = groq`{
   "projectsPage": *[_id == "projectsPage"][0]{
+    seo{title, description, image, noIndex},
     eyebrow,
     headline,
     description,
@@ -81,6 +84,7 @@ export const projectsPageQuery = groq`{
 
 export const approachPageQuery = groq`{
   "approachPage": *[_id == "approachPage"][0]{
+    seo{title, description, image, noIndex},
     eyebrow,
     headline,
     description,
@@ -101,6 +105,7 @@ export const approachPageQuery = groq`{
 
 export const companyPageQuery = groq`{
   "companyPage": *[_id == "companyPage"][0]{
+    seo{title, description, image, noIndex},
     eyebrow,
     headline,
     locationLabel,
@@ -117,6 +122,7 @@ export const companyPageQuery = groq`{
 
 export const contactPageQuery = groq`{
   "contactPage": *[_id == "contactPage"][0]{
+    seo{title, description, image, noIndex},
     eyebrow,
     headline,
     description,
@@ -137,6 +143,7 @@ export const contactPageQuery = groq`{
 
 export const projectQuery = groq`{
   "project": *[_type == "project" && slug.current == $slug][0]{
+    seo{title, description, image, noIndex},
     _id,
     name,
     "slug": slug.current,
@@ -158,11 +165,40 @@ export const projectQuery = groq`{
   }
 }`;
 
+// Site-wide SEO defaults + business details, loaded once in the root layout
+// and read by the <Seo> component on every page.
+export const siteSeoQuery = groq`*[_id == "siteSettings"][0]{
+  seo{siteName, description, image},
+  serviceAreas,
+  email,
+  licenseNumber,
+  foundedYear,
+  "socialUrls": socialLinks[].url,
+  "fallbackImage": *[_id == "homePage"][0].featuredProject->heroPhoto
+}`;
+
 export interface SanityImage {
 	asset?: { _ref: string; _type: 'reference' };
 	hotspot?: { x: number; y: number; height: number; width: number };
 	crop?: { top: number; bottom: number; left: number; right: number };
 	alt?: string;
+}
+
+export interface SeoFields {
+	title?: string;
+	description?: string;
+	image?: SanityImage;
+	noIndex?: boolean;
+}
+
+export interface SiteSeo {
+	seo?: { siteName?: string; description?: string; image?: SanityImage };
+	serviceAreas?: string[];
+	email?: string;
+	licenseNumber?: string;
+	foundedYear?: number;
+	socialUrls?: string[];
+	fallbackImage?: SanityImage;
 }
 
 export interface CtaButton {
@@ -250,6 +286,7 @@ export interface Testimonial {
 }
 
 export interface HomePage {
+	seo?: SeoFields;
 	hero: HeroSection;
 	featuredProject: FeaturedProject | null;
 	companySection: CompanyTeaserSection;
@@ -291,6 +328,7 @@ export interface ExpertiseServiceTile {
 }
 
 export interface ExpertisePage {
+	seo?: SeoFields;
 	eyebrow: string;
 	headline: string;
 	description: string;
@@ -346,6 +384,7 @@ export interface ProjectSummary {
 }
 
 export interface Project extends ProjectSummary {
+	seo?: SeoFields;
 	size?: string;
 	duration?: string;
 	challenge?: string;
@@ -365,6 +404,7 @@ export interface GridPhoto {
 }
 
 export interface ProjectsPage {
+	seo?: SeoFields;
 	eyebrow: string;
 	headline: string;
 	description: string;
@@ -390,6 +430,7 @@ export interface ApproachPageStep {
 }
 
 export interface ApproachPage {
+	seo?: SeoFields;
 	eyebrow: string;
 	headline: string;
 	description: string;
@@ -435,6 +476,7 @@ export interface CompanyValue {
 }
 
 export interface CompanyPage {
+	seo?: SeoFields;
 	eyebrow: string;
 	headline: string;
 	locationLabel: string;
@@ -459,6 +501,7 @@ export interface ContactNextStep {
 }
 
 export interface ContactPage {
+	seo?: SeoFields;
 	eyebrow: string;
 	headline: string;
 	description: string;

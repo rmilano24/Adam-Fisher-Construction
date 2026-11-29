@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import { useQuery } from '@sanity/sveltekit';
 	import { urlFor } from '$lib/sanity/image';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
@@ -33,16 +34,51 @@
 	}
 
 	function teamPhotoUrl(photo: NonNullable<CompanyPageQueryResult['companyPage']>['teamPhotos'][number]['photo']) {
-		return photo.asset ? urlFor(photo).width(900).height(675).fit('crop').quality(80).url() : undefined;
+		// Uncropped: each mosaic slot has its own shape, so let the slot frame it.
+		return photo.asset ? urlFor(photo).width(1400).fit('max').quality(80).url() : undefined;
+	}
+
+	// Crew mosaic (Paper: Company → "Crew · mosaic"), repeating every 6 photos on
+	// a 12-column grid:
+	//   row A: [ big 8 cols × 656px ][ small 4 cols × 320 ]
+	//                                [ small 4 cols × 320 ]
+	//   row B: [ 3 cols × 400 ][ 3 cols × 400 ][ 6 cols × 400 ]
+	// When the last group is incomplete, its final row stretches to fill the width.
+	// Not clickable, so deliberately no hover effect.
+	// Tablet: two columns (the big photo spans both). Phones: stacked.
+	function teamTileClass(i: number, total: number) {
+		const slot = i % 6;
+		const groupStart = i - slot;
+		const inGroup = Math.min(6, total - groupStart);
+		// Tablet: big photo spans both columns; a leftover odd photo at the end does too.
+		const lastAlone = i === total - 1 && slot !== 0 && (total - 1) % 2 === 1;
+		const tablet =
+			slot === 0 || lastAlone
+				? 'max-[1056px]:col-span-2 max-[1056px]:h-[440px]'
+				: 'max-[1056px]:col-span-1 max-[1056px]:h-[300px]';
+		const phone = 'max-[640px]:col-span-1 max-[640px]:h-[280px]';
+		let desktop: string;
+		if (slot === 0) {
+			desktop = inGroup === 1 ? 'col-span-12 h-[656px]' : 'col-span-8 row-span-2 h-[656px]';
+		} else if (slot <= 2) {
+			// a lone small photo beside the big one fills the full height instead
+			desktop = inGroup === 2 ? 'col-span-4 row-span-2 h-[656px]' : 'col-span-4 h-[320px]';
+		} else {
+			const rowCount = inGroup - 3; // photos in row B: 1, 2 or 3
+			if (rowCount === 1) desktop = 'col-span-12 h-[400px]';
+			else if (rowCount === 2) desktop = 'col-span-6 h-[400px]';
+			else desktop = slot === 5 ? 'col-span-6 h-[400px]' : 'col-span-3 h-[400px]';
+		}
+		return `${desktop} ${tablet} ${phone}`;
 	}
 </script>
 
-<svelte:head>
-	{#if companyPage}
-		<title>{companyPage.headline} | Adam Fisher Construction</title>
-		<meta name="description" content={companyPage.aboutStatement} />
-	{/if}
-</svelte:head>
+<Seo
+	seo={companyPage?.seo}
+	title={companyPage?.headline}
+	description={companyPage?.aboutStatement}
+	image={companyPage?.teamPhotos?.[0]?.photo ?? adam?.photo}
+/>
 
 <BlueprintFrame>
 	<Nav current="company" />
@@ -171,14 +207,18 @@
 					<button
 						type="button"
 						onclick={() => openBio(i)}
-						class="group flex min-w-0 cursor-pointer flex-col border-r border-b border-line text-left"
+						class="fx-roll group flex min-w-0 cursor-pointer flex-col border-r border-b border-line text-left"
 					>
 						<div class="px-6 pt-6">
 							{#if leader.photo?.asset}
-								<div
-									class="h-[420px] bg-placeholder bg-cover bg-center"
-									style="background-image: url('{leaderPhotoUrl(leader)}')"
-								></div>
+								<!-- Same slow zoom as the project galleries, on hovering the card. -->
+								<div class="relative h-[420px] overflow-clip bg-placeholder">
+									<div
+										aria-hidden="true"
+										class="absolute inset-0 bg-cover bg-center transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
+										style="background-image: url('{leaderPhotoUrl(leader)}')"
+									></div>
+								</div>
 							{:else}
 								<div class="relative h-[420px] bg-placeholder">
 									<div class="absolute top-3.5 left-4 text-3xs leading-[14px] font-medium tracking-[0.16em] text-subtle font-mono">
@@ -194,10 +234,11 @@
 							</div>
 							<div class="text-md leading-6 text-body">{leader.bio}</div>
 							<div class="flex items-center gap-2.5 pt-1.5">
-								<span class="text-2xs leading-[14px] font-medium tracking-wider text-ink font-mono transition-colors group-hover:text-signal">READ BIO</span>
-								<svg width="12" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
-									<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
-								</svg>
+								<span class="text-2xs leading-[14px] font-medium tracking-wider text-ink font-mono transition-colors group-hover:text-signal"><span class="btn-fx-text"><span data-text="READ BIO">READ BIO</span></span></span>
+								<span class="fx-arrow">
+									<span><svg width="12" height="12" viewBox="0 0 20 14" class="shrink-0"><path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" /></svg></span>
+									<span aria-hidden="true"><svg width="12" height="12" viewBox="0 0 20 14" class="shrink-0"><path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" /></svg></span>
+								</span>
 							</div>
 						</div>
 					</button>
@@ -229,13 +270,17 @@
 				</div>
 			</div>
 
-			<div class="grid grid-cols-3 gap-4 px-6 pb-10">
-				{#each companyPage.teamPhotos as photo (photo._key)}
-					<div
-						class="relative aspect-[4/3] bg-placeholder bg-cover bg-center"
-						style={photo.photo?.asset ? `background-image: url('${teamPhotoUrl(photo.photo)}')` : undefined}
-					>
-						{#if !photo.photo?.asset}
+			<div class="grid grid-cols-12 gap-4 px-6 pb-10 max-[1056px]:grid-cols-2 max-[640px]:grid-cols-1">
+				{#each companyPage.teamPhotos as photo, i (photo._key)}
+					<div class="relative min-w-0 overflow-clip bg-placeholder {teamTileClass(i, companyPage.teamPhotos.length)}">
+						{#if photo.photo?.asset}
+							<!-- Static: these photos aren't clickable, so no hover state. -->
+							<div
+								aria-hidden="true"
+								class="absolute inset-0 bg-cover bg-center"
+								style="background-image: url('{teamPhotoUrl(photo.photo)}')"
+							></div>
+						{:else}
 							<div class="absolute top-3.5 left-4 text-3xs leading-[14px] font-medium tracking-[0.16em] text-subtle font-mono">
 								PHOTO TO COME
 							</div>
@@ -263,13 +308,12 @@
 			</div>
 			{#each companyPage.values as value, i (value._key)}
 				<div
-					class="group flex h-[120px] shrink-0 items-center gap-6 px-6 transition-colors min-[1057px]:hover:bg-surface-raised max-[1056px]:h-auto max-[1056px]:flex-col max-[1056px]:items-start max-[1056px]:gap-2 max-[1056px]:py-5 {i <
+					class="flex h-[120px] shrink-0 items-center gap-6 px-6 max-[1056px]:h-auto max-[1056px]:flex-col max-[1056px]:items-start max-[1056px]:gap-2 max-[1056px]:py-5 {i <
 					companyPage.values.length - 1
 						? 'border-b border-line'
 						: ''}"
 				>
 					<div class="flex min-w-0 grow basis-0 items-center gap-5">
-						<span class="hidden size-[9px] shrink-0 bg-signal min-[1057px]:group-hover:block"></span>
 						<h2
 							use:highlightMarkerReveal
 							class="text-7xl leading-[64px] font-semibold tracking-[-0.045em] text-ink max-[640px]:text-5xl max-[640px]:leading-[42px]"
@@ -278,7 +322,7 @@
 						</h2>
 					</div>
 					<div
-						class="w-[520px] shrink-0 text-lg leading-7 text-body opacity-60 transition-opacity min-[1057px]:group-hover:opacity-100 max-[1056px]:w-full max-[1056px]:opacity-100 max-[640px]:text-base max-[640px]:leading-6"
+						class="w-[520px] shrink-0 text-lg leading-7 text-body max-[1056px]:w-full max-[640px]:text-base max-[640px]:leading-6"
 					>
 						{value.body}
 					</div>

@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {SearchIcon} from '@sanity/icons/Search'
 import {UsersIcon} from '@sanity/icons/Users'
 import {imageField} from '../shared/imageField'
 
@@ -16,6 +17,7 @@ export const companyPage = defineType({
   title: 'Company Page',
   type: 'document',
   icon: UsersIcon,
+  groups: [{name: 'seo', title: 'SEO', icon: SearchIcon}],
   fields: [
     defineField({
       name: 'eyebrow',
@@ -174,6 +176,12 @@ export const companyPage = defineType({
         }),
       ],
       validation: (rule) => rule.min(1),
+    }),
+    defineField({
+      name: 'seo',
+      title: 'Search & sharing',
+      type: 'seo',
+      group: 'seo',
     }),
   ],
   preview: {

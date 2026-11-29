@@ -55,7 +55,7 @@
 	<a
 		href="#{service.serviceKey}"
 		aria-current={activeKey === service.serviceKey ? 'true' : undefined}
-		class="relative flex {minWidthClass} grow basis-0 items-center px-3.5 transition-colors duration-300 {activeKey ===
+		class="fx-roll relative flex {minWidthClass} grow basis-0 items-center px-3.5 transition-colors duration-300 ease-in-out motion-reduce:transition-none {activeKey ===
 		service.serviceKey
 			? 'bg-surface-hover'
 			: 'hover:bg-surface-hover'} {isLast ? '' : 'border-r border-line'}"
@@ -64,7 +64,7 @@
 			<span class="absolute top-3 left-3.5 size-1.5 bg-signal"></span>
 		{/if}
 		<span class="w-full text-sm leading-18 tracking-tight text-ink">
-			{service.navLabel ?? service.title}
+			<span class="btn-fx-text"><span data-text={service.navLabel ?? service.title}>{service.navLabel ?? service.title}</span></span>
 		</span>
 	</a>
 {/snippet}

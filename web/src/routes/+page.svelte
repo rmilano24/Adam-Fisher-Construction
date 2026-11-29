@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import { useQuery } from '@sanity/sveltekit';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
@@ -19,12 +20,11 @@
 	const featuredProject = $derived(homePage?.featuredProject);
 </script>
 
-<svelte:head>
-	{#if homePage}
-		<title>Adam Fisher Construction | {homePage.hero.headline}</title>
-		<meta name="description" content={homePage.hero.subheadline} />
-	{/if}
-</svelte:head>
+<Seo
+	seo={homePage?.seo}
+	description={homePage ? `${homePage.hero.headline} — ${homePage.hero.subheadline}` : undefined}
+	localBusiness
+/>
 
 <BlueprintFrame>
 	<Nav />

@@ -146,3 +146,235 @@ body {
 .border-dashed {
 	border-style: dashed;
 }
+
+/* ── Button hover (label + arrow-box buttons) ──────────────────────────────
+   Modeled on enerblock.net's buttons. On hover:
+   - the label fills graphite with light text (0.25s)
+   - the label text rolls: a copy above slides down into place as the
+     original slides out the bottom
+   - the arrow slides out to the right while a red panel carrying a white
+     arrow slides in from the left
+   both moves on a 0.6s cubic-bezier(0.53, 0, 0, 1). A red button keeps its
+   red arrow box, so every button lands on the same hover state.
+   Markup (see CtaButton.svelte):
+     .btn-fx
+       .btn-fx-label > .btn-fx-text > span[data-text="Label"] Label
+       .btn-fx-arrow > .btn-fx-arrow-cur (svg) + .btn-fx-arrow-next (svg)
+   Unlayered so it beats utilities. */
+.btn-fx {
+	--btn-fx-ease: cubic-bezier(0.53, 0, 0, 1);
+}
+.btn-fx > .btn-fx-label {
+	transition:
+		background-color 0.25s ease,
+		color 0.25s ease;
+}
+.btn-fx-text {
+	display: block;
+	overflow: hidden;
+}
+.btn-fx-text > span {
+	display: block;
+	position: relative;
+	transition: transform 0.6s cubic-bezier(0.53, 0, 0, 1);
+}
+.btn-fx-text > span::before {
+	/* The rolling copy. "/ ''" keeps screen readers from reading it twice. */
+	content: attr(data-text);
+	content: attr(data-text) / '';
+	position: absolute;
+	right: 0;
+	bottom: 100%;
+	left: 0;
+}
+.btn-fx > .btn-fx-arrow {
+	position: relative;
+	overflow: hidden;
+}
+.btn-fx-arrow > .btn-fx-arrow-cur,
+.btn-fx-arrow > .btn-fx-arrow-next {
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	transition: transform 0.6s var(--btn-fx-ease);
+}
+.btn-fx-arrow > .btn-fx-arrow-next {
+	background: var(--color-signal);
+	transform: translateX(-100%);
+}
+.btn-fx-arrow-next path {
+	stroke: var(--color-on-signal);
+}
+@media (hover: hover) {
+	.btn-fx:hover > .btn-fx-label {
+		background-color: var(--color-graphite);
+		color: var(--color-surface-raised);
+	}
+	.btn-fx:hover .btn-fx-text > span {
+		transform: translateY(100%);
+	}
+	.btn-fx:hover .btn-fx-arrow-cur {
+		transform: translateX(100%);
+	}
+	.btn-fx:hover .btn-fx-arrow-next {
+		transform: translateX(0);
+	}
+}
+.btn-fx:focus-visible > .btn-fx-label {
+	background-color: var(--color-graphite);
+	color: var(--color-surface-raised);
+}
+.btn-fx:focus-visible .btn-fx-text > span {
+	transform: translateY(100%);
+}
+.btn-fx:focus-visible .btn-fx-arrow-cur {
+	transform: translateX(100%);
+}
+.btn-fx:focus-visible .btn-fx-arrow-next {
+	transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+	.btn-fx > .btn-fx-label,
+	.btn-fx-text > span,
+	.btn-fx-arrow > .btn-fx-arrow-cur,
+	.btn-fx-arrow > .btn-fx-arrow-next {
+		transition: none;
+	}
+}
+
+/* Arrow-only variants (e.g. the testimonial slider's prev/next):
+   --dark: the incoming panel is graphite instead of red.
+   --reverse: the arrow travels right-to-left (for "previous"). */
+.btn-fx-arrow--dark > .btn-fx-arrow-next {
+	background: var(--color-graphite);
+}
+.btn-fx-arrow--reverse > .btn-fx-arrow-next {
+	transform: translateX(100%);
+}
+@media (hover: hover) {
+	.btn-fx:hover > .btn-fx-arrow--reverse > .btn-fx-arrow-cur {
+		transform: translateX(-100%);
+	}
+}
+.btn-fx:focus-visible > .btn-fx-arrow--reverse > .btn-fx-arrow-cur {
+	transform: translateX(-100%);
+}
+
+/* Text roll on its own, for links that aren't .btn-fx buttons (main nav,
+   footer index links): put .fx-roll on the link and wrap its label in
+   .btn-fx-text > span[data-text]. */
+@media (hover: hover) {
+	.fx-roll:hover .btn-fx-text > span {
+		transform: translateY(100%);
+	}
+}
+.fx-roll:focus-visible .btn-fx-text > span {
+	transform: translateY(100%);
+}
+
+/* Box-less arrow push for text links (e.g. the footer's "Let's talk about
+   your project"): inside .fx-roll, the arrow slides out to the right while
+   a copy slides in from the left, clipped to the arrow's own space.
+   Markup: span.fx-arrow > span (svg) + span[aria-hidden] (svg). */
+.fx-arrow {
+	position: relative;
+	display: inline-flex;
+	flex-shrink: 0;
+	overflow: hidden;
+}
+.fx-arrow > span {
+	display: flex;
+	transition: transform 0.6s cubic-bezier(0.53, 0, 0, 1);
+}
+.fx-arrow > span + span {
+	position: absolute;
+	inset: 0;
+	transform: translateX(-100%);
+}
+@media (hover: hover) {
+	.fx-roll:hover .fx-arrow > span:first-child {
+		transform: translateX(100%);
+	}
+	.fx-roll:hover .fx-arrow > span + span {
+		transform: translateX(0);
+	}
+}
+.fx-roll:focus-visible .fx-arrow > span:first-child {
+	transform: translateX(100%);
+}
+.fx-roll:focus-visible .fx-arrow > span + span {
+	transform: translateX(0);
+}
+@media (prefers-reduced-motion: reduce) {
+	.fx-arrow > span {
+		transition: none;
+	}
+}
+/* --light: for dark surfaces (the lightbox / bio modal): the incoming
+   panel is paper-coloured with a graphite arrow. */
+.btn-fx-arrow--light > .btn-fx-arrow-next {
+	background: var(--color-ground);
+}
+.btn-fx-arrow--light > .btn-fx-arrow-next path {
+	stroke: var(--color-graphite);
+}
+
+/* .fx-host: a larger clickable area that drives the .btn-fx inside it (e.g.
+   the hero photo link and its featured-project card). Same states as
+   hovering the button itself. */
+@media (hover: hover) {
+	.fx-host:hover .btn-fx > .btn-fx-label {
+		background-color: var(--color-graphite);
+		color: var(--color-surface-raised);
+	}
+	.fx-host:hover .btn-fx .btn-fx-text > span {
+		transform: translateY(100%);
+	}
+	.fx-host:hover .btn-fx .btn-fx-arrow-cur {
+		transform: translateX(100%);
+	}
+	.fx-host:hover .btn-fx .btn-fx-arrow-next {
+		transform: translateX(0);
+	}
+}
+.fx-host:focus-visible .btn-fx > .btn-fx-label {
+	background-color: var(--color-graphite);
+	color: var(--color-surface-raised);
+}
+.fx-host:focus-visible .btn-fx .btn-fx-text > span {
+	transform: translateY(100%);
+}
+.fx-host:focus-visible .btn-fx .btn-fx-arrow-next {
+	transform: translateX(0);
+}
+
+/* --diagonal: for ↗ arrows -- the arrow leaves toward the top-right and the
+   new panel arrives from the bottom-left. */
+.btn-fx-arrow--diagonal > .btn-fx-arrow-next {
+	transform: translate(-100%, 100%);
+}
+@media (hover: hover) {
+	.btn-fx:hover > .btn-fx-arrow--diagonal > .btn-fx-arrow-cur,
+	.fx-host:hover .btn-fx > .btn-fx-arrow--diagonal > .btn-fx-arrow-cur {
+		transform: translate(100%, -100%);
+	}
+}
+.btn-fx:focus-visible > .btn-fx-arrow--diagonal > .btn-fx-arrow-cur,
+.fx-host:focus-visible .btn-fx > .btn-fx-arrow--diagonal > .btn-fx-arrow-cur {
+	transform: translate(100%, -100%);
+}
+
+/* .fx-arrow--reverse: for ← arrows -- leaves to the left, the copy comes in from the right. */
+.fx-arrow--reverse > span + span {
+	transform: translateX(100%);
+}
+@media (hover: hover) {
+	.fx-roll:hover .fx-arrow--reverse > span:first-child {
+		transform: translateX(-100%);
+	}
+}
+.fx-roll:focus-visible .fx-arrow--reverse > span:first-child {
+	transform: translateX(-100%);
+}

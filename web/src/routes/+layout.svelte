@@ -2,6 +2,7 @@
 	import './layout.css';
 	import 'lenis/dist/lenis.css';
 	import { onMount } from 'svelte';
+	import { afterNavigate } from '$app/navigation';
 	import Lenis from 'lenis';
 	import gsap from 'gsap';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
@@ -9,6 +10,26 @@
 	import type { LayoutProps } from './$types';
 
 	const { children }: LayoutProps = $props();
+
+	// SvelteKit scrolls the window to the top on a new page, but Lenis keeps its
+	// own scroll position and puts it straight back -- so following a link from
+	// far down one page landed you just as far down the next (e.g. /approach
+	// opening on step 2). Reset Lenis to match after each navigation:
+	// - back/forward: sync to wherever the browser restored the scroll
+	// - links to an element on the page (#id): leave SvelteKit's scroll alone
+	// - everything else: top of the new page. Pages with their own deep links
+	//   (/approach#step) jump after this, a frame later.
+	afterNavigate(({ type, to }) => {
+		const lenis = smoothScroll.lenis;
+		if (!lenis || type === 'enter') return;
+		if (type === 'popstate') {
+			lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+			return;
+		}
+		const id = to?.url.hash.slice(1);
+		if (id && document.getElementById(decodeURIComponent(id))) return;
+		lenis.scrollTo(0, { immediate: true, force: true });
+	});
 
 	onMount(() => {
 		gsap.registerPlugin(ScrollTrigger);
@@ -37,13 +58,6 @@
 </script>
 
 <svelte:head>
-	<!-- Fallback only -- every route sets its own <title>/description once its
-	     Sanity data loads, which (being later in the head) wins in the browser. -->
-	<title>Adam Fisher Construction</title>
-	<meta
-		name="description"
-		content="Adam Fisher Construction is a residential general contractor building and remodeling homes on the Central Coast."
-	/>
 	<link rel="icon" type="image/png" href="/favicon-96x96.png" sizes="96x96" />
 	<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
 	<link rel="shortcut icon" href="/favicon.ico" />

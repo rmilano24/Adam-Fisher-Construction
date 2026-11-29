@@ -1,11 +1,12 @@
 <script lang="ts">
 	import { onMount } from 'svelte';
 	import gsap from 'gsap';
+	import { fly } from 'svelte/transition';
 
 	// Horizontal adaptation of Osmo's "Scroll Ruler": ticks hang from a top
 	// rule, the tick at the current position (and its neighbours) grows in a
 	// wave that gets bigger with scroll speed and near the cursor, and each
-	// part's label sits at its major tick and drops with the wave. Instead of
+	// part's label sits at its major tick. Instead of
 	// reading page scroll it's driven by `position` -- the pinned stage's
 	// continuous step position (0 .. labels.length - 1).
 	let {
@@ -27,10 +28,16 @@
 	const RAIL_SPAN = 0.862;
 
 	const partCount = $derived(labels.length);
-	const partPositions = $derived(
-		labels.map((_, i) => RAIL_START + (partCount > 1 ? (i / (partCount - 1)) * RAIL_SPAN : 0))
+	// Each part's major tick, then its position taken from that tick -- so the
+	// playhead, the tall tick and the label all share one exact spot (the
+	// spread positions don't fall on tick slots, which left the playhead
+	// stopping a few px off the line).
+	const partTicks = $derived(
+		labels.map((_, i) =>
+			Math.round((RAIL_START + (partCount > 1 ? (i / (partCount - 1)) * RAIL_SPAN : 0)) * (TICK_COUNT - 1))
+		)
 	);
-	const partTicks = $derived(partPositions.map((pos) => Math.round(pos * (TICK_COUNT - 1))));
+	const partPositions = $derived(partTicks.map((tick) => tick / (TICK_COUNT - 1)));
 	const tickPositions = Array.from({ length: TICK_COUNT }, (_, i) => i / (TICK_COUNT - 1));
 
 	function sizeOf(i: number) {
@@ -38,24 +45,40 @@
 		return i % 5 === 0 ? 'mid' : 'minor';
 	}
 
-	const marker = $derived(
-		RAIL_START + (partCount > 1 ? (position / (partCount - 1)) * RAIL_SPAN : 0)
-	);
+	// Playhead: between parts, glide linearly from one part's tick to the next.
+	const marker = $derived.by(() => {
+		if (partCount < 2) return partPositions[0] ?? 0;
+		const clamped = Math.min(Math.max(position, 0), partCount - 1);
+		const i = Math.min(Math.floor(clamped), partCount - 2);
+		const t = clamped - i;
+		return partPositions[i] + (partPositions[i + 1] - partPositions[i]) * t;
+	});
 	const currentTick = $derived(Math.round(marker * (TICK_COUNT - 1)));
 	const activePart = $derived(Math.round(position));
 
 	let railEl: HTMLElement;
+	let reduceMotion = $state(false);
+	let navEl: HTMLElement;
+	let trackEl: HTMLElement;
+
+	// One continuous ruler at every size (Paper "Approach"): steps sit a fixed
+	// 240px apart (170px on phones), so the track is ~1392px wide (~986px). Where
+	// that's wider than the screen it slides every frame to keep the playhead
+	// centred -- clamped so the ruler never leaves a gap -- and upcoming steps scroll
+	// in from the right. Every step's short label is always shown under its tick;
+	// the current step's is swapped for one red label riding the playhead.
 	let tickEls: HTMLElement[] = $state([]);
-	let labelEls: HTMLElement[] = $state([]);
 
 	function gaussian(distance: number, width: number) {
 		return Math.exp(-(distance * distance) / (2 * width * width));
 	}
 
 	onMount(() => {
-		const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 		const setScale = tickEls.map((el) => gsap.quickSetter(el, 'scaleY'));
 		const values = tickEls.map(() => 0);
+
+		let maskState = '';
 
 		let lastMarker = marker;
 		let speed = 0;
@@ -85,11 +108,27 @@
 				setScale[i](1 + values[i]);
 			}
 
-			// Labels drop with the wave under their major tick.
-			labelEls.forEach((el, part) => {
-				const tick = tickEls[partTicks[part]];
-				if (el && tick) gsap.set(el, { y: values[partTicks[part]] * tick.offsetHeight });
-			});
+			if (trackEl && navEl) {
+				const navW = navEl.clientWidth;
+				const trackW = trackEl.offsetWidth;
+				const minX = Math.min(0, navW - trackW);
+				const head = marker * (trackW - 1) + 0.5;
+				const x = Math.min(0, Math.max(minX, navW / 2 - head));
+				gsap.set(trackEl, { x });
+				// Fade only the edge(s) where the ruler actually continues off-screen.
+				const fadeLeft = x < -1;
+				const fadeRight = x > minX + 1;
+				const state = `${fadeLeft}${fadeRight}`;
+				if (state !== maskState) {
+					maskState = state;
+					const mask =
+						fadeLeft || fadeRight
+							? `linear-gradient(to right, ${fadeLeft ? 'transparent, black 8%' : 'black, black'}, ${fadeRight ? 'black 92%, transparent' : 'black'})`
+							: '';
+					navEl.style.maskImage = mask;
+					navEl.style.webkitMaskImage = mask;
+				}
+			}
 		}
 
 		function onPointerMove(event: PointerEvent) {
@@ -127,7 +166,8 @@
 	}
 </script>
 
-<nav aria-label="Process steps" class="relative h-full w-full select-none">
+<nav bind:this={navEl} aria-label="Process steps" class="relative h-full w-full select-none overflow-hidden">
+	<div bind:this={trackEl} class="absolute inset-y-0 left-0 w-full min-w-[1392px] will-change-transform max-[640px]:min-w-[986px]">
 	<!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
 	<div
 		bind:this={railEl}
@@ -137,12 +177,12 @@
 	>
 		<!-- Top rule: lit up to the marker, dim after it. -->
 		<div class="absolute inset-x-0 top-0 h-px bg-[#4A4A46]"></div>
-		<div class="absolute top-0 left-0 h-px bg-[#D6D6D1]" style="width: {marker * 100}%"></div>
+		<div class="absolute top-0 left-0 h-px bg-[#D6D6D1]" style="width: calc({marker} * (100% - 1px) + 0.5px)"></div>
 
 		<!-- Playhead at the exact continuous position, as in the Paper ruler. -->
 		<div
 			class="pointer-events-none absolute -top-2 z-10 h-[60px] w-0.5 -translate-x-1/2 bg-[#E54646]"
-			style="left: {marker * 100}%"
+			style="left: calc({marker} * (100% - 1px) + 0.5px)"
 		>
 			<span class="absolute -bottom-1 left-1/2 size-2.5 -translate-x-1/2 bg-[#E54646]"></span>
 		</div>
@@ -164,21 +204,46 @@
 		{/each}
 	</div>
 
+	<!-- Every step's short label (number + first word, as in the design) under its
+	     tick: passed steps lighter, upcoming dimmer. The current step's hides almost
+	     instantly (so its name never shows twice) while the red label stands in for it. -->
 	{#each labels as label, i (i)}
 		<button
-			bind:this={labelEls[i]}
 			type="button"
 			onclick={() => onjump(i)}
-			class="absolute top-[50px] cursor-pointer max-[640px]:top-[42px] px-1 py-0.5 text-2xs leading-[14px] font-medium tracking-[0.16em] font-mono whitespace-nowrap uppercase transition-colors hover:text-[#F5F5EC] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current {i ===
+			class="absolute top-[50px] cursor-pointer px-1 py-0.5 text-2xs leading-[14px] font-medium tracking-[0.16em] whitespace-nowrap uppercase font-mono transition-[color,opacity] hover:text-[#F5F5EC] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current max-[640px]:top-[42px] {i ===
 			activePart
-				? 'text-[#E54646]'
+				? 'pointer-events-none opacity-0 duration-0'
 				: i < activePart
-					? 'text-[#D6D6D1] max-[767px]:hidden'
-					: 'text-[#6B6B66] max-[767px]:hidden'}"
-			style="left: calc({partPositions[i] * 100}% + 8px)"
+					? 'text-[#D6D6D1] duration-300'
+					: 'text-[#6B6B66] duration-300'}"
+			style="left: calc({partPositions[i]} * (100% - 1px) + 8.5px)"
 			aria-current={i === activePart ? 'step' : undefined}
+			aria-label={label}
 		>
-			{label}
+			{label.split(' ').slice(0, 2).join(' ')}
 		</button>
 	{/each}
+
+	<!-- The current step: one red label riding the playhead (full name), so it never
+	     jumps between positions; only its text crossfades on a step change. The step
+	     heading above already announces the step, so this is decorative. -->
+	<div
+		aria-hidden="true"
+		class="pointer-events-none absolute top-[74px] max-[640px]:top-[70px]"
+		style="left: calc({marker} * (100% - 1px) + 0.5px)"
+	>
+		<div class="grid -translate-x-1/2 justify-items-center">
+			{#key activePart}
+				<span
+					in:fly={{ y: 8, duration: reduceMotion ? 0 : 280 }}
+					out:fly={{ y: -8, duration: reduceMotion ? 0 : 200 }}
+					class="col-start-1 row-start-1 px-1 py-0.5 text-2xs leading-[14px] font-medium tracking-[0.16em] whitespace-nowrap text-[#E54646] uppercase font-mono"
+				>
+					{labels[activePart]}
+				</span>
+			{/key}
+		</div>
+	</div>
+	</div>
 </nav>

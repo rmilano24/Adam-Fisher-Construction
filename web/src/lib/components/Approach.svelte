@@ -2,6 +2,9 @@
 	import { urlFor } from '$lib/sanity/image';
 	import type { ApproachTeaserSection } from '$lib/sanity/queries';
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
+	import HomeRuler from '$lib/components/approach/HomeRuler.svelte';
+	import { approachStepHref } from '$lib/approachSteps';
+	import { goto } from '$app/navigation';
 
 	let { section }: { section: ApproachTeaserSection } = $props();
 
@@ -12,10 +15,14 @@
 	);
 	const steps = $derived(section.steps ?? []);
 
-	const rulerWidth = 1342;
-	const segmentWidth = $derived(steps.length > 0 ? rulerWidth / steps.length : rulerWidth);
-	const dividerPositions = $derived(Array.from({ length: steps.length + 1 }, (_, i) => i * segmentWidth));
-	const highlightedIndex = $derived(steps.findIndex((step) => step.highlighted));
+	// Desktop ruler: the playhead's position (0..1) picks the current step. It
+	// rests a few ticks into Vision and follows the mouse over the timeline.
+	// Each step links to the same step on /approach.
+	let rulerProgress = $state(0);
+	let timelineEl = $state<HTMLElement>();
+	const activeStep = $derived(
+		Math.min(steps.length - 1, Math.floor(rulerProgress * steps.length))
+	);
 </script>
 
 <section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
@@ -38,14 +45,17 @@
 			</div>
 			{#if section.cta}
 				<div class="flex pt-1">
-					<a href={section.cta.href} class="group flex h-12 border border-graphite">
-						<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
-							{section.cta.label}
+					<a href={section.cta.href} class="btn-fx group flex h-12 border border-graphite">
+						<span class="btn-fx-label flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
+							<span class="btn-fx-text"><span data-text={section.cta.label}>{section.cta.label}</span></span>
 						</span>
-						<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
-							<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
+						<span class="btn-fx-arrow flex w-12 shrink-0 items-center justify-center border-l border-graphite">
+							<span class="btn-fx-arrow-cur"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
 								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
-							</svg>
+							</svg></span>
+							<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+							</svg></span>
 						</span>
 					</a>
 				</div>
@@ -67,14 +77,17 @@
 		</div>
 		{#if section.cta}
 			<div class="flex pt-1">
-				<a href={section.cta.href} class="group flex h-12 border border-graphite">
-					<span class="flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
-						{section.cta.label}
+				<a href={section.cta.href} class="btn-fx group flex h-12 border border-graphite">
+					<span class="btn-fx-label flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
+						<span class="btn-fx-text"><span data-text={section.cta.label}>{section.cta.label}</span></span>
 					</span>
-					<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
-						<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
+					<span class="btn-fx-arrow flex w-12 shrink-0 items-center justify-center border-l border-graphite">
+						<span class="btn-fx-arrow-cur"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
 							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
-						</svg>
+						</svg></span>
+						<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+							<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+						</svg></span>
 					</span>
 				</a>
 			</div>
@@ -83,47 +96,33 @@
 
 	<div class="flex flex-col border-t border-line px-6 pt-10 pb-12">
 		<!-- 880px and up: horizontal ruler with steps in a row. -->
-		<div class="hidden flex-col gap-7 min-[880px]:flex">
-			<div class="relative h-7 shrink-0">
-				<svg viewBox="0 0 1342 28" class="absolute top-0 left-0 w-full">
-					<defs>
-						<pattern id="ruler-tick" width="11.18" height="28" patternUnits="userSpaceOnUse">
-							<rect x="0" y="20" width="1" height="8" fill="#c9c9c0" />
-						</pattern>
-					</defs>
-					<rect width={rulerWidth} height="28" fill="url(#ruler-tick)" />
-					<path d="M0 27.5H{rulerWidth}" stroke="var(--color-graphite)" />
-					{#each dividerPositions as pos (pos)}
-						<path
-							d="M{pos === 0 ? 0.5 : pos === rulerWidth ? pos - 0.5 : pos} 4V28"
-							stroke="var(--color-graphite)"
-						/>
-					{/each}
-					{#if highlightedIndex !== -1}
-						<rect
-							x={highlightedIndex * segmentWidth}
-							y="24"
-							width={segmentWidth}
-							height="4"
-							fill="var(--color-signal)"
-						/>
-					{/if}
-				</svg>
-			</div>
+		<div bind:this={timelineEl} class="hidden flex-col min-[880px]:flex">
+			<HomeRuler
+				stepCount={steps.length}
+				area={timelineEl}
+				onprogress={(p) => (rulerProgress = p)}
+				onselect={(i) => goto(approachStepHref(i))}
+			/>
 
+			<!-- The 28px between ruler and copy is padding inside each link (not a
+			     gap), so the whole column under the ruler is clickable. -->
 			<div class="flex">
 				{#each steps as step, i (step._key)}
-					<div class="flex grow basis-0 flex-col gap-2.5" class:pr-6={i < steps.length - 1}>
+					<a
+						href={approachStepHref(i)}
+						class="group flex grow basis-0 flex-col gap-2.5 pt-7"
+						class:pr-6={i < steps.length - 1}
+					>
 						<div
-							class="text-2xs leading-[14px] font-medium font-mono"
-							class:text-signal={step.highlighted}
-							class:text-muted={!step.highlighted}
+							class="text-2xs leading-[14px] font-medium font-mono transition-colors duration-300"
+							class:text-signal={i === activeStep}
+							class:text-muted={i !== activeStep}
 						>
 							{step.label}
 						</div>
 						<div class="text-2xl leading-7 font-medium tracking-[-0.02em] text-ink">{step.title}</div>
 						<div class="text-sm leading-[21px] font-regular text-body">{step.body}</div>
-					</div>
+					</a>
 				{/each}
 			</div>
 		</div>
@@ -135,7 +134,8 @@
 		     cramped against the narrower column. -->
 		<div class="hidden flex-col max-[880px]:flex">
 			{#each steps as step, i (step._key)}
-				<div
+				<a
+					href={approachStepHref(i)}
 					class="relative flex flex-col gap-2.5 py-6 pl-6 max-[515px]:gap-2 max-[515px]:py-5 max-[515px]:pl-4 {step.highlighted
 						? 'border-l-2 border-signal'
 						: 'border-l border-line'}"
@@ -156,7 +156,7 @@
 					{#if step.highlighted}
 						<div class="text-sm leading-[21px] font-regular text-body">{step.body}</div>
 					{/if}
-				</div>
+				</a>
 			{/each}
 		</div>
 	</div>

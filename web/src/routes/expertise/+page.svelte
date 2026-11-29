@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import { useQuery } from '@sanity/sveltekit';
 	import { urlFor } from '$lib/sanity/image';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
@@ -6,6 +7,7 @@
 	import Footer from '$lib/components/Footer.svelte';
 	import ServiceTile from '$lib/components/expertise/ServiceTile.svelte';
 	import ServiceIcon from '$lib/components/expertise/ServiceIcon.svelte';
+	import { drawOnHover } from '$lib/actions/drawOnHover';
 	import SubNav from '$lib/components/expertise/SubNav.svelte';
 	import CtaButton from '$lib/components/CtaButton.svelte';
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
@@ -24,12 +26,12 @@
 	);
 </script>
 
-<svelte:head>
-	{#if expertisePage}
-		<title>{expertisePage.headline} | Adam Fisher Construction</title>
-		<meta name="description" content={expertisePage.description} />
-	{/if}
-</svelte:head>
+<Seo
+	seo={expertisePage?.seo}
+	title={expertisePage?.headline}
+	description={expertisePage?.description}
+	image={expertisePage?.photo}
+/>
 
 <BlueprintFrame>
 	<Nav current="expertise" />
@@ -106,7 +108,10 @@
 							max-[640px]:border-r-0"
 					>
 						{#snippet icon()}
-							<ServiceIcon serviceKey={service.serviceKey} class="block h-full w-full" />
+							<!-- Re-drafts when the tile is hovered (it rests fully drawn). -->
+							<div use:drawOnHover={{ area: '.group' }} class="h-full w-full">
+								<ServiceIcon serviceKey={service.serviceKey} class="block h-full w-full" />
+							</div>
 						{/snippet}
 					</ServiceTile>
 				</div>

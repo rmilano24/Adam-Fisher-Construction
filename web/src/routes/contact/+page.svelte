@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import { useQuery } from '@sanity/sveltekit';
 	import { urlFor } from '$lib/sanity/image';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
@@ -9,6 +10,7 @@
 	import type { PageProps } from './$types';
 	import { attachmentTooLarge, submitContactForm, type ContactFormStatus } from '$lib/contactForm';
 	import { smoothScroll } from '$lib/smoothScroll';
+	import { OFFICE_PHONE, OFFICE_PHONE_HREF } from '$lib/contactInfo';
 	import { tick } from 'svelte';
 
 	const { data }: PageProps = $props();
@@ -84,12 +86,12 @@
 	}
 </script>
 
-<svelte:head>
-	{#if contactPage}
-		<title>{contactPage.headline} | Adam Fisher Construction</title>
-		<meta name="description" content={contactPage.description} />
-	{/if}
-</svelte:head>
+<Seo
+	seo={contactPage?.seo}
+	title={contactPage?.headline}
+	description={contactPage?.description}
+	localBusiness
+/>
 
 <BlueprintFrame>
 	<Nav />
@@ -138,11 +140,7 @@
 						</h2>
 						<p class="text-base leading-26 text-body">
 							Adam personally reviews each inquiry and will be in touch soon. If it's urgent, call or text
-							{#if siteSettings?.phone}
-								<a href={phoneHref} class="text-ink underline-offset-2 hover:text-signal hover:underline">{siteSettings.phone}</a>.
-							{:else}
-								<a href="tel:+18315668014" class="text-ink underline-offset-2 hover:text-signal hover:underline">(831) 566-8014</a>.
-							{/if}
+							<a href={OFFICE_PHONE_HREF} class="text-ink underline-offset-2 hover:text-signal hover:underline">{OFFICE_PHONE}</a>.
 						</p>
 					</div>
 
@@ -338,14 +336,14 @@
 								<button
 									type="button"
 									onclick={() => (projectType = projectType === type ? undefined : type)}
-									class="cursor-pointer border px-3.5 py-2.5 text-sm leading-[18px] font-regular"
+									class="cursor-pointer border px-3.5 py-2.5 text-sm leading-[18px] font-regular fx-roll transition-colors duration-300 ease-in-out hover:border-graphite motion-reduce:transition-none"
 									class:border-graphite={projectType === type}
 									class:bg-graphite={projectType === type}
 									class:text-surface={projectType === type}
 									class:border-line={projectType !== type}
 									class:text-ink={projectType !== type}
 								>
-									{type}
+									<span class="btn-fx-text"><span data-text={type}>{type}</span></span>
 								</button>
 							{/each}
 						</div>
@@ -354,16 +352,17 @@
 
 				<div class="flex flex-col gap-6 pt-6">
 					<label
-						class="flex h-14 shrink-0 cursor-pointer items-center gap-3 border border-dashed border-subtle bg-surface-raised px-4"
+						class="fx-roll group flex h-14 shrink-0 cursor-pointer items-center gap-3 border border-dashed border-subtle bg-surface-raised px-4 transition-colors duration-300 ease-in-out motion-reduce:transition-none hover:border-graphite hover:bg-white focus-within:border-graphite focus-within:bg-white"
 					>
 						<svg width="15" height="15" viewBox="0 0 16 16" class="shrink-0">
-							<path d="M8 11V2M4 6l4-4 4 4M2 14h12" fill="none" stroke="#1C1C1C" stroke-width="1.4" />
+							<path d="M8 11V2M4 6l4-4 4 4" fill="none" stroke="#1C1C1C" stroke-width="1.4" class="transition-transform duration-300 ease-in-out motion-reduce:transition-none group-hover:-translate-y-[2px] group-focus-within:-translate-y-[2px]" />
+							<path d="M2 14h12" fill="none" stroke="#1C1C1C" stroke-width="1.4" />
 						</svg>
-						<span class="text-sm leading-[18px] font-medium text-ink">
-							{file ? file.name : 'Attach plans or photos'}
+						<span class="min-w-0 truncate text-sm leading-[18px] font-medium text-ink max-[640px]:whitespace-nowrap">
+							<span class="btn-fx-text"><span data-text={file ? file.name : 'Attach plans or photos'}>{file ? file.name : 'Attach plans or photos'}</span></span>
 						</span>
 						<span class="text-3xs leading-[12px] font-medium tracking-wider text-muted font-mono">
-							PDF · JPG · DWG — 8 MB
+							PDF · JPG <span class="max-[640px]:hidden">· DWG — 8 MB</span>
 						</span>
 						<input
 							bind:this={fileInput}
@@ -383,15 +382,18 @@
 						<button
 							type="submit"
 							disabled={status === 'submitting'}
-							class="group flex h-16 w-[360px] shrink-0 cursor-pointer bg-signal disabled:cursor-wait disabled:opacity-70 max-[640px]:w-full max-[640px]:shrink"
+							class="btn-fx group flex h-16 w-[360px] shrink-0 cursor-pointer bg-signal disabled:cursor-wait disabled:opacity-70 max-[640px]:w-full max-[640px]:shrink"
 						>
-							<span class="flex grow basis-0 items-center px-5 text-md leading-[18px] font-medium tracking-wide text-on-signal">
-								{status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}
+							<span class="btn-fx-label flex grow basis-0 items-center px-5 text-md leading-[18px] font-medium tracking-wide text-on-signal">
+								<span class="btn-fx-text"><span data-text={status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}>{status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}</span></span>
 							</span>
-							<span class="flex w-16 shrink-0 items-center justify-center border-l border-dashed border-white/40">
-								<svg width="18" height="13" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
+							<span class="btn-fx-arrow flex w-16 shrink-0 items-center justify-center border-l border-white/40">
+								<span class="btn-fx-arrow-cur"><svg width="18" height="13" viewBox="0 0 20 14" class="shrink-0">
 									<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
-								</svg>
+								</svg></span>
+								<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="18" height="13" viewBox="0 0 20 14" class="shrink-0">
+									<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+								</svg></span>
 							</span>
 						</button>
 

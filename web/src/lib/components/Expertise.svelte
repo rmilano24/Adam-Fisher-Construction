@@ -3,6 +3,7 @@
 	import gsap from 'gsap';
 	import ScrollTrigger from 'gsap/ScrollTrigger';
 	import ServiceIcon from '$lib/components/expertise/ServiceIcon.svelte';
+	import { drawOnScroll } from '$lib/actions/drawOnScroll';
 	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import { projectTypeByServiceKey } from '$lib/serviceProjectType';
@@ -75,6 +76,39 @@
 	let activeIndex = $state(0);
 
 	const STICKY_NAV_HEIGHT = 56;
+
+	// Tab row overflow: fades show at whichever edge has hidden labels.
+	let tabRowEl = $state<HTMLElement>();
+	let tabButtonEls: HTMLElement[] = [];
+	let moreLeft = $state(false);
+	let moreRight = $state(false);
+
+	function updateTabOverflow() {
+		if (!tabRowEl) return;
+		const { scrollLeft, scrollWidth, clientWidth } = tabRowEl;
+		moreLeft = scrollLeft > 4;
+		moreRight = scrollWidth - scrollLeft - clientWidth > 4;
+	}
+
+	$effect(() => {
+		const el = tabRowEl;
+		if (!el) return;
+		updateTabOverflow();
+		const ro = new ResizeObserver(updateTabOverflow);
+		ro.observe(el);
+		return () => ro.disconnect();
+	});
+
+	// When the row is cut off, keep the active label in view as you scroll the page.
+	$effect(() => {
+		const row = tabRowEl;
+		const btn = tabButtonEls[activeIndex];
+		if (!row || !btn || row.scrollWidth <= row.clientWidth) return;
+		const left = btn.offsetLeft - 24;
+		const right = btn.offsetLeft + btn.offsetWidth + 24 - row.clientWidth;
+		if (row.scrollLeft > left) row.scrollTo({ left, behavior: 'smooth' });
+		else if (row.scrollLeft < right) row.scrollTo({ left: right, behavior: 'smooth' });
+	});
 
 	function goTo(i: number, behavior?: ScrollBehavior) {
 		const card = cardEls[i];
@@ -213,30 +247,61 @@
 	<div bind:this={wrapperEl} class="relative shrink-0">
 		<nav
 			aria-label="Expertise categories"
-			class="sticky top-0 z-20 flex h-14 w-full items-center gap-8 overflow-x-auto border-b border-line bg-ground px-6"
+			class="sticky top-0 z-20 h-14 w-full border-b border-line bg-ground"
 		>
-			{#each tabs as tab, i (tab.serviceKey)}
-				<button
-					type="button"
-					onclick={() => goTo(i)}
-					aria-current={i === activeIndex ? 'true' : undefined}
-					class="group flex shrink-0 cursor-pointer items-center gap-2 text-2xs leading-[14px] font-medium tracking-[0.15em] uppercase transition-colors font-mono {i ===
-					activeIndex
-						? 'text-ink'
-						: 'text-muted hover:text-ink'}"
-				>
-					<span
-						class="size-[5px] shrink-0 {i === activeIndex ? 'bg-signal' : 'bg-line group-hover:bg-graphite'}"
-					></span>
-					{tab.title}
-				</button>
-			{/each}
+			<!-- Wider screens: every category, spread across the bar. Scrolls
+			     sideways only if they don't fit, with a fade at the cut-off edge. -->
+			<div
+				bind:this={tabRowEl}
+				onscroll={updateTabOverflow}
+				class="flex h-full items-center justify-between gap-10 overflow-x-auto px-6 [scrollbar-width:none] max-[640px]:hidden [&::-webkit-scrollbar]:hidden"
+			>
+				{#each tabs as tab, i (tab.serviceKey)}
+					<button
+						type="button"
+						bind:this={tabButtonEls[i]}
+						onclick={() => goTo(i)}
+						aria-current={i === activeIndex ? 'true' : undefined}
+						class="group flex shrink-0 cursor-pointer items-center gap-2 text-2xs leading-[14px] font-medium tracking-[0.15em] uppercase transition-colors font-mono {i ===
+						activeIndex
+							? 'text-ink'
+							: 'text-muted hover:text-ink'}"
+					>
+						<span
+							class="size-[5px] shrink-0 {i === activeIndex ? 'bg-signal' : 'bg-line group-hover:bg-graphite'}"
+						></span>
+						{tab.title}
+					</button>
+				{/each}
+			</div>
+			<div
+				aria-hidden="true"
+				class="pointer-events-none absolute top-0 bottom-0 left-0 w-12 bg-gradient-to-r from-ground to-transparent transition-opacity duration-200 max-[640px]:hidden"
+				class:opacity-0={!moreLeft}
+			></div>
+			<div
+				aria-hidden="true"
+				class="pointer-events-none absolute top-0 right-0 bottom-0 w-16 bg-gradient-to-l from-ground to-transparent transition-opacity duration-200 max-[640px]:hidden"
+				class:opacity-0={!moreRight}
+			></div>
+
+			<!-- Phones: a sideways row of six labels is hard to use, so show just
+			     where you are. The progress line below carries the rest. -->
+			<div
+				class="flex h-full items-center gap-2 px-6 text-2xs leading-[14px] font-medium tracking-[0.15em] uppercase font-mono min-[641px]:hidden"
+				aria-live="polite"
+			>
+				<span class="size-[5px] shrink-0 bg-signal"></span>
+				<span class="text-muted tabular-nums">
+					{String(activeIndex + 1).padStart(2, '0')} / {String(tabs.length).padStart(2, '0')}
+				</span>
+				<span class="text-subtle">·</span>
+				<span class="truncate text-ink">{tabs[activeIndex]?.title}</span>
+			</div>
+
 			<div
 				bind:this={progressEl}
 				class="pointer-events-none absolute bottom-0 left-0 h-[2px] w-full origin-left scale-x-0 bg-signal"
-			></div>
-			<div
-				class="pointer-events-none absolute top-0 right-0 bottom-0 w-12 bg-gradient-to-l from-ground to-transparent"
 			></div>
 		</nav>
 
@@ -254,12 +319,17 @@
 				</div>
 				<div class="flex grow max-[960px]:flex-col">
 					<div class="relative w-[45%] shrink-0 overflow-clip border-r border-line max-[960px]:h-[320px] max-[960px]:w-full max-[960px]:border-r-0 max-[960px]:border-b">
-						<div bind:this={imgEls[i]} class="h-full w-full">
+						<!-- Drafts in as the card lands (its top nears the top of the screen). -->
+						<div bind:this={imgEls[i]} use:drawOnScroll={{ start: 'top 40%' }} class="h-full w-full">
 							<ServiceIcon serviceKey={tab.serviceKey} class="block h-full w-full" />
 						</div>
-						<svg viewBox="0 0 760 600" class="absolute top-0 left-0 h-full w-full">
-							<path d="M24 32H40M32 24V40M720 32H736M728 24V40M24 568H40M32 560V576M720 568H736M728 560V576" fill="none" stroke="#B3B3AF" />
-						</svg>
+						<!-- Corner + marks at a fixed size, each pinned to its own corner so they
+						     stay put however the panel is sized (16px, centred 32px in, per design). -->
+						{#each ['top-6 left-6', 'top-6 right-6', 'bottom-6 left-6', 'bottom-6 right-6'] as pos (pos)}
+							<svg viewBox="0 0 16 16" aria-hidden="true" class="pointer-events-none absolute {pos} size-4">
+								<path d="M0 8H16M8 0V16" fill="none" stroke="#B3B3AF" />
+							</svg>
+						{/each}
 					</div>
 					<div class="flex grow basis-0 flex-col justify-center gap-10 px-8 pt-8 pb-7">
 						<div class="flex flex-col gap-[18px]">
@@ -278,25 +348,29 @@
 							{/each}
 						</div>
 						<div class="flex items-center gap-8 max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-4">
-							<a href="/projects" class="group flex h-12 border border-graphite max-[640px]:w-full">
-								<span class="flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-tightest text-ink max-[640px]:text-xs max-[640px]:leading-4">
-									{tab.ctaLabel}
+							<a href="/projects" class="btn-fx group flex h-12 border border-graphite max-[640px]:w-full">
+								<span class="btn-fx-label flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-tightest text-ink max-[640px]:text-xs max-[640px]:leading-4">
+									<span class="btn-fx-text"><span data-text={tab.ctaLabel}>{tab.ctaLabel}</span></span>
 								</span>
-								<span class="flex w-12 shrink-0 items-center justify-center border-l border-dashed border-line">
-									<svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
+								<span class="btn-fx-arrow flex w-12 shrink-0 items-center justify-center border-l border-graphite">
+									<span class="btn-fx-arrow-cur"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
 										<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
-									</svg>
+									</svg></span>
+									<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="16" height="12" viewBox="0 0 20 14" class="shrink-0">
+										<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
+									</svg></span>
 								</span>
 							</a>
 							<ContactDrawer initialProjectType={projectTypeByServiceKey[tab.serviceKey]}>
 								{#snippet trigger(props)}
-									<button type="button" {...props} class="group flex cursor-pointer items-center gap-[14px]">
+									<button type="button" {...props} class="fx-roll group flex cursor-pointer items-center gap-[14px]">
 										<span class="text-sm leading-[18px] font-regular text-graphite transition-colors duration-300 group-hover:text-signal">
-											Let's talk about this
+											<span class="btn-fx-text"><span data-text="Let's talk about this">Let's talk about this</span></span>
 										</span>
-										<svg width="18" height="12" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
-											<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" />
-										</svg>
+										<span class="fx-arrow">
+											<span><svg width="18" height="12" viewBox="0 0 20 14" class="shrink-0"><path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" /></svg></span>
+											<span aria-hidden="true"><svg width="18" height="12" viewBox="0 0 20 14" class="shrink-0"><path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" /></svg></span>
+										</span>
 									</button>
 								{/snippet}
 							</ContactDrawer>

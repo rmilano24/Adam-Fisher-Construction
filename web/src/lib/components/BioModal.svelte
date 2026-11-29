@@ -103,10 +103,10 @@
 				</div>
 				<div class="grow basis-0 max-[970px]:hidden"></div>
 				<Dialog.Close
-					class="flex shrink-0 items-center gap-3.5 border-l border-[#EFEFE424] px-6 hover:bg-white/5"
+					class="fx-roll flex shrink-0 cursor-pointer items-center gap-3.5 border-l border-[#EFEFE424] px-6 transition-colors duration-300 ease-in-out hover:bg-white/5 motion-reduce:transition-none"
 				>
 					<span class="text-2xs leading-[14px] font-medium tracking-wider text-ground font-mono max-[970px]:hidden">
-						CLOSE
+						<span class="btn-fx-text"><span data-text="CLOSE">CLOSE</span></span>
 					</span>
 					<svg width="14" height="14" viewBox="0 0 14 14" class="shrink-0">
 						<path d="M1 1l12 12M13 1L1 13" fill="none" stroke="#EFEFE4" stroke-width="1.4" />
@@ -122,9 +122,12 @@
 							type="button"
 							onclick={prev}
 							aria-label="Previous person"
-							class="flex size-14 shrink-0 items-center justify-center border border-[#EFEFE43D] hover:bg-white/5"
+							class="btn-fx flex size-14 shrink-0 cursor-pointer border border-[#EFEFE43D]"
 						>
-							{@render arrowIcon('prev')}
+							<span class="btn-fx-arrow btn-fx-arrow--light btn-fx-arrow--reverse size-full">
+								<span class="btn-fx-arrow-cur">{@render arrowIcon('prev')}</span>
+								<span class="btn-fx-arrow-next" aria-hidden="true">{@render arrowIcon('prev')}</span>
+							</span>
 						</button>
 					{/if}
 				</div>
@@ -191,9 +194,12 @@
 							type="button"
 							onclick={next}
 							aria-label="Next person"
-							class="flex size-14 shrink-0 items-center justify-center border border-[#EFEFE43D] hover:bg-white/5"
+							class="btn-fx flex size-14 shrink-0 cursor-pointer border border-[#EFEFE43D]"
 						>
-							{@render arrowIcon('next')}
+							<span class="btn-fx-arrow btn-fx-arrow--light size-full">
+								<span class="btn-fx-arrow-cur">{@render arrowIcon('next')}</span>
+								<span class="btn-fx-arrow-next" aria-hidden="true">{@render arrowIcon('next')}</span>
+							</span>
 						</button>
 					{/if}
 				</div>
@@ -248,7 +254,7 @@
 			<!-- Bottom bar: desktop shows a counter + the keyboard hint; mobile
 			     swaps in prev/next controls with a preview of who's next. -->
 			<div class="flex h-[72px] shrink-0 border-t border-[#EFEFE424] text-xs leading-[16px] antialiased max-[970px]:hidden">
-				<div class="flex w-60 shrink-0 items-center gap-2.5 border-r border-[#EFEFE424] px-6">
+				<div class="flex w-60 shrink-0 items-center gap-2.5 px-6">
 					<div class="size-[7px] shrink-0 bg-signal"></div>
 					<div class="text-sm leading-[18px] font-medium tracking-wide text-ground font-mono">
 						{String(index + 1).padStart(2, '0')}
@@ -256,9 +262,14 @@
 					</div>
 				</div>
 				<div class="grow basis-0"></div>
-				<div class="flex w-60 shrink-0 items-center justify-end border-l border-[#EFEFE424] px-6">
-					<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
-						{hasMultiple ? '← → TO BROWSE · ESC' : 'ESC TO CLOSE'}
+				<div class="flex w-60 shrink-0 items-center justify-end px-6">
+					<div class="flex items-center gap-2.5 text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
+						{#if hasMultiple}
+							<span class="sr-only">Arrow keys</span><span class="flex items-center gap-1.5" aria-hidden="true"><svg width="15" height="10" viewBox="0 0 20 14" class="shrink-0" aria-hidden="true"><path d="M20 7H2M8 1L2 7l6 6" fill="none" stroke="currentColor" stroke-width="1.8" /></svg><svg width="15" height="10" viewBox="0 0 20 14" class="shrink-0" aria-hidden="true"><path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.8" /></svg></span>
+							TO BROWSE · ESC
+						{:else}
+							ESC TO CLOSE
+						{/if}
 					</div>
 				</div>
 			</div>

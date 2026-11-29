@@ -13,6 +13,7 @@ import {companyTeaserSection} from './objects/companyTeaserSection'
 import {approachTeaserSection} from './objects/approachTeaserSection'
 import {expertiseTeaserSection} from './objects/expertiseTeaserSection'
 import {expertiseServiceTile} from './objects/expertiseServiceTile'
+import {seo} from './objects/seo'
 
 export const schemaTypes = [
   // Documents
@@ -33,4 +34,5 @@ export const schemaTypes = [
   approachTeaserSection,
   expertiseTeaserSection,
   expertiseServiceTile,
+  seo,
 ]

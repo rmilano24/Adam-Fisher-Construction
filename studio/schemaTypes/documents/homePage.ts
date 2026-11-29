@@ -1,4 +1,5 @@
 import {defineArrayMember, defineField, defineType} from 'sanity'
+import {SearchIcon} from '@sanity/icons/Search'
 import {HomeIcon} from '@sanity/icons/Home'
 
 /**
@@ -10,6 +11,7 @@ export const homePage = defineType({
   title: 'Homepage',
   type: 'document',
   icon: HomeIcon,
+  groups: [{name: 'seo', title: 'SEO', icon: SearchIcon}],
   fields: [
     defineField({
       name: 'hero',
@@ -50,6 +52,12 @@ export const homePage = defineType({
       type: 'array',
       of: [defineArrayMember({type: 'reference', to: [{type: 'testimonial'}]})],
       validation: (rule) => rule.min(1),
+    }),
+    defineField({
+      name: 'seo',
+      title: 'Search & sharing',
+      type: 'seo',
+      group: 'seo',
     }),
   ],
   preview: {

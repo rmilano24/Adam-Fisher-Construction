@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Seo from '$lib/components/Seo.svelte';
 	import { useQuery } from '@sanity/sveltekit';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
@@ -14,12 +15,12 @@
 	const steps = $derived(approachPage?.steps ?? []);
 </script>
 
-<svelte:head>
-	{#if approachPage}
-		<title>{approachPage.headline} | Adam Fisher Construction</title>
-		<meta name="description" content={approachPage.description} />
-	{/if}
-</svelte:head>
+<Seo
+	seo={approachPage?.seo}
+	title={approachPage?.headline}
+	description={approachPage?.description}
+	image={approachPage?.backgroundImage}
+/>
 
 <BlueprintFrame>
 	{#if approachPage}

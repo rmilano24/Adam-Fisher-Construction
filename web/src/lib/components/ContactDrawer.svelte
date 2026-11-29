@@ -15,6 +15,7 @@
 	import type { Snippet } from 'svelte';
 	import * as Drawer from '$lib/components/ui/drawer';
 	import { smoothScroll } from '$lib/smoothScroll';
+	import { OFFICE_PHONE, OFFICE_PHONE_HREF } from '$lib/contactInfo';
 	import { attachmentTooLarge, submitContactForm, type ContactFormStatus } from '$lib/contactForm';
 
 	let {
@@ -55,6 +56,29 @@
 			Object.assign(style, previous);
 			smoothScroll.lenis?.start();
 		};
+	});
+
+	// Whether the form body has more content below the visible area.
+	let scrollEl = $state<HTMLElement>();
+	let moreBelow = $state(false);
+
+	function updateMoreBelow() {
+		if (!scrollEl) return;
+		moreBelow = scrollEl.scrollHeight - scrollEl.scrollTop - scrollEl.clientHeight > 4;
+	}
+
+	// Re-check when the drawer or its content changes size (window resize,
+	// success state swap, error message appearing).
+	$effect(() => {
+		const el = scrollEl;
+		// Re-run when the body content swaps (form ↔ success, error shown).
+		void status;
+		if (!el) return;
+		updateMoreBelow();
+		const ro = new ResizeObserver(updateMoreBelow);
+		ro.observe(el);
+		for (const child of el.children) ro.observe(child);
+		return () => ro.disconnect();
 	});
 
 	function handleFileChange(e: Event) {
@@ -135,16 +159,20 @@
 					</Drawer.Title>
 					<Drawer.Close
 						type="button"
-						class="flex w-16 shrink-0 items-center justify-center border-l border-line hover:bg-surface-hover"
+						class="group flex w-16 shrink-0 cursor-pointer items-center justify-center border-l border-line transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none"
 						aria-label="Close"
 					>
-						<svg width="18" height="18" viewBox="0 0 16 16" class="shrink-0">
+						<!-- The X makes a quarter-turn on hover; it lands looking the same. -->
+						<svg width="18" height="18" viewBox="0 0 16 16" class="shrink-0 transition-transform duration-500 ease-in-out group-hover:rotate-90 group-focus-visible:rotate-90 motion-reduce:transition-none">
 							<path d="M1 1l14 14M15 1L1 15" fill="none" stroke="#1C1C1C" stroke-width="1.4" />
 						</svg>
 					</Drawer.Close>
 				</div>
 
+				<div class="relative flex min-h-0 grow flex-col">
 				<div
+					bind:this={scrollEl}
+					onscroll={updateMoreBelow}
 					data-lenis-prevent
 					class="flex min-h-0 grow flex-col gap-6 overflow-y-auto overscroll-contain px-8 pt-8 pb-8"
 				>
@@ -174,7 +202,7 @@
 								></div>
 								<p class="max-w-copy flex-1 text-base leading-26 text-body">
 									Adam personally reviews each inquiry and will be in touch soon. If it's urgent, call or text
-									<a href="tel:+18315668014" class="text-ink hover:text-signal">(831) 566-8014</a>.
+									<a href={OFFICE_PHONE_HREF} class="text-ink hover:text-signal">{OFFICE_PHONE}</a>.
 								</p>
 							</div>
 						</div>
@@ -199,7 +227,7 @@
 									<div class="text-md leading-20 font-medium text-ink">Can't wait? Call the office</div>
 									<div class="text-[13px] leading-[19px] text-body">
 										Mon–Fri · 7am–4pm.
-										<a href="tel:+18315668014" class="font-medium text-ink hover:text-signal">(831) 566-8014</a>
+										<a href={OFFICE_PHONE_HREF} class="font-medium text-ink hover:text-signal">{OFFICE_PHONE}</a>
 									</div>
 								</div>
 							</div>
@@ -324,30 +352,31 @@
 								<button
 									type="button"
 									onclick={() => (projectType = projectType === type ? undefined : type)}
-									class="border px-3 py-2 text-sm leading-[18px] font-regular"
+									class="cursor-pointer border px-3 py-2 text-sm leading-[18px] font-regular fx-roll transition-colors duration-300 ease-in-out hover:border-graphite motion-reduce:transition-none"
 									class:border-graphite={projectType === type}
 									class:bg-graphite={projectType === type}
 									class:text-surface={projectType === type}
 									class:border-line={projectType !== type}
 									class:text-ink={projectType !== type}
 								>
-									{type}
+									<span class="btn-fx-text"><span data-text={type}>{type}</span></span>
 								</button>
 							{/each}
 						</div>
 					</div>
 
 					<label
-						class="flex h-16 shrink-0 cursor-pointer items-center gap-3 border border-dashed border-subtle bg-surface-raised px-4"
+						class="fx-roll group flex h-16 shrink-0 cursor-pointer items-center gap-3 border border-dashed border-subtle bg-surface-raised px-4 transition-colors duration-300 ease-in-out motion-reduce:transition-none hover:border-graphite hover:bg-white focus-within:border-graphite focus-within:bg-white"
 					>
 						<svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0">
-							<path d="M8 11V2M4 6l4-4 4 4M2 14h12" fill="none" stroke="#1C1C1C" stroke-width="1.4" />
+							<path d="M8 11V2M4 6l4-4 4 4" fill="none" stroke="#1C1C1C" stroke-width="1.4" class="transition-transform duration-300 ease-in-out motion-reduce:transition-none group-hover:-translate-y-[2px] group-focus-within:-translate-y-[2px]" />
+							<path d="M2 14h12" fill="none" stroke="#1C1C1C" stroke-width="1.4" />
 						</svg>
-						<span class="text-sm leading-[18px] font-medium text-ink">
-							{file ? file.name : 'Attach plans or photos'}
+						<span class="min-w-0 truncate text-sm leading-[18px] font-medium text-ink max-[640px]:whitespace-nowrap">
+							<span class="btn-fx-text"><span data-text={file ? file.name : 'Attach plans or photos'}>{file ? file.name : 'Attach plans or photos'}</span></span>
 						</span>
 						<span class="text-3xs leading-[12px] font-medium tracking-wider text-muted font-mono">
-							PDF · JPG · DWG — 8 MB
+							PDF · JPG <span class="max-[640px]:hidden">· DWG — 8 MB</span>
 						</span>
 						<input
 							bind:this={fileInput}
@@ -366,17 +395,18 @@
 					<button
 						type="submit"
 						disabled={status === 'submitting'}
-						class="group flex h-14 shrink-0 bg-signal disabled:cursor-wait disabled:opacity-70"
+						class="btn-fx group flex h-14 shrink-0 bg-signal disabled:cursor-wait disabled:opacity-70"
 					>
-						<span class="flex grow basis-0 items-center px-5 text-md leading-[18px] font-medium tracking-wide text-on-signal">
-							{status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}
+						<span class="btn-fx-label flex grow basis-0 items-center px-5 text-md leading-[18px] font-medium tracking-wide text-on-signal">
+							<span class="btn-fx-text"><span data-text={status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}>{status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}</span></span>
 						</span>
-						<span
-							class="flex w-15 shrink-0 items-center justify-center border-l border-dashed border-on-signal/dashed"
-						>
-							<svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0 transition-transform group-hover:translate-x-1">
+						<span class="btn-fx-arrow flex w-15 shrink-0 items-center justify-center border-l border-on-signal/40">
+							<span class="btn-fx-arrow-cur"><svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
 								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
-							</svg>
+							</svg></span>
+							<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
+								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
+							</svg></span>
 						</span>
 					</button>
 
@@ -385,34 +415,36 @@
 					{/if}
 					{/if}
 				</div>
+				<!-- Fade at the bottom edge while there's more to scroll, so it's clear the
+				     form continues behind the contact footer. Hidden once you reach the end. -->
+				<div
+					aria-hidden="true"
+					class="pointer-events-none absolute inset-x-0 bottom-0 h-28 bg-gradient-to-b from-surface-raised/0 via-surface-raised/85 via-60% to-surface-raised transition-opacity duration-200"
+					class:opacity-0={!moreBelow}
+				></div>
+				</div>
 
 				<div class="flex shrink-0 border-t border-graphite">
-					<div class="flex grow basis-0 flex-col gap-[5px] py-3 pr-4 pl-8">
+					<div class="flex grow basis-0 flex-col gap-[5px] py-3 pr-4 pl-8 max-[480px]:grow-0 max-[480px]:basis-auto">
 						<div class="text-3xs leading-[12px] font-medium tracking-[0.15em] text-muted font-mono">
 							PHONE
 						</div>
-						<a href="tel:+18315668014" class="text-sm leading-[18px] font-regular text-ink hover:text-signal">
+						<a href="tel:+18315668014" class="text-sm leading-[18px] font-regular whitespace-nowrap text-ink hover:text-signal">
 							(831) 566-8014
 						</a>
 					</div>
 					<div
-						class="flex grow-[1.6] basis-0 flex-col gap-[5px] border-l border-line px-4 py-3"
+						class="flex min-w-0 grow-[1.6] basis-0 flex-col gap-[5px] border-l border-line px-4 py-3"
 					>
 						<div class="text-3xs leading-[12px] font-medium tracking-[0.15em] text-muted font-mono">
 							EMAIL
 						</div>
 						<a
 							href="mailto:adam@adamfisherconstruction.com"
-							class="text-sm leading-[18px] font-regular text-ink hover:text-signal"
+							class="text-sm leading-[18px] font-regular wrap-anywhere text-ink hover:text-signal max-[480px]:text-xs max-[480px]:leading-[16px]"
 						>
-							adam@adamfisherconstruction.com
+							adam@<wbr />adamfisherconstruction.com
 						</a>
-					</div>
-					<div class="flex grow-[0.8] basis-0 flex-col gap-[5px] border-l border-line px-4 py-3">
-						<div class="text-3xs leading-[12px] font-medium tracking-[0.15em] text-muted font-mono">
-							OFFICE
-						</div>
-						<div class="text-sm leading-[18px] font-regular text-ink">Aptos, CA</div>
 					</div>
 				</div>
 

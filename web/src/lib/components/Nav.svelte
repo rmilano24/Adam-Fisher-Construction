@@ -72,15 +72,15 @@
 	{#each links as link (link.href)}
 		<a
 			href={link.href}
-			class="group relative flex items-center border-l border-line px-[34px] max-[1056px]:hidden text-sm leading-[18px] font-regular tracking-wide text-ink hover:bg-surface-hover"
+			class="fx-roll group relative flex items-center border-l border-line px-[34px] max-[1056px]:hidden text-sm leading-[18px] font-regular tracking-wide text-ink transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none"
 			class:bg-surface-hover={link.id === current}
 		>
 			<span
 				class="absolute top-1/2 left-4 size-2 -translate-y-1/2 {link.id === current
 					? 'bg-signal'
-					: 'bg-graphite opacity-0 group-hover:opacity-100'}"
+					: 'bg-graphite opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 motion-reduce:transition-none'}"
 			></span>
-			{link.label.toUpperCase()}
+			<span class="btn-fx-text"><span data-text={link.label.toUpperCase()}>{link.label.toUpperCase()}</span></span>
 		</a>
 	{/each}
 
@@ -89,9 +89,9 @@
 			<button
 				type="button"
 				{...props}
-				class="flex cursor-pointer items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide text-signal hover:bg-signal hover:text-on-signal max-[515px]:hidden {menuOpen ? 'max-[1056px]:hidden' : ''}"
+				class="fx-roll flex cursor-pointer items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide text-signal transition-colors duration-300 ease-in-out hover:bg-signal hover:text-on-signal motion-reduce:transition-none max-[515px]:hidden {menuOpen ? 'max-[1056px]:hidden' : ''}"
 			>
-				LET'S TALK
+				<span class="btn-fx-text"><span data-text="LET'S TALK">LET'S TALK</span></span>
 			</button>
 		{/snippet}
 	</ContactDrawer>
