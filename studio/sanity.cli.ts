@@ -7,9 +7,11 @@ export default defineCliConfig({
   },
   deployment: {
     /**
-     * Enable auto-updates for studios.
+     * Off: the Studio is self-hosted on Netlify, so it's built from the
+     * versions pinned in package.json (auto-updates load Sanity's code from
+     * its CDN at runtime, which is meant for `sanity deploy` hosting).
      * Learn more at https://www.sanity.io/docs/studio/latest-version-of-sanity#k47faf43faf56
      */
-    autoUpdates: true,
+    autoUpdates: false,
   },
 })
