@@ -1,4 +1,5 @@
 <script lang="ts">
+	import { abbreviateState } from '$lib/contactInfo';
 	import { urlFor } from '$lib/sanity/image';
 	import type { FeaturedProject, HeroSection, SiteSettings } from '$lib/sanity/queries';
 	import CtaButton from '$lib/components/CtaButton.svelte';
@@ -15,7 +16,7 @@
 		siteSettings
 			? [
 					{ label: 'License', value: siteSettings.licenseNumber },
-					{ label: 'Based', value: siteSettings.officeLocation },
+					{ label: 'Based', value: abbreviateState(siteSettings.officeLocation) },
 					{ label: 'Est.', value: String(siteSettings.foundedYear) },
 					{ label: 'Phone', value: siteSettings.phone }
 				]

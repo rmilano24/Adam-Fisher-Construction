@@ -140,11 +140,9 @@
 		gsap.registerPlugin(ScrollTrigger);
 
 		const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-		// Six min-h-screen cards with per-frame scrubbed transforms is a lot to
-		// ask a phone to do smoothly, and GSAP can't tell us how it'll actually
-		// feel on real hardware -- so below this width we skip the parallax
-		// motion and just leave the cards as a plain scrolling stack.
-		const canParallax = !prefersReducedMotion && window.innerWidth >= 768;
+		// Stacking parallax at every width (only transforms + opacity, which
+		// phones composite cheaply). Reduced motion keeps a plain scrolling stack.
+		const canParallax = !prefersReducedMotion;
 
 		const triggers: ScrollTrigger[] = [];
 
@@ -309,7 +307,7 @@
 			{#each tabs as tab, i (tab.serviceKey)}
 				<div
 					bind:this={cardEls[i]}
-					class="relative flex min-h-screen w-full scroll-mt-14 shrink-0 flex-col overflow-clip border-t border-graphite bg-surface-raised max-[767px]:min-h-0"
+					class="relative flex min-h-screen w-full scroll-mt-14 shrink-0 flex-col overflow-clip border-t border-graphite bg-surface-raised"
 				>
 				<div class="flex h-14 shrink-0 items-center justify-between border-b border-line px-6">
 					<div class="text-lg leading-[22px] font-medium tracking-tight text-ink">{tab.title}</div>
@@ -319,8 +317,8 @@
 				</div>
 				<!-- Stacked (below 960px): the illustration panel takes the card's spare
 				     height (at least 320px) and the text sits right under it, instead of the
-				     text being centred in a tall empty band. Tablets keep full-screen cards
-				     for the stacking scroll; phones (no stacking) size cards to content. -->
+				     text being centred in a tall empty band. Cards stay full-screen at every
+				     width for the stacking scroll. -->
 				<div class="flex grow max-[960px]:flex-col">
 					<div class="relative w-[45%] shrink-0 overflow-clip border-r border-line max-[960px]:min-h-[320px] max-[960px]:w-full max-[960px]:grow max-[960px]:border-r-0 max-[960px]:border-b">
 						<!-- Drafts in as the card lands (its top nears the top of the screen). -->

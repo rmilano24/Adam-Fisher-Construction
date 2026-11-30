@@ -35,6 +35,15 @@ export function formatPhone(phone: string) {
 	return digits.length === 10 ? `(${digits.slice(0, 3)}) ${digits.slice(3, 6)}-${digits.slice(6)}` : phone;
 }
 
+/** Shorten a spelled-out US state for tight spots: "Aptos, California" → "Aptos, CA". */
+const STATE_ABBREVIATIONS: Record<string, string> = { california: 'CA', oregon: 'OR', nevada: 'NV', arizona: 'AZ', washington: 'WA' };
+export function abbreviateState(location: string) {
+	return location.replace(/,\s*([A-Za-z ]+)$/, (match, state: string) => {
+		const code = STATE_ABBREVIATIONS[state.trim().toLowerCase()];
+		return code ? `, ${code}` : match;
+	});
+}
+
 export function siteInfo(site?: SiteSeo | null) {
 	const phone = formatPhone(clean(site?.phone) || OFFICE_PHONE);
 	const socials = (site?.socialLinks ?? [])
