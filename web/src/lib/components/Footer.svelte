@@ -1,18 +1,17 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { siteInfo } from '$lib/contactInfo';
 	import ContactDrawer from '$lib/components/ContactDrawer.svelte';
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 
 	let { border = false }: { border?: boolean } = $props();
 
 	const navItems = ['Expertise', 'Projects', 'Approach', 'Company', 'Contact'];
-	const contactRows = [
-		{ label: 'PHONE', value: '(831) 566-8014' },
-		{ label: 'EMAIL', value: 'adam@adamfisherconstruction.com' },
-		{ label: 'OFFICE', value: 'Aptos, California' },
-		{ label: 'HOURS', value: 'Mon–Fri · 7am–4pm' },
-		{ label: 'FOLLOW', value: 'Instagram · Facebook · LinkedIn' }
-	];
+
 	const year = new Date().getFullYear();
+
+	// Contact details from Sanity → Site Settings (with fallbacks).
+	const site = $derived(siteInfo(page.data.siteSeo));
 </script>
 
 {#snippet talkLink()}
@@ -160,16 +159,36 @@
 					CONTACT
 				</div>
 			</div>
-			{#each contactRows as row (row.label)}
+			{#snippet contactRow(label: string, value: string, href?: string)}
 				<div
-					class="flex grow basis-0 items-center justify-between border-b border-line px-6 max-[1009px]:grow-0 max-[1009px]:basis-auto max-[1009px]:py-4"
+					class="flex grow basis-0 items-center justify-between gap-4 border-b border-line px-6 max-[1009px]:grow-0 max-[1009px]:basis-auto max-[1009px]:py-4"
 				>
 					<div class="text-2xs leading-[14px] font-medium tracking-widest text-body font-mono">
-						{row.label}
+						{label}
 					</div>
-					<div class="text-md leading-[18px] font-regular text-graphite">{row.value}</div>
+					{#if href}
+						<a {href} class="min-w-0 text-right text-md leading-[18px] font-regular wrap-anywhere text-graphite transition-colors duration-300 hover:text-signal">{value}</a>
+					{:else}
+						<div class="min-w-0 text-right text-md leading-[18px] font-regular text-graphite">{value}</div>
+					{/if}
 				</div>
-			{/each}
+			{/snippet}
+			{@render contactRow('PHONE', site.phone, site.phoneHref)}
+			{@render contactRow('EMAIL', site.email, `mailto:${site.email}`)}
+			{@render contactRow('OFFICE', site.office)}
+			{@render contactRow('HOURS', site.hours)}
+			{#if site.socials.length}
+				<div
+					class="flex grow basis-0 items-center justify-between gap-4 border-b border-line px-6 max-[1009px]:grow-0 max-[1009px]:basis-auto max-[1009px]:py-4"
+				>
+					<div class="text-2xs leading-[14px] font-medium tracking-widest text-body font-mono">FOLLOW</div>
+					<div class="text-md leading-[18px] font-regular text-graphite">
+						{#each site.socials as social, i (social.url)}
+							{#if i > 0}<span class="text-subtle"> · </span>{/if}<a href={social.url} target="_blank" rel="noopener noreferrer" class="transition-colors duration-300 hover:text-signal">{social.label}</a>
+						{/each}
+					</div>
+				</div>
+			{/if}
 			<div class="flex grow basis-0 max-[1009px]:grow-0 max-[1009px]:basis-auto">
 				<div
 					class="flex grow basis-0 flex-col justify-center gap-1 border-r border-line px-6 max-[1009px]:py-4"
@@ -177,13 +196,13 @@
 					<div class="text-2xs leading-[14px] font-medium tracking-widest text-body font-mono">
 						LICENSE
 					</div>
-					<div class="text-md leading-[18px] font-regular text-graphite">CA #839308</div>
+					<div class="text-md leading-[18px] font-regular text-graphite">{site.license}</div>
 				</div>
 				<div class="flex grow basis-0 flex-col justify-center gap-1 px-6 max-[1009px]:py-4">
 					<div class="text-2xs leading-[14px] font-medium tracking-widest text-body font-mono">
 						EST.
 					</div>
-					<div class="text-md leading-[18px] font-regular text-graphite">2003</div>
+					<div class="text-md leading-[18px] font-regular text-graphite">{site.founded}</div>
 				</div>
 			</div>
 		</div>

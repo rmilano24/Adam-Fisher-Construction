@@ -2,7 +2,7 @@ import { env } from '$env/dynamic/public';
 import { groq } from '@sanity/sveltekit';
 import { client } from '$lib/sanity/client';
 import { APPROACH_STEP_SLUGS } from '$lib/approachSteps';
-import { OFFICE_EMAIL, OFFICE_HOURS, OFFICE_PHONE } from '$lib/contactInfo';
+import { siteInfo } from '$lib/contactInfo';
 import type { RequestHandler } from './$types';
 
 // /llms.txt (https://llmstxt.org): a plain-markdown summary of the business for
@@ -11,7 +11,7 @@ import type { RequestHandler } from './$types';
 // site itself states -- placeholder bios and unfinished fields are skipped.
 
 const llmsQuery = groq`{
-  "site": *[_id == "siteSettings"][0]{licenseNumber, foundedYear, serviceAreas, "description": seo.description},
+  "site": *[_id == "siteSettings"][0]{licenseNumber, foundedYear, serviceAreas, phone, email, hours, officeLocation, "description": seo.description},
   "home": *[_id == "homePage"][0]{"testimonials": testimonials[]->{quote, clientName, clientLocation, projectSummary}},
   "expertise": *[_id == "expertisePage"][0]{"services": services[]{serviceKey, title, description, bullets}},
   "approach": *[_id == "approachPage"][0]{description, "steps": steps[]{title, tagline, body}},
@@ -23,7 +23,16 @@ const llmsQuery = groq`{
 }`;
 
 type Data = {
-	site?: { licenseNumber?: string; foundedYear?: number; serviceAreas?: string[]; description?: string };
+	site?: {
+		licenseNumber?: string;
+		foundedYear?: number;
+		serviceAreas?: string[];
+		phone?: string;
+		email?: string;
+		hours?: string;
+		officeLocation?: string;
+		description?: string;
+	};
 	home?: { testimonials?: { quote?: string; clientName?: string; clientLocation?: string; projectSummary?: string }[] };
 	expertise?: { services?: { serviceKey: string; title: string; description?: string; bullets?: string[] }[] };
 	approach?: { description?: string; steps?: { title: string; tagline?: string; body?: string }[] };
@@ -66,6 +75,10 @@ export const GET: RequestHandler = async ({ url, setHeaders }) => {
 	const siteUrl = (env.PUBLIC_SITE_URL || url.origin).replace(/\/$/, '');
 	const d = await client.withConfig({ stega: false }).fetch<Data>(llmsQuery);
 
+	const contact = siteInfo(d.site);
+	const OFFICE_PHONE = contact.phone;
+	const OFFICE_EMAIL = contact.email;
+	const OFFICE_HOURS = contact.hours;
 	const license = (d.site?.licenseNumber ?? '').replace(/^CA\s*#?\s*/i, '');
 	const founded = d.site?.foundedYear;
 	// Rounded down to the nearest 5 so it matches the site's own "more than 20 years".

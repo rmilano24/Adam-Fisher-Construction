@@ -1,4 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { siteInfo } from '$lib/contactInfo';
+
+	// Contact details from Sanity → Site Settings (with fallbacks).
+	const site = $derived(siteInfo(page.data.siteSeo));
+
 	import Seo from '$lib/components/Seo.svelte';
 	import { useQuery } from '@sanity/sveltekit';
 	import { urlFor } from '$lib/sanity/image';
@@ -10,7 +16,6 @@
 	import type { PageProps } from './$types';
 	import { attachmentTooLarge, submitContactForm, type ContactFormStatus } from '$lib/contactForm';
 	import { smoothScroll } from '$lib/smoothScroll';
-	import { OFFICE_PHONE, OFFICE_PHONE_HREF } from '$lib/contactInfo';
 	import { tick } from 'svelte';
 
 	const { data }: PageProps = $props();
@@ -140,7 +145,7 @@
 						</h2>
 						<p class="text-base leading-26 text-body">
 							Adam personally reviews each inquiry and will be in touch soon. If it's urgent, call or text
-							<a href={OFFICE_PHONE_HREF} class="text-ink underline-offset-2 hover:text-signal hover:underline">{OFFICE_PHONE}</a>.
+							<a href={site.phoneHref} class="text-ink underline-offset-2 hover:text-signal hover:underline">{site.phone}</a>.
 						</p>
 					</div>
 

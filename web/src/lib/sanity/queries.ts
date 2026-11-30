@@ -170,9 +170,13 @@ export const projectQuery = groq`{
 export const siteSeoQuery = groq`*[_id == "siteSettings"][0]{
   seo{siteName, description, image},
   serviceAreas,
+  phone,
   email,
+  officeLocation,
+  hours,
   licenseNumber,
   foundedYear,
+  "socialLinks": socialLinks[]{platform, url},
   "socialUrls": socialLinks[].url,
   "fallbackImage": *[_id == "homePage"][0].featuredProject->heroPhoto
 }`;
@@ -194,9 +198,13 @@ export interface SeoFields {
 export interface SiteSeo {
 	seo?: { siteName?: string; description?: string; image?: SanityImage };
 	serviceAreas?: string[];
+	phone?: string;
 	email?: string;
+	officeLocation?: string;
+	hours?: string;
 	licenseNumber?: string;
 	foundedYear?: number;
+	socialLinks?: { platform?: string; url?: string }[];
 	socialUrls?: string[];
 	fallbackImage?: SanityImage;
 }

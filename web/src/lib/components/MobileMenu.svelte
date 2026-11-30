@@ -1,4 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { siteInfo } from '$lib/contactInfo';
+
+	// Contact details from Sanity → Site Settings (with fallbacks).
+	const site = $derived(siteInfo(page.data.siteSeo));
+
 	import BlueprintRuler from '$lib/components/BlueprintRuler.svelte';
 	import { portal } from '$lib/actions/portal';
 	import { smoothScroll } from '$lib/smoothScroll';
@@ -114,15 +120,15 @@
 					<span class="font-mono text-3xs leading-[12px] font-medium tracking-[0.14em] text-muted">
 						PHONE
 					</span>
-					<a href="tel:+18315668014" class="font-sans text-base leading-22 text-graphite">
-						(831) 566-8014
+					<a href={site.phoneHref} class="font-sans text-base leading-22 text-graphite">
+						{site.phone}
 					</a>
 				</div>
 				<div class="flex grow basis-0 flex-col justify-center gap-[6px] px-4">
 					<span class="font-mono text-3xs leading-[12px] font-medium tracking-[0.14em] text-muted">
 						HOURS
 					</span>
-					<span class="font-sans text-base leading-22 text-graphite">Mon–Fri · 7–4</span>
+					<span class="font-sans text-base leading-22 text-graphite">{site.hours}</span>
 				</div>
 			</div>
 
@@ -132,10 +138,10 @@
 						EMAIL
 					</span>
 					<a
-						href="mailto:adam@adamfisherconstruction.com"
+						href="mailto:{site.email}"
 						class="truncate font-sans text-sm leading-[20px] text-graphite"
 					>
-						adam@adamfisherconstruction.com
+						{site.email}
 					</a>
 				</div>
 				<div class="flex w-[92px] shrink-0 flex-col justify-center gap-[6px] px-[14px]">

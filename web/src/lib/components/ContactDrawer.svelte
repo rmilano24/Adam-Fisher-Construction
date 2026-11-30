@@ -12,10 +12,15 @@
 </script>
 
 <script lang="ts">
+	import { page } from '$app/state';
+	import { siteInfo } from '$lib/contactInfo';
+
+	// Contact details from Sanity → Site Settings (with fallbacks).
+	const site = $derived(siteInfo(page.data.siteSeo));
+
 	import type { Snippet } from 'svelte';
 	import * as Drawer from '$lib/components/ui/drawer';
 	import { smoothScroll } from '$lib/smoothScroll';
-	import { OFFICE_PHONE, OFFICE_PHONE_HREF } from '$lib/contactInfo';
 	import { attachmentTooLarge, submitContactForm, type ContactFormStatus } from '$lib/contactForm';
 
 	let {
@@ -202,7 +207,7 @@
 								></div>
 								<p class="max-w-copy flex-1 text-base leading-26 text-body">
 									Adam personally reviews each inquiry and will be in touch soon. If it's urgent, call or text
-									<a href={OFFICE_PHONE_HREF} class="text-ink hover:text-signal">{OFFICE_PHONE}</a>.
+									<a href={site.phoneHref} class="text-ink hover:text-signal">{site.phone}</a>.
 								</p>
 							</div>
 						</div>
@@ -226,8 +231,8 @@
 								<div class="flex flex-col gap-1">
 									<div class="text-md leading-20 font-medium text-ink">Can't wait? Call the office</div>
 									<div class="text-[13px] leading-[19px] text-body">
-										Mon–Fri · 7am–4pm.
-										<a href={OFFICE_PHONE_HREF} class="font-medium text-ink hover:text-signal">{OFFICE_PHONE}</a>
+										{site.hours}.
+										<a href={site.phoneHref} class="font-medium text-ink hover:text-signal">{site.phone}</a>
 									</div>
 								</div>
 							</div>
@@ -429,8 +434,8 @@
 						<div class="text-3xs leading-[12px] font-medium tracking-[0.15em] text-muted font-mono">
 							PHONE
 						</div>
-						<a href="tel:+18315668014" class="text-sm leading-[18px] font-regular whitespace-nowrap text-ink hover:text-signal">
-							(831) 566-8014
+						<a href={site.phoneHref} class="text-sm leading-[18px] font-regular whitespace-nowrap text-ink hover:text-signal">
+							{site.phone}
 						</a>
 					</div>
 					<div
@@ -440,10 +445,10 @@
 							EMAIL
 						</div>
 						<a
-							href="mailto:adam@adamfisherconstruction.com"
+							href="mailto:{site.email}"
 							class="text-sm leading-[18px] font-regular wrap-anywhere text-ink hover:text-signal max-[480px]:text-xs max-[480px]:leading-[16px]"
 						>
-							adam@<wbr />adamfisherconstruction.com
+							{site.email.split('@')[0]}@<wbr />{site.email.split('@')[1] ?? ''}
 						</a>
 					</div>
 				</div>

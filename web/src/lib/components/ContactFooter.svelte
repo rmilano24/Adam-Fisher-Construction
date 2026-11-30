@@ -1,4 +1,10 @@
 <script lang="ts">
+	import { page } from '$app/state';
+	import { siteInfo } from '$lib/contactInfo';
+
+	// Contact details from Sanity → Site Settings (with fallbacks).
+	const site = $derived(siteInfo(page.data.siteSeo));
+
 	const navItems = ['Expertise', 'Projects', 'Approach', 'Company', 'Contact'];
 	const year = new Date().getFullYear();
 
@@ -65,10 +71,10 @@
 			</a>
 		{/each}
 		<a
-			href="tel:+18315668014"
+			href={site.phoneHref}
 			class="fx-roll group flex w-[440px] shrink-0 items-center justify-between px-6 text-signal transition-colors duration-300 ease-in-out motion-reduce:transition-none hover:bg-signal hover:text-on-signal max-[1056px]:w-[280px] max-[1056px]:px-4 max-[767px]:h-nav-mobile max-[767px]:w-full max-[767px]:bg-signal max-[767px]:text-on-signal"
 		>
-			<span class="text-base leading-5 font-regular max-[767px]:font-medium"><span class="btn-fx-text"><span data-text="Call (831) 566-8014">Call (831) 566-8014</span></span></span>
+			<span class="text-base leading-5 font-regular max-[767px]:font-medium"><span class="btn-fx-text"><span data-text={`Call ${site.phone}`}>Call {site.phone}</span></span></span>
 			<span class="fx-arrow">
 				<span><svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0"><path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></span>
 				<span aria-hidden="true"><svg width="22" height="14" viewBox="0 0 22 14" class="shrink-0"><path d="M0 7h20M14 1l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" /></svg></span>

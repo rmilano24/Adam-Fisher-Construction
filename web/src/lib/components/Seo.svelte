@@ -3,7 +3,7 @@
 	import { stegaClean } from '@sanity/client/stega';
 	import { urlFor } from '$lib/sanity/image';
 	import type { SanityImage, SeoFields, SiteSeo } from '$lib/sanity/queries';
-	import { OFFICE_EMAIL, OFFICE_PHONE } from '$lib/contactInfo';
+	import { siteInfo } from '$lib/contactInfo';
 
 	/**
 	 * Search + social tags for a page. Each value resolves, first match wins:
@@ -32,6 +32,7 @@
 	} = $props();
 
 	const site = $derived((page.data.siteSeo ?? {}) as SiteSeo);
+	const contact = $derived(siteInfo(site));
 	const siteUrl = $derived((page.data.siteUrl as string | undefined) ?? page.url.origin);
 	const siteName = $derived(clean(site.seo?.siteName) || 'Adam Fisher Construction');
 
@@ -72,8 +73,8 @@
 				name: siteName,
 				url: `${siteUrl}/`,
 				description: clean(site.seo?.description) || metaDescription,
-				telephone: `+1-${OFFICE_PHONE.replace(/\D/g, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3')}`,
-				email: OFFICE_EMAIL,
+				telephone: `+1-${contact.phone.replace(/\D/g, '').replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3')}`,
+				email: contact.email,
 				...(shareImage ? { image: shareImage.url } : {}),
 				address: {
 					'@type': 'PostalAddress',
