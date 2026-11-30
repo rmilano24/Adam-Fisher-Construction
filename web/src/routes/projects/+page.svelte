@@ -167,24 +167,32 @@
 					<button
 						type="button"
 						onclick={() => (activeFilter = 'all')}
-						class="fx-roll flex shrink-0 cursor-pointer items-center gap-2.5 border-r border-line px-6 whitespace-nowrap transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none max-[640px]:gap-2 max-[640px]:px-3.5"
+						class="fx-roll relative flex shrink-0 cursor-pointer items-center border-r border-line px-6 whitespace-nowrap transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none max-[640px]:px-4"
 						class:bg-surface-hover={activeFilter === 'all'}
 					>
-						{#if activeFilter === 'all'}
-							<span class="size-[6px] shrink-0 bg-signal"></span>
-						{/if}
+						<!-- Sits in the left padding (absolutely positioned) so selecting a filter
+						     never changes its width or shifts the filters after it. -->
+						<span
+							aria-hidden="true"
+							class="absolute top-1/2 left-[10px] size-[6px] -translate-y-1/2 bg-signal transition-opacity duration-300 ease-in-out motion-reduce:transition-none max-[640px]:left-[5px]"
+							class:opacity-0={!(activeFilter === 'all')}
+						></span>
 						<span class={activeFilter === 'all' ? 'text-ink' : 'text-body'}><span class="btn-fx-text"><span data-text="All">All</span></span></span>
 					</button>
 					{#each PROJECT_CATEGORIES as filter (filter.value)}
 						<button
 							type="button"
 							onclick={() => (activeFilter = filter.value)}
-							class="fx-roll flex shrink-0 cursor-pointer items-center gap-2.5 border-r border-line px-6 whitespace-nowrap transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none max-[640px]:gap-2 max-[640px]:px-3.5"
+							class="fx-roll relative flex shrink-0 cursor-pointer items-center border-r border-line px-6 whitespace-nowrap transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none max-[640px]:px-4"
 							class:bg-surface-hover={filter.value === activeFilter}
 						>
-							{#if filter.value === activeFilter}
-								<span class="size-[6px] shrink-0 bg-signal"></span>
-							{/if}
+							<!-- Sits in the left padding (absolutely positioned) so selecting a filter
+							     never changes its width or shifts the filters after it. -->
+							<span
+								aria-hidden="true"
+								class="absolute top-1/2 left-[10px] size-[6px] -translate-y-1/2 bg-signal transition-opacity duration-300 ease-in-out motion-reduce:transition-none max-[640px]:left-[5px]"
+								class:opacity-0={!(filter.value === activeFilter)}
+							></span>
 							<span class={filter.value === activeFilter ? 'text-ink' : 'text-body'}><span class="btn-fx-text"><span data-text={filter.label}>{filter.label}</span></span></span>
 						</button>
 					{/each}

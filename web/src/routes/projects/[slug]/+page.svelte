@@ -199,8 +199,8 @@
 
 					<ContactDrawer>
 						{#snippet trigger(props)}
-							<button type="button" {...props} class="btn-fx group flex h-[52px] w-fit shrink-0 cursor-pointer bg-signal">
-								<span class="btn-fx-label flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-white">
+							<button type="button" {...props} class="btn-fx group flex h-[52px] w-fit shrink-0 cursor-pointer bg-signal max-[640px]:w-full">
+								<span class="btn-fx-label flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-[0.04em] text-white max-[640px]:grow">
 									<span class="btn-fx-text"><span data-text="START A PROJECT LIKE THIS">START A PROJECT LIKE THIS</span></span>
 								</span>
 								<span class="btn-fx-arrow flex w-[52px] shrink-0 items-center justify-center border-l border-white/40">

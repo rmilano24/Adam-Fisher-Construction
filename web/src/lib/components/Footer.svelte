@@ -85,8 +85,8 @@
 		<div
 			class="relative grow basis-0 overflow-clip border-r border-line max-[1009px]:grow-0 max-[1009px]:basis-auto max-[1009px]:border-r-0 max-[1009px]:border-b max-[1009px]:border-line"
 		>
-			<div class="absolute top-[156px] left-[96px] h-[189px] w-[320px] max-[1367px]:hidden">
-				<svg viewBox="0 0 1086 642" class="h-full w-full">
+			<a href="/" aria-label="Adam Fisher Construction — Home" class="absolute top-[156px] left-[96px] block h-[189px] w-[320px] max-[1367px]:hidden">
+				<svg viewBox="0 0 1086 642" class="h-full w-full" aria-hidden="true">
 					<path d="M1085.68 320.985C1085.68 143.709 842.649 0 542.842 0C243.043 0 0 143.709 0 320.985C0 498.262 243.043 641.971 542.842 641.971C842.649 641.971 1085.68 498.262 1085.68 320.985Z" fill="#FFFFFF" />
 					<path d="M1067.97 323.342C1067.97 153.887 832.331 16.516 541.646 16.516C250.968 16.516 15.328 153.887 15.328 323.342C15.328 492.797 250.968 630.168 541.646 630.168C832.331 630.168 1067.97 492.797 1067.97 323.342Z" fill="#231F20" />
 					<path d="M1003.07 326.884C1003.07 170.466 797.549 43.659 544.021 43.659C290.492 43.659 84.961 170.466 84.961 326.884C84.961 483.302 290.492 610.109 544.021 610.109C797.549 610.109 1003.07 483.302 1003.07 326.884Z" fill="#B3995D" />
@@ -96,8 +96,8 @@
 					<path d="M341.546 314.361C341.148 315.399 340.395 317.601 340.111 319.292C340.282 319.313 340.438 319.32 340.566 319.32H378.049H395.561V381.25L199.465 381.598V363.275V338.886V321.224L216.359 320.606C223.783 320.329 229.218 320.4 236.415 317.53C247.96 312.933 255.76 303.207 261.238 291.947C273.01 266.783 286.295 241.861 299.289 217.357C315.423 186.908 331.82 156.565 348.431 126.392L353.482 117.221H488.942L494.171 125.078C526.659 173.985 559.176 222.885 591.985 271.557C593.953 274.477 595.92 277.39 597.888 280.31C601.838 286.135 605.774 291.961 609.76 297.716C609.93 297.957 610.087 298.185 610.25 298.426L610.364 298.59C612.417 301.566 615.564 307.662 618.172 309.949C624.139 315.171 632.643 318.51 640.472 318.51H658.233H675.746V379.481H658.233H447.374H429.861V318.51H447.374H476.658C477.966 318.51 480.253 318.091 481.987 317.267C481.241 316.272 480.495 315.313 479.862 314.468C477.895 311.804 475.941 309.147 473.994 306.468H345.34C343.941 309.04 342.626 311.655 341.546 314.361ZM400.321 196.364L374.426 245.498H432.27L400.321 196.364Z" fill-rule="evenodd" clip-rule="evenodd" fill="#231F20" />
 					<path d="M325.34 307.431C328.246 300.092 331.628 294.962 335.308 288.178H482.803C493.076 302.976 500.259 311.189 500.87 314.365C503.207 326.598 490.526 336.8 476.658 336.8H447.373V361.19H658.233V336.8H640.472C634.76 336.8 619.954 335.379 606.917 323.963C602.129 319.764 601.653 317.263 596.147 309.264C595.977 309.029 595.778 308.724 595.6 308.475C592.737 304.34 588.602 298.273 583.586 290.856C581.718 288.092 579.757 285.194 577.661 282.089C542.864 230.461 479.784 135.511 479.784 135.511H363.612C363.612 135.511 298.99 252.876 276.917 300.092C257.209 340.758 225.239 338.576 216.977 338.882V363.271L378.048 362.987V337.61H340.565C331.386 337.61 316.161 331.088 325.34 307.431ZM398.758 161.406L465.34 263.788H344.792L398.758 161.406Z" fill="#FFFFFF" />
 				</svg>
-			</div>
-			<svg viewBox="0 0 460 460" class="absolute top-4 left-0 h-[460px] w-[460px] max-[1367px]:hidden">
+			</a>
+			<svg viewBox="0 0 460 460" aria-hidden="true" class="pointer-events-none absolute top-4 left-0 h-[460px] w-[460px] max-[1367px]:hidden">
 				<path d="M90 372H422M96 362V382M416 362V382M60 134V333M50 140H70M50 327H70" fill="none" stroke="#8A8A84" />
 				<path d="M90 378L102 366M410 378L422 366M54 146L66 134M54 333L66 321" fill="none" stroke="#1C1C1C" stroke-width="1.6" />
 			</svg>
@@ -116,7 +116,7 @@
 			     plain stacked rebuild of the same logo + headline + CTA, still
 			     sitting in this same left column beside the contact panel. -->
 			<div class="hidden h-full flex-col justify-center gap-10 px-10 min-[1009px]:max-[1367px]:flex">
-				{@render logoWithTicks('h-[230px] w-auto shrink-0')}
+				<a href="/" aria-label="Adam Fisher Construction — Home" class="block w-fit shrink-0">{@render logoWithTicks('h-[230px] w-auto shrink-0')}</a>
 				<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
 					Building quality, delivering excellence.
 				</div>
@@ -126,7 +126,7 @@
 			<!-- 835-1009px: logo stays beside the headline (like desktop), just
 			     narrower, with the contact panel moving below instead of beside it. -->
 			<div class="hidden items-start gap-8 px-6 py-10 min-[835px]:max-[1009px]:flex">
-				{@render logoWithTicks('h-[180px] w-auto shrink-0')}
+				<a href="/" aria-label="Adam Fisher Construction — Home" class="block w-fit shrink-0">{@render logoWithTicks('h-[180px] w-auto shrink-0')}</a>
 				<div class="flex flex-col gap-6 pt-2">
 					<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">
 						Building quality, delivering excellence.
@@ -140,7 +140,7 @@
 			     between the logo block and the text block. -->
 			<div class="hidden flex-col max-[835px]:flex">
 				<div class="flex items-center justify-center border-b border-line py-10">
-					{@render logoWithTicks('h-[220px] w-auto shrink-0')}
+					<a href="/" aria-label="Adam Fisher Construction — Home" class="block w-fit shrink-0">{@render logoWithTicks('h-[220px] w-auto shrink-0')}</a>
 				</div>
 				<div class="flex flex-col gap-6 px-6 py-10">
 					<div use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-[-0.035em] text-graphite">

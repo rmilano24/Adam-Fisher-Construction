@@ -78,8 +78,8 @@
 
 	{#if section.cta}
 		<div class="cta-area flex gap-3 pr-12 pb-8 pl-12 max-[959px]:mt-8 max-[959px]:px-6 max-[959px]:pb-8">
-			<a href={section.cta.href} class="btn-fx group flex h-12 border border-graphite">
-				<span class="btn-fx-label flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink">
+			<a href={section.cta.href} class="btn-fx group flex h-12 border border-graphite max-[640px]:w-full">
+				<span class="btn-fx-label flex items-center px-5 text-sm leading-[18px] font-medium tracking-tightest text-ink max-[640px]:grow">
 					<span class="btn-fx-text"><span data-text={section.cta.label}>{section.cta.label}</span></span>
 				</span>
 				<span class="btn-fx-arrow flex w-12 shrink-0 items-center justify-center border-l border-graphite">

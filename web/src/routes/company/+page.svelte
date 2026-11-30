@@ -200,14 +200,15 @@
 			<!-- Fixed columns (3 desktop / 2 tablet / 1 mobile) so a short list doesn't
 			     stretch cards across the row. Every card draws its own right + bottom
 			     divider; the grid hangs 1px past the clipped wrapper so the outer edge's
-			     dividers fall outside and don't double up with the frame/section border. -->
-			<div class="overflow-hidden">
+			     dividers fall outside and don't double up with the frame/section border.
+			     The top border separates the cards from the "Our leadership" header. -->
+			<div class="overflow-hidden border-t border-line">
 			<div class="-mr-px -mb-px grid grid-cols-3 max-[1056px]:grid-cols-2 max-[640px]:grid-cols-1">
 				{#each leaders as leader, i (leader._key)}
 					<button
 						type="button"
 						onclick={() => openBio(i)}
-						class="fx-roll group flex min-w-0 cursor-pointer flex-col border-r border-b border-line text-left"
+						class="fx-roll group flex min-w-0 cursor-pointer flex-col border-r border-b border-line text-left transition-colors duration-300 ease-in-out hover:bg-surface-raised focus-visible:bg-surface-raised motion-reduce:transition-none"
 					>
 						<div class="px-6 pt-6">
 							{#if leader.photo?.asset}

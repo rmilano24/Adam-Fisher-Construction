@@ -89,7 +89,7 @@
 			<button
 				type="button"
 				{...props}
-				class="fx-roll flex cursor-pointer items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide text-signal transition-colors duration-300 ease-in-out hover:bg-signal hover:text-on-signal motion-reduce:transition-none max-[515px]:hidden {menuOpen ? 'max-[1056px]:hidden' : ''}"
+				class="fx-roll flex cursor-pointer items-center border-l border-line px-8 text-sm leading-[18px] font-regular tracking-wide whitespace-nowrap text-signal transition-colors duration-300 ease-in-out hover:bg-signal hover:text-on-signal motion-reduce:transition-none max-[516px]:hidden {menuOpen ? 'max-[1056px]:hidden' : ''}"
 			>
 				<span class="btn-fx-text"><span data-text="LET'S TALK">LET'S TALK</span></span>
 			</button>

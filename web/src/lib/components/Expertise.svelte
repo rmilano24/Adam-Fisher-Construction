@@ -309,7 +309,7 @@
 			{#each tabs as tab, i (tab.serviceKey)}
 				<div
 					bind:this={cardEls[i]}
-					class="relative flex min-h-screen w-full scroll-mt-14 shrink-0 flex-col overflow-clip border-t border-graphite bg-surface-raised"
+					class="relative flex min-h-screen w-full scroll-mt-14 shrink-0 flex-col overflow-clip border-t border-graphite bg-surface-raised max-[767px]:min-h-0"
 				>
 				<div class="flex h-14 shrink-0 items-center justify-between border-b border-line px-6">
 					<div class="text-lg leading-[22px] font-medium tracking-tight text-ink">{tab.title}</div>
@@ -317,10 +317,14 @@
 						{String(i + 1).padStart(2, '0')} / {String(tabs.length).padStart(2, '0')}
 					</div>
 				</div>
+				<!-- Stacked (below 960px): the illustration panel takes the card's spare
+				     height (at least 320px) and the text sits right under it, instead of the
+				     text being centred in a tall empty band. Tablets keep full-screen cards
+				     for the stacking scroll; phones (no stacking) size cards to content. -->
 				<div class="flex grow max-[960px]:flex-col">
-					<div class="relative w-[45%] shrink-0 overflow-clip border-r border-line max-[960px]:h-[320px] max-[960px]:w-full max-[960px]:border-r-0 max-[960px]:border-b">
+					<div class="relative w-[45%] shrink-0 overflow-clip border-r border-line max-[960px]:min-h-[320px] max-[960px]:w-full max-[960px]:grow max-[960px]:border-r-0 max-[960px]:border-b">
 						<!-- Drafts in as the card lands (its top nears the top of the screen). -->
-						<div bind:this={imgEls[i]} use:drawOnScroll={{ start: 'top 40%' }} class="h-full w-full">
+						<div bind:this={imgEls[i]} use:drawOnScroll={{ start: 'top 40%' }} class="h-full w-full max-[960px]:absolute max-[960px]:inset-0">
 							<ServiceIcon serviceKey={tab.serviceKey} class="block h-full w-full" />
 						</div>
 						<!-- Corner + marks at a fixed size, each pinned to its own corner so they
@@ -331,7 +335,7 @@
 							</svg>
 						{/each}
 					</div>
-					<div class="flex grow basis-0 flex-col justify-center gap-10 px-8 pt-8 pb-7">
+					<div class="flex grow basis-0 flex-col justify-center gap-10 px-8 pt-8 pb-7 max-[960px]:grow-0 max-[960px]:basis-auto max-[960px]:justify-start">
 						<div class="flex flex-col gap-[18px]">
 							<h3 use:highlightMarkerReveal class="text-6xl leading-[50px] font-semibold tracking-tightest text-ink max-[640px]:text-3xl max-[640px]:leading-[30px] max-[640px]:tracking-[-0.035em]">
 								{tab.title}
@@ -349,7 +353,7 @@
 						</div>
 						<div class="flex items-center gap-8 max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-4">
 							<a href="/projects" class="btn-fx group flex h-12 border border-graphite max-[640px]:w-full">
-								<span class="btn-fx-label flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-tightest text-ink max-[640px]:text-xs max-[640px]:leading-4">
+								<span class="btn-fx-label flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-tightest text-ink max-[640px]:grow max-[640px]:px-5">
 									<span class="btn-fx-text"><span data-text={tab.ctaLabel}>{tab.ctaLabel}</span></span>
 								</span>
 								<span class="btn-fx-arrow flex w-12 shrink-0 items-center justify-center border-l border-graphite">

@@ -112,7 +112,7 @@ export const companyPageQuery = groq`{
     aboutStatement,
     aboutParagraphs,
     principles[]{_key, title, body},
-    leaders[]{_key, name, role, bio, bioSecondary, basedIn, yearsInTrades, builds, photo},
+    leaders[]{_key, name, role, bio, bioSecondary, basedIn, yearsInTrades, builds, photo, bioPhoto},
     teamHeadline,
     teamDescription,
     teamPhotos[]{_key, photo, caption},
@@ -461,6 +461,8 @@ export interface CompanyLeader {
 	yearsInTrades?: string;
 	builds?: string;
 	photo?: SanityImage;
+	/** Casual photo for the bio popup; falls back to `photo`. */
+	bioPhoto?: SanityImage;
 }
 
 export interface CompanyTeamPhoto {

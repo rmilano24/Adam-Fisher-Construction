@@ -61,7 +61,7 @@
 	class="flex h-[calc(100vh-104px)] shrink-0 text-xs leading-[16px] max-[1056px]:h-[calc(100vh-96px)] max-[960px]:h-auto max-[960px]:flex-col"
 >
 	<div
-		class="flex w-col shrink-0 flex-col justify-between border-r border-line px-6 pt-[52px] pb-6 max-[960px]:w-full max-[960px]:justify-start max-[960px]:gap-14 max-[960px]:border-r-0 max-[960px]:pt-14 max-[960px]:pb-8"
+		class="flex w-col shrink-0 flex-col justify-between border-r border-line px-6 pt-[52px] pb-6 max-[960px]:w-full max-[960px]:justify-start max-[960px]:gap-14 max-[960px]:border-r-0 max-[960px]:pt-14 max-[960px]:pb-8 max-[640px]:gap-5 max-[640px]:px-4 max-[640px]:pt-8 max-[640px]:pb-7"
 	>
 		<h1
 			use:highlightMarkerReveal
@@ -69,14 +69,15 @@
 		>
 			{hero.headline}
 		</h1>
-		<div class="flex flex-col gap-9 max-[960px]:flex-row max-[960px]:items-end max-[960px]:justify-between max-[960px]:gap-6 max-[727px]:flex-col max-[727px]:items-stretch max-[727px]:gap-5">
+		<div class="flex flex-col gap-9 max-[960px]:flex-row max-[960px]:items-end max-[960px]:justify-between max-[960px]:gap-6 max-[727px]:flex-col max-[727px]:items-stretch max-[727px]:gap-5 max-[640px]:gap-6">
 			<div
 				class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-graphite max-[960px]:w-[380px] max-[960px]:shrink-0 max-[960px]:text-2xl max-[960px]:leading-8 max-[727px]:w-full max-[640px]:text-xl max-[640px]:leading-26 max-[640px]:tracking-[-0.02em]"
 			>
 				{hero.subheadline}
 			</div>
 			{#if hero.cta}
-				<CtaButton cta={hero.cta} />
+				<!-- Full-width on phones (design: 52px tall, 56px arrow cell). -->
+				<CtaButton cta={hero.cta} class="h-[52px] w-fit shrink-0 max-[640px]:w-full" arrowWidth="w-[54px] max-[640px]:w-14" />
 			{/if}
 		</div>
 	</div>
@@ -109,8 +110,8 @@
 			{#if featuredProject}
 				<!-- Button effect (.btn-fx) when the card itself is hovered (the whole
 				     photo stays clickable); the ↗ arrow pushes out diagonally. -->
-				<div class="btn-fx absolute right-6 bottom-6 flex bg-surface">
-					<span class="btn-fx-label flex flex-col gap-[6px] px-5 py-4 text-ink">
+				<div class="btn-fx absolute right-6 bottom-6 flex bg-surface max-[640px]:right-4 max-[640px]:bottom-4 max-[640px]:left-4">
+					<span class="btn-fx-label flex flex-col gap-[6px] px-5 py-4 text-ink max-[640px]:grow">
 						<span class="text-3xs leading-[12px] font-medium tracking-[0.2em] text-muted font-mono transition-colors duration-300 ease-in-out [.btn-fx:hover_&]:text-subtle">
 							FEATURED PROJECT
 						</span>

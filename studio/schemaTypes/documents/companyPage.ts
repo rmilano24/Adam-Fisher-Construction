@@ -118,6 +118,11 @@ export const companyPage = defineType({
               type: 'string',
             }),
             imageField('photo', 'Headshot', {required: false, recommendedWidth: 900, recommendedHeight: 1100}),
+            {
+              ...imageField('bioPhoto', 'Bio photo', {required: false, recommendedWidth: 1080, recommendedHeight: 1400}),
+              description:
+                'Optional. A casual or candid photo shown in the bio popup (the headshot stays on the card). Falls back to the headshot if empty. Recommended size: 1080×1400px or larger. Keep the file under 1MB.',
+            },
           ],
           preview: {select: {title: 'name', subtitle: 'role', media: 'photo'}},
         }),

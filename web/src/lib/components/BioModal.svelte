@@ -24,8 +24,10 @@
 	const hasMultiple = $derived(leaders.length > 1);
 	const nextLeader = $derived(leaders[(index + 1) % leaders.length]);
 
+	// The bio popup prefers the leader's casual "Bio photo", falling back to the headshot.
+	const modalPhoto = $derived(current?.bioPhoto?.asset ? current.bioPhoto : current?.photo);
 	const photoUrl = $derived(
-		current?.photo?.asset ? urlFor(current.photo).width(900).quality(85).url() : undefined
+		modalPhoto?.asset ? urlFor(modalPhoto).width(900).quality(85).url() : undefined
 	);
 
 	const details = $derived(

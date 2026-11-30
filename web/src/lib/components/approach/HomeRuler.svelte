@@ -3,7 +3,7 @@
 	import gsap from 'gsap';
 
 	// Homepage Approach ruler (Paper → Desktop Prototype → Home → "Ruler timeline").
-	// Ticks rise from a baseline like a tape measure: a major tick at the start of
+	// Ticks hang from a top rule like a tape measure: a major tick at the start of
 	// each step, a mid tick every 5th, minor ticks between. The red playhead rests
 	// a few ticks into the first step and follows the mouse while it's over the
 	// timeline; ticks it has passed darken, and -- like the Approach page's
@@ -136,15 +136,16 @@
 		onselect?.(Math.min(Math.max(index, 0), stepCount - 1));
 	}}
 >
-	<!-- Baseline: dark up to the playhead, light after it. -->
-	<div class="absolute inset-x-0 top-10 h-[1.6px] bg-line"></div>
-	<div class="absolute top-10 left-0 h-[1.6px] bg-graphite" style="width: {progress * 100}%"></div>
+	<!-- Flipped (Paper Desktop Prototype → Home → "Ruler timeline"): the rule runs
+	     along the top and ticks hang down from it. Dark up to the playhead, light after. -->
+	<div class="absolute inset-x-0 top-2 h-[1.6px] bg-line"></div>
+	<div class="absolute top-2 left-0 h-[1.6px] bg-graphite" style="width: {progress * 100}%"></div>
 
 	{#each ticks as i (i)}
 		{@const size = sizeOf(i)}
 		<div
 			bind:this={tickEls[i]}
-			class="absolute bottom-4 origin-bottom {size === 'major'
+			class="absolute top-2 origin-top {size === 'major'
 				? 'h-[30px] w-[1.2px]'
 				: size === 'mid'
 					? 'h-[18px] w-px'
