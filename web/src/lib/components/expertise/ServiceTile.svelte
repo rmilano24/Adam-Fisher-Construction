@@ -47,7 +47,8 @@
 					aria-hidden="true"
 					class="absolute inset-0 bg-[linear-gradient(to_right,var(--color-tick)_1px,transparent_1px),linear-gradient(to_bottom,var(--color-tick)_1px,transparent_1px)] bg-[size:40px_40px] bg-center opacity-0 transition-opacity duration-300 group-hover:opacity-60"
 				></div>
-				<div class="h-full w-full opacity-60 grayscale transition-all duration-300 group-hover:opacity-100 group-hover:grayscale-0">
+				<!-- Faded grey until hovered -- only where hover exists; touch devices show it in full colour. -->
+				<div class="h-full w-full transition-all duration-300 [@media(hover:hover)]:opacity-60 [@media(hover:hover)]:grayscale group-hover:opacity-100 group-hover:grayscale-0">
 					{@render icon()}
 				</div>
 				<!-- Corner + marks, each pinned 16px in from its own corner. -->
