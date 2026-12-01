@@ -266,8 +266,8 @@
 						</div>
 					</div>
 
-					<div class="flex shrink-0 gap-6">
-						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
+					<div class="flex shrink-0 gap-6 max-[960px]:flex-col">
+						<div class="flex h-19 grow basis-0 flex-col max-[960px]:basis-auto justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
 							<div class="flex gap-5">
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									02
@@ -285,7 +285,7 @@
 								/>
 							</div>
 						</div>
-						<div class="flex h-19 grow basis-0 flex-col justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
+						<div class="flex h-19 grow basis-0 flex-col max-[960px]:basis-auto justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
 							<div class="flex gap-5">
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									03

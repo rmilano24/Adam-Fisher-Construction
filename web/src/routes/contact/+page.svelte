@@ -250,8 +250,8 @@
 						</div>
 					</div>
 
-					<div class="flex gap-8">
-						<div class="flex h-19 grow basis-0 flex-col justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
+					<div class="flex gap-8 max-[960px]:flex-col max-[960px]:gap-6">
+						<div class="flex h-19 grow basis-0 flex-col max-[960px]:basis-auto justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 							<div class="flex gap-4">
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									02
@@ -269,7 +269,7 @@
 								/>
 							</div>
 						</div>
-						<div class="flex h-19 grow basis-0 flex-col justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
+						<div class="flex h-19 grow basis-0 flex-col max-[960px]:basis-auto justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 							<div class="flex gap-4">
 								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									03
@@ -422,8 +422,8 @@
 				</div>
 
 				{#if siteSettings}
-					<div class="flex gap-4 border-b border-line px-6 py-4">
-						<div class="w-24 shrink-0 pt-1 text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+					<div class="flex gap-4 border-b border-line px-6 py-4 max-[640px]:gap-3">
+						<div class="w-24 shrink-0 pt-1 max-[640px]:w-[68px] text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 							PHONE
 						</div>
 						<div class="flex min-w-0 grow basis-0 flex-col gap-1">
@@ -433,22 +433,24 @@
 						</div>
 					</div>
 
-					<div class="flex gap-4 border-b border-line px-6 py-4">
-						<div class="w-24 shrink-0 pt-1 text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+					<div class="flex gap-4 border-b border-line px-6 py-4 max-[640px]:gap-3">
+						<div class="w-24 shrink-0 pt-1 max-[640px]:w-[68px] text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 							EMAIL
 						</div>
 						<div class="flex min-w-0 grow basis-0 flex-col gap-1">
 							<a
 								href="mailto:{siteSettings.email}"
-								class="text-md leading-5 font-medium text-ink hover:text-signal"
+								class="text-md leading-5 font-medium text-ink [overflow-wrap:anywhere] hover:text-signal"
 							>
-								{siteSettings.email}
+								<!-- Long addresses break after the @ on narrow phones rather than
+								     running off the edge (or splitting mid-domain). -->
+								{#if siteSettings.email?.includes('@')}{siteSettings.email.split('@')[0]}@<wbr />{siteSettings.email.split('@')[1]}{:else}{siteSettings.email}{/if}
 							</a>
 						</div>
 					</div>
 
-					<div class="flex gap-4 border-b border-line px-6 py-4">
-						<div class="w-24 shrink-0 pt-1 text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+					<div class="flex gap-4 border-b border-line px-6 py-4 max-[640px]:gap-3">
+						<div class="w-24 shrink-0 pt-1 max-[640px]:w-[68px] text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 							BASED IN
 						</div>
 						<div class="flex min-w-0 grow basis-0 flex-col gap-1">
@@ -462,8 +464,8 @@
 					</div>
 
 					{#if siteSettings.hours}
-						<div class="flex gap-4 border-b border-line px-6 py-4">
-							<div class="w-24 shrink-0 pt-1 text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+						<div class="flex gap-4 border-b border-line px-6 py-4 max-[640px]:gap-3">
+							<div class="w-24 shrink-0 pt-1 max-[640px]:w-[68px] text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 								HOURS
 							</div>
 							<div class="flex min-w-0 grow basis-0 flex-col gap-1">
@@ -472,8 +474,8 @@
 						</div>
 					{/if}
 
-					<div class="flex gap-4 border-b border-line px-6 py-4">
-						<div class="w-24 shrink-0 pt-1 text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+					<div class="flex gap-4 border-b border-line px-6 py-4 max-[640px]:gap-3">
+						<div class="w-24 shrink-0 pt-1 max-[640px]:w-[68px] text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 							LICENSE
 						</div>
 						<div class="flex min-w-0 grow basis-0 flex-col gap-1">
@@ -500,8 +502,8 @@
 				</div>
 
 				{#each contactPage.nextSteps as step, i (step._key)}
-					<div class="flex gap-4 border-b border-line px-6 py-4">
-						<div class="w-24 shrink-0 pt-1 text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+					<div class="flex gap-4 border-b border-line px-6 py-4 max-[640px]:gap-3">
+						<div class="w-24 shrink-0 pt-1 max-[640px]:w-[68px] text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 							{String(i + 1).padStart(2, '0')}
 						</div>
 						<div class="flex min-w-0 grow basis-0 flex-col gap-1">

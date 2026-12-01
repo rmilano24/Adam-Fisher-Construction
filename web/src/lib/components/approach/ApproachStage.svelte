@@ -110,10 +110,12 @@
 
 		const trigger = ScrollTrigger.create({
 			// Pin the nav + stage right under that border ruler, from page load.
-			// Border + nav + stage are exactly 100vh tall together (the stage is
+			// Border + nav + stage are exactly 100svh tall together (the stage is
 			// sized to the viewport minus both), so everything stays in place --
 			// border and nav at the top, scroll ruler at the bottom -- for the
-			// whole horizontal scroll.
+			// whole horizontal scroll. svh (the height with mobile browser
+			// toolbars showing) keeps the scroll ruler above Safari's bottom bar;
+			// it doesn't change as the toolbar hides, so the pin never jumps.
 			trigger: pinEl,
 			start: () => `top ${blueprintRuler?.offsetHeight ?? 0}px`,
 			end: () => '+=' + distance(),
@@ -210,7 +212,7 @@
 	{@render header?.()}
 	<section
 		bind:this={wrapperEl}
-		class="relative h-[calc(100vh-104px)] overflow-hidden max-[1056px]:h-[calc(100vh-96px)] max-[515px]:h-[calc(100vh-76px)] bg-[#141413] text-[#E8E8DE] [--center:57%] [--slot:41] [--width:60%] max-[960px]:[--center:60%] max-[960px]:[--slot:46] max-[960px]:[--width:66%] max-[640px]:[--center:50%] max-[640px]:[--slot:78] max-[640px]:[--width:120%]"
+		class="relative h-[calc(100svh-104px)] overflow-hidden max-[1056px]:h-[calc(100svh-96px)] max-[515px]:h-[calc(100svh-76px)] bg-[#141413] text-[#E8E8DE] [--center:57%] [--slot:41] [--width:60%] max-[960px]:[--center:60%] max-[960px]:[--slot:46] max-[960px]:[--width:66%] max-[640px]:[--center:50%] max-[640px]:[--slot:78] max-[640px]:[--width:120%]"
 	>
 		<!-- Illustration strip: slides under the copy, neighbours stay on
 		     screen faded. Positioned in the band above the ruler. -->

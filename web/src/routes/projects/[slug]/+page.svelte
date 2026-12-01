@@ -475,6 +475,6 @@
 		images={realPhotos.map((p) => urlFor(p.photo).width(1600).quality(85).url())}
 		name={project.name}
 		room={realPhotos[lightboxIndex]?.room ?? ''}
-		startIndex={lightboxIndex}
+		bind:index={lightboxIndex}
 	/>
 {/if}

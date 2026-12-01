@@ -62,10 +62,15 @@
 	});
 
 	let lightboxOpen = $state(false);
-	let lightboxTile = $state<GridPhoto | null>(null);
+	let lightboxIndex = $state(0);
+
+	// The lightbox browses every photo in the current filter, in grid order, so
+	// prev/next and the thumbnails match what's on the page.
+	const lightboxTiles = $derived(filteredTiles.filter((t) => t.photo?.asset));
+	const lightboxTile = $derived(lightboxTiles[lightboxIndex]);
 
 	function openLightbox(tile: GridPhoto) {
-		lightboxTile = tile;
+		lightboxIndex = Math.max(lightboxTiles.indexOf(tile), 0);
 		lightboxOpen = true;
 	}
 </script>
@@ -277,11 +282,13 @@
 	<Footer border />
 </BlueprintFrame>
 
-{#if lightboxTile?.photo?.asset}
+{#if lightboxTiles.length}
 	<ProjectLightbox
 		bind:open={lightboxOpen}
-		images={[urlFor(lightboxTile.photo).width(1600).quality(85).url()]}
-		name={lightboxTile.caption ?? 'Adam Fisher Construction'}
+		bind:index={lightboxIndex}
+		images={lightboxTiles.map((t) => urlFor(t.photo).width(1600).quality(85).url())}
+		thumbs={lightboxTiles.map((t) => urlFor(t.photo).width(120).height(80).fit('crop').url())}
+		name={lightboxTile?.caption ?? 'Adam Fisher Construction'}
 		room={PROJECT_CATEGORIES.find((c) => c.value === lightboxTile?.category)?.label.toUpperCase() ?? ''}
 	/>
 {/if}

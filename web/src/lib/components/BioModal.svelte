@@ -86,7 +86,7 @@
 		<Dialog.Content
 			showCloseButton={false}
 			onkeydown={handleKeydown}
-			class="m-0 inset-0 top-0 left-0 flex h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-graphite p-0 outline-none data-closed:zoom-out-100 data-open:zoom-in-100"
+			class="m-0 inset-0 top-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-graphite p-0 outline-none data-closed:zoom-out-100 data-open:zoom-in-100"
 		>
 			<Dialog.Title class="sr-only">{current.name} — {current.role}</Dialog.Title>
 

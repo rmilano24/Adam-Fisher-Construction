@@ -4,21 +4,26 @@
 	let {
 		open = $bindable(false),
 		images,
+		thumbs,
 		name,
 		room,
-		startIndex = 0
+		index = $bindable(0)
 	}: {
 		open?: boolean;
 		images: string[];
+		/** Smaller versions of `images` for the thumbnail strip (falls back to `images`). */
+		thumbs?: string[];
 		name: string;
 		room: string;
-		startIndex?: number;
+		/** The photo showing. Set it before opening; bind it to follow browsing. */
+		index?: number;
 	} = $props();
 
-	let index = $state(0);
-
+	// Keep the active thumbnail in view when the strip overflows (long galleries,
+	// e.g. every photo on the Projects page).
+	let thumbEls: HTMLElement[] = $state([]);
 	$effect(() => {
-		if (open) index = startIndex;
+		thumbEls[index]?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
 	});
 
 	const current = $derived(images[index]);
@@ -60,7 +65,7 @@
 	<Dialog.Content
 		showCloseButton={false}
 		onkeydown={handleKeydown}
-		class="m-0 inset-0 top-0 left-0 flex h-screen w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-graphite p-0 outline-none data-closed:zoom-out-100 data-open:zoom-in-100"
+		class="m-0 inset-0 top-0 left-0 flex h-dvh w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 rounded-none bg-graphite p-0 outline-none data-closed:zoom-out-100 data-open:zoom-in-100"
 	>
 		<Dialog.Title class="sr-only">{name} — {room}</Dialog.Title>
 
@@ -160,9 +165,10 @@
 			</div>
 
 			{#if hasMultiple}
-				<div class="flex grow basis-0 items-center justify-center gap-2 max-[640px]:hidden">
-					{#each images as img, i (i)}
+				<div class="flex min-w-0 grow basis-0 items-center justify-center-safe gap-2 overflow-x-auto [scrollbar-width:none] max-[640px]:hidden">
+					{#each thumbs ?? images as img, i (i)}
 						<button
+							bind:this={thumbEls[i]}
 							type="button"
 							onclick={() => (index = i)}
 							aria-label="View photo {i + 1}"
