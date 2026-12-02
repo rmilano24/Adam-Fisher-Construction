@@ -1,6 +1,6 @@
 <script lang="ts">
 	import { abbreviateState } from '$lib/contactInfo';
-	import { urlFor } from '$lib/sanity/image';
+	import Photo from '$lib/components/Photo.svelte';
 	import type { FeaturedProject, HeroSection, SiteSettings } from '$lib/sanity/queries';
 	import CtaButton from '$lib/components/CtaButton.svelte';
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
@@ -23,36 +23,11 @@
 			: []
 	);
 
-	const backgroundUrl = $derived(
-		featuredProject?.heroPhoto?.asset
-			? urlFor(featuredProject.heroPhoto).width(1600).quality(80).url()
-			: undefined
-	);
-
-	// Fades the photo in once it's actually loaded instead of letting it pop in
-	// abruptly mid-scroll on a slow connection.
-	let photoLoaded = $state(false);
-
-	$effect(() => {
-		photoLoaded = false;
-		const url = backgroundUrl;
-		if (!url) return;
-
-		const img = new Image();
-		img.src = url;
-		if (img.complete) {
-			photoLoaded = true;
-			return;
-		}
-
-		const reveal = () => (photoLoaded = true);
-		img.addEventListener('load', reveal);
-		img.addEventListener('error', reveal);
-		return () => {
-			img.removeEventListener('load', reveal);
-			img.removeEventListener('error', reveal);
-		};
-	});
+	// The photo fills the column right of the 519px copy column (plus the rails)
+	// on desktop, and the full width once the hero stacks below 960px. On phones
+	// it claims 75vw so 3x screens pick the 960px file instead of 1280px -- a
+	// third of the bytes, and no visible difference on a photo.
+	const HERO_SIZES = '(max-width: 640px) 75vw, (max-width: 960px) 100vw, calc(100vw - 570px)';
 </script>
 
 <!-- 104px = top ruler (h-6, 24px) + nav (h-20, 80px) from BlueprintFrame/Nav, so the
@@ -104,10 +79,16 @@
 		<svelte:element
 			this={featuredProject ? 'a' : 'div'}
 			href={featuredProject ? `/projects/${featuredProject.slug}` : undefined}
-			class="relative grow basis-0 overflow-clip border-t border-line bg-placeholder bg-cover bg-center transition-opacity duration-700 max-[960px]:h-[560px] max-[960px]:grow-0 max-[960px]:basis-auto"
-			class:opacity-0={backgroundUrl && !photoLoaded}
-			style={backgroundUrl ? `background-image: url('${backgroundUrl}')` : undefined}
+			class="relative isolate grow basis-0 overflow-clip border-t border-line bg-placeholder max-[960px]:h-[560px] max-[960px]:grow-0 max-[960px]:basis-auto"
 		>
+			<!-- The biggest thing above the fold: high priority + preloaded (see Photo). -->
+			<Photo
+				image={featuredProject?.heroPhoto}
+				alt={featuredProject?.heroPhoto?.alt ?? featuredProject?.name ?? ''}
+				sizes={HERO_SIZES}
+				widths={[640, 960, 1280, 1600]}
+				priority
+			/>
 			{#if featuredProject}
 				<!-- Button effect (.btn-fx) when the card itself is hovered (the whole
 				     photo stays clickable); the ↗ arrow pushes out diagonally. -->

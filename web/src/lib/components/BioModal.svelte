@@ -27,7 +27,7 @@
 	// The bio popup prefers the leader's casual "Bio photo", falling back to the headshot.
 	const modalPhoto = $derived(current?.bioPhoto?.asset ? current.bioPhoto : current?.photo);
 	const photoUrl = $derived(
-		modalPhoto?.asset ? urlFor(modalPhoto).width(900).quality(85).url() : undefined
+		modalPhoto?.asset ? urlFor(modalPhoto).width(900).quality(85).auto('format').url() : undefined
 	);
 
 	const details = $derived(

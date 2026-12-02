@@ -1,7 +1,7 @@
 <script lang="ts">
+	import Photo from '$lib/components/Photo.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 	import { useQuery } from '@sanity/sveltekit';
-	import { urlFor } from '$lib/sanity/image';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
@@ -17,13 +17,6 @@
 
 	const leaders = $derived(companyPage?.leaders ?? []);
 	const adam = $derived(leaders[0]);
-	const adamPhotoUrl = $derived(
-		adam?.photo?.asset ? urlFor(adam.photo).width(900).quality(80).url() : undefined
-	);
-
-	function leaderPhotoUrl(leader: (typeof leaders)[number]) {
-		return leader.photo?.asset ? urlFor(leader.photo).width(700).quality(80).url() : undefined;
-	}
 
 	let bioModalOpen = $state(false);
 	let bioModalIndex = $state(0);
@@ -33,10 +26,6 @@
 		bioModalOpen = true;
 	}
 
-	function teamPhotoUrl(photo: NonNullable<CompanyPageQueryResult['companyPage']>['teamPhotos'][number]['photo']) {
-		// Uncropped: each mosaic slot has its own shape, so let the slot frame it.
-		return photo.asset ? urlFor(photo).width(1400).fit('max').quality(80).url() : undefined;
-	}
 
 	// Crew mosaic (Paper: Company → "Crew · mosaic"), repeating every 6 photos on
 	// a 12-column grid:
@@ -107,9 +96,16 @@
 		<section class="flex border-b border-line text-xs leading-[16px] antialiased max-[720px]:flex-col">
 			<div class="flex w-col shrink-0 flex-col border-r border-line max-[1111px]:w-[37%] max-[1111px]:shrink max-[720px]:w-full max-[720px]:border-r-0 max-[720px]:border-b">
 				<div
-					class="min-h-[720px] grow bg-placeholder bg-cover bg-[50%_30%] max-[720px]:h-[440px] max-[720px]:min-h-0 max-[720px]:grow-0"
-					style={adamPhotoUrl ? `background-image: url('${adamPhotoUrl}')` : undefined}
-				></div>
+					class="relative isolate min-h-[720px] grow bg-placeholder max-[720px]:h-[440px] max-[720px]:min-h-0 max-[720px]:grow-0"
+				>
+					<Photo
+						image={adam?.photo}
+						alt={adam?.photo?.alt ?? adam?.name ?? ''}
+						position="50% 30%"
+						sizes="(max-width: 720px) 100vw, 40vw"
+						widths={[480, 800, 1200]}
+					/>
+				</div>
 				{#if adam}
 					<div class="flex h-[52px] shrink-0 items-center justify-between border-t border-line px-6">
 						<div class="text-md leading-[18px] font-medium text-ink">{adam.name}</div>
@@ -213,12 +209,14 @@
 						<div class="px-6 pt-6">
 							{#if leader.photo?.asset}
 								<!-- Same slow zoom as the project galleries, on hovering the card. -->
-								<div class="relative h-[420px] overflow-clip bg-placeholder">
-									<div
-										aria-hidden="true"
-										class="absolute inset-0 bg-cover bg-center transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
-										style="background-image: url('{leaderPhotoUrl(leader)}')"
-									></div>
+								<div class="relative isolate h-[420px] overflow-clip bg-placeholder">
+									<Photo
+										image={leader.photo}
+										alt={leader.photo?.alt ?? leader.name}
+										sizes="(max-width: 640px) 100vw, (max-width: 1056px) 50vw, 33vw"
+										widths={[400, 640, 960]}
+										class="transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
+									/>
 								</div>
 							{:else}
 								<div class="relative h-[420px] bg-placeholder">
@@ -273,14 +271,16 @@
 
 			<div class="grid grid-cols-12 gap-4 px-6 pb-10 max-[1056px]:grid-cols-2 max-[640px]:grid-cols-1">
 				{#each companyPage.teamPhotos as photo, i (photo._key)}
-					<div class="relative min-w-0 overflow-clip bg-placeholder {teamTileClass(i, companyPage.teamPhotos.length)}">
+					<div class="relative isolate min-w-0 overflow-clip bg-placeholder {teamTileClass(i, companyPage.teamPhotos.length)}">
 						{#if photo.photo?.asset}
 							<!-- Static: these photos aren't clickable, so no hover state. -->
-							<div
-								aria-hidden="true"
-								class="absolute inset-0 bg-cover bg-center"
-								style="background-image: url('{teamPhotoUrl(photo.photo)}')"
-							></div>
+							<Photo
+								image={photo.photo}
+								alt={photo.photo.alt ?? photo.caption ?? ''}
+								sizes={i % 6 === 0
+									? '(max-width: 640px) 100vw, (max-width: 1056px) 100vw, 66vw'
+									: '(max-width: 640px) 100vw, (max-width: 1056px) 50vw, 33vw'}
+							/>
 						{:else}
 							<div class="absolute top-3.5 left-4 text-3xs leading-[14px] font-medium tracking-[0.16em] text-subtle font-mono">
 								PHOTO TO COME

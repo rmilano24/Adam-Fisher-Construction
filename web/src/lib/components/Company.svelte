@@ -1,15 +1,10 @@
 <script lang="ts">
-	import { urlFor } from '$lib/sanity/image';
+	import Photo from '$lib/components/Photo.svelte';
 	import type { CompanyTeaserSection } from '$lib/sanity/queries';
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 
 	let { section }: { section: CompanyTeaserSection } = $props();
 
-	const portraitUrl = $derived(
-		section.portraitImage?.asset
-			? urlFor(section.portraitImage).width(900).quality(85).url()
-			: undefined
-	);
 	const points = $derived(section.points ?? []);
 	const rows = $derived([points.slice(0, 2), points.slice(2, 4)]);
 </script>
@@ -35,9 +30,15 @@
 		class="photo-area flex flex-col gap-4 border-r border-line p-6 max-[959px]:mt-8 max-[959px]:border-r-0 max-[959px]:px-0"
 	>
 		<div
-			class="grow basis-0 overflow-clip bg-placeholder bg-cover bg-center max-[959px]:h-[400px] max-[959px]:grow-0 max-[959px]:basis-auto"
-			style={portraitUrl ? `background-image: url('${portraitUrl}')` : undefined}
-		></div>
+			class="relative isolate grow basis-0 overflow-clip bg-placeholder max-[959px]:h-[400px] max-[959px]:grow-0 max-[959px]:basis-auto"
+		>
+			<Photo
+				image={section.portraitImage}
+				alt={section.portraitCaption?.name ?? ''}
+				sizes="(max-width: 959px) 100vw, 45vw"
+				widths={[480, 800, 1200]}
+			/>
+		</div>
 		<div class="flex justify-between max-[959px]:px-6">
 			<div class="text-md leading-[18px] font-medium text-ink max-[640px]:text-sm">{section.portraitCaption?.name ?? ''}</div>
 			<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted uppercase font-mono">

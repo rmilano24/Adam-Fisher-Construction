@@ -1,7 +1,7 @@
 <script lang="ts">
+	import Photo from '$lib/components/Photo.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 	import { useQuery } from '@sanity/sveltekit';
-	import { urlFor } from '$lib/sanity/image';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
@@ -21,9 +21,6 @@
 	const expertisePage = $derived(result?.expertisePage);
 	const services = $derived(expertisePage?.services ?? []);
 
-	const photoUrl = $derived(
-		expertisePage?.photo?.asset ? urlFor(expertisePage.photo).width(1920).quality(80).url() : undefined
-	);
 </script>
 
 <Seo
@@ -66,9 +63,9 @@
 		</section>
 
 		<section
-			class="relative h-[800px] shrink-0 overflow-clip border-b border-line bg-placeholder bg-cover bg-center"
-			style={photoUrl ? `background-image: url('${photoUrl}')` : undefined}
+			class="relative isolate h-[800px] shrink-0 overflow-clip border-b border-line bg-placeholder"
 		>
+			<Photo image={expertisePage.photo} alt={expertisePage.photo?.alt ?? ''} widths={[640, 960, 1280, 1600, 2000]} />
 			<div class="absolute bottom-0 left-0 flex w-drawer flex-col gap-5 border-t border-r border-line bg-surface px-6 pt-7 pb-8 max-[674px]:w-full">
 				<div class="flex items-center gap-2.5">
 					<div class="size-2 shrink-0 bg-graphite"></div>

@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Photo from '$lib/components/Photo.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 	import { onMount } from 'svelte';
 	import { useQuery } from '@sanity/sveltekit';
@@ -19,9 +20,6 @@
 	const projects = $derived(result?.projects ?? []);
 
 	const featured = $derived(projects.find((p) => p.slug === result?.featuredProjectSlug));
-	const featuredPhotoUrl = $derived(
-		featured?.heroPhoto?.asset ? urlFor(featured.heroPhoto).width(1600).quality(80).url() : undefined
-	);
 
 	const tiles = $derived(projectsPage?.galleryPhotos ?? []);
 
@@ -106,9 +104,17 @@
 		{#if featured}
 			<section class="flex h-[560px] shrink-0 border-t border-b border-line text-xs leading-[16px] antialiased max-[1009px]:h-auto max-[1009px]:flex-col">
 				<div
-					class="min-w-0 grow basis-0 bg-placeholder bg-cover bg-[50%_55%] max-[1009px]:h-[480px] max-[1009px]:w-full max-[1009px]:grow-0 max-[1009px]:basis-auto"
-					style={featuredPhotoUrl ? `background-image: url('${featuredPhotoUrl}')` : undefined}
-				></div>
+					class="relative isolate min-w-0 grow basis-0 bg-placeholder max-[1009px]:h-[480px] max-[1009px]:w-full max-[1009px]:grow-0 max-[1009px]:basis-auto"
+				>
+					<!-- Usually the first photo on screen here, so it loads first. -->
+					<Photo
+						image={featured.heroPhoto}
+						alt={featured.heroPhoto?.alt ?? featured.name}
+						position="50% 55%"
+						sizes="(max-width: 1009px) 100vw, calc(100vw - 570px)"
+						priority
+					/>
+				</div>
 				<div class="flex w-col shrink-0 flex-col justify-between border-l border-line px-6 pt-7 pb-6 max-[1009px]:w-full max-[1009px]:flex-row max-[1009px]:gap-10 max-[1009px]:border-t max-[1009px]:border-l-0 max-[1009px]:py-7 max-[768px]:flex-col">
 					<div class="flex flex-col gap-5 max-[1009px]:min-w-0 max-[1009px]:flex-1">
 						<div class="flex items-center gap-2.5">
@@ -220,16 +226,18 @@
 								<button
 									type="button"
 									onclick={() => openLightbox(tile)}
-									class="group relative block w-full shrink-0 cursor-pointer overflow-clip bg-placeholder text-left"
+									class="group relative isolate block w-full shrink-0 cursor-pointer overflow-clip bg-placeholder text-left"
 									style="aspect-ratio: {tile.photo.aspectRatio ?? 1.4}"
 								>
 									<!-- The photo sits on its own layer so it can zoom slowly on hover
 									     without scaling the corner marks and VIEW PHOTO tag above it. -->
-									<div
-										aria-hidden="true"
-										class="absolute inset-0 bg-cover bg-center transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
-										style="background-image: url('{urlFor(tile.photo).width(640).quality(80).url()}')"
-									></div>
+									<Photo
+										image={tile.photo}
+										alt={tile.photo.alt ?? tile.caption ?? ''}
+										sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw"
+										widths={[400, 640, 960, 1280]}
+										class="transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
+									/>
 									<svg width="13" height="13" viewBox="0 0 13 13" class="absolute top-4 left-4 opacity-0 transition-opacity group-hover:opacity-100">
 										<path d="M6.5 0v13M0 6.5h13" fill="#000000" stroke="#FFFFFF" stroke-width="1.2" />
 									</svg>
@@ -263,6 +271,11 @@
 									{#if tile.caption}
 										<div class="text-md leading-[18px] font-medium tracking-tight text-ink">{tile.caption}</div>
 									{/if}
+									{#if tile.room}
+										<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted uppercase font-mono">
+											{tile.room}
+										</div>
+									{/if}
 								</div>
 								<svg width="12" height="12" viewBox="0 0 12 12" class="shrink-0">
 									<path d="M1 4.5V1h3.5M7.5 1H11v3.5M11 7.5V11H7.5M4.5 11H1V7.5" fill="none" stroke="#A3A39D" stroke-width="1.3" />
@@ -286,9 +299,10 @@
 	<ProjectLightbox
 		bind:open={lightboxOpen}
 		bind:index={lightboxIndex}
-		images={lightboxTiles.map((t) => urlFor(t.photo).width(1600).quality(85).url())}
-		thumbs={lightboxTiles.map((t) => urlFor(t.photo).width(120).height(80).fit('crop').url())}
+		ratios={lightboxTiles.map((t) => t.photo?.aspectRatio)}
+		images={lightboxTiles.map((t) => urlFor(t.photo).width(1600).quality(85).auto('format').url())}
+		thumbs={lightboxTiles.map((t) => urlFor(t.photo).width(120).height(80).fit('crop').auto('format').url())}
 		name={lightboxTile?.caption ?? 'Adam Fisher Construction'}
-		room={PROJECT_CATEGORIES.find((c) => c.value === lightboxTile?.category)?.label.toUpperCase() ?? ''}
+		room={(lightboxTile?.room || PROJECT_CATEGORIES.find((c) => c.value === lightboxTile?.category)?.label || '').toUpperCase()}
 	/>
 {/if}

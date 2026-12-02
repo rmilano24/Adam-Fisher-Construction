@@ -132,7 +132,7 @@
 </script>
 
 {#snippet corner()}
-	<svg width="12" height="12" viewBox="0 0 12 12" class="shrink-0">
+	<svg viewBox="0 0 12 12" class="size-3 shrink-0 max-[515px]:size-2">
 		<path d="M6 0v12M0 6h12" fill="none" stroke="var(--color-subtle)" stroke-width="1.5" />
 	</svg>
 {/snippet}
@@ -145,12 +145,13 @@
 	</Drawer.Trigger>
 	<Drawer.Content class="w-[720px] max-w-full overflow-hidden">
 		<form class="flex h-full text-xs leading-[16px] antialiased" onsubmit={handleSubmit}>
-			<div class="flex w-6 shrink-0 flex-col border-r border-line">
+			<!-- Rail + rulers shrink below 515px to match the site frame (BlueprintFrame/BlueprintRuler). -->
+			<div class="flex w-6 shrink-0 flex-col border-r border-line max-[515px]:w-[13px]">
 				<div class="flex h-16 shrink-0 items-center justify-center border-b border-line">
 					{@render corner()}
 				</div>
 				<div class="grow {vTicks}"></div>
-				<div class="flex h-6 shrink-0 items-center justify-center border-t border-line">
+				<div class="flex h-6 shrink-0 items-center justify-center border-t border-line max-[515px]:h-4">
 					{@render corner()}
 				</div>
 			</div>
@@ -453,7 +454,7 @@
 					</div>
 				</div>
 
-				<div class="h-6 shrink-0 border-t border-line {hTicks}"></div>
+				<div class="h-6 shrink-0 border-t border-line max-[515px]:h-4 {hTicks}"></div>
 			</div>
 		</form>
 	</Drawer.Content>

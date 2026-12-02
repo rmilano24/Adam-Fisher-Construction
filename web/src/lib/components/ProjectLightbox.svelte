@@ -5,6 +5,7 @@
 		open = $bindable(false),
 		images,
 		thumbs,
+		ratios,
 		name,
 		room,
 		index = $bindable(0)
@@ -13,6 +14,9 @@
 		images: string[];
 		/** Smaller versions of `images` for the thumbnail strip (falls back to `images`). */
 		thumbs?: string[];
+		/** Width ÷ height of each photo, so the frame takes the photo's own shape
+		 *  (portraits aren't cropped to landscape). Falls back to 3:2. */
+		ratios?: (number | undefined)[];
 		name: string;
 		room: string;
 		/** The photo showing. Set it before opening; bind it to follow browsing. */
@@ -27,6 +31,17 @@
 	});
 
 	const current = $derived(images[index]);
+	const ratio = $derived(ratios?.[index] || 1.5);
+
+	// Warm the photos either side of the current one, so arrowing or swiping
+	// to them shows the photo immediately instead of an empty frame.
+	$effect(() => {
+		if (!open || images.length < 2) return;
+		for (const i of [index + 1, index - 1]) {
+			const url = images[(i + images.length) % images.length];
+			if (url) new Image().src = url;
+		}
+	});
 	const hasMultiple = $derived(images.length > 1);
 
 	function prev() {
@@ -110,33 +125,47 @@
 				{/if}
 			</div>
 
-			<div
-				class="relative aspect-[3/2] w-full max-h-full max-w-[1050px] min-h-0 min-w-0 bg-[#2A2A28] bg-cover bg-center max-[640px]:aspect-[4/3] max-[640px]:max-w-none max-[640px]:touch-pan-y"
-				style={current ? `background-image: url('${current}')` : undefined}
-				role="img"
-				aria-label="{name} — {room}, photo {index + 1} of {images.length}"
-				ontouchstart={onTouchStart}
-				ontouchend={onTouchEnd}
-			>
-				<svg width="13" height="13" viewBox="0 0 13 13" class="absolute -top-5 -left-5 shrink-0 max-[640px]:hidden">
-					<path d="M6.5 0v13M0 6.5h13" fill="none" stroke="#A3A39D" stroke-width="1.2" />
-				</svg>
-				<svg width="13" height="13" viewBox="0 0 13 13" class="absolute -top-5 -right-5 shrink-0 max-[640px]:hidden">
-					<path d="M6.5 0v13M0 6.5h13" fill="none" stroke="#A3A39D" stroke-width="1.2" />
-				</svg>
-				<svg width="13" height="13" viewBox="0 0 13 13" class="absolute -bottom-5 -left-5 shrink-0 max-[640px]:hidden">
-					<path d="M6.5 0v13M0 6.5h13" fill="none" stroke="#A3A39D" stroke-width="1.2" />
-				</svg>
-				<svg width="13" height="13" viewBox="0 0 13 13" class="absolute -right-5 -bottom-5 shrink-0 max-[640px]:hidden">
-					<path d="M6.5 0v13M0 6.5h13" fill="none" stroke="#A3A39D" stroke-width="1.2" />
-				</svg>
+			<!-- Stage: the space between the arrows. It's a size container so the frame
+			     can be "as big as fits" in both directions: width is the smaller of the
+			     stage's width and its height × the photo's ratio (capped at 1050px), and
+			     the frame takes the photo's own shape -- portraits stand tall instead of
+			     being cropped to landscape. -->
+			<div class="flex min-h-0 min-w-0 grow items-center justify-center self-stretch [container-type:size] max-[640px]:w-full">
+				<!-- On phones the swipe hint hangs just below the frame, so the frame
+				     leaves room for it (--hint) and shifts up by half to keep the pair centred. -->
+				<div
+					class="relative bg-[#2A2A28] max-[640px]:-translate-y-5 max-[640px]:touch-pan-y max-[640px]:[--hint:40px]"
+					style="aspect-ratio: {ratio}; width: min(100cqw, (100cqh - var(--hint, 0px)) * {ratio}, 1050px)"
+					role="img"
+					aria-label="{name} — {room}, photo {index + 1} of {images.length}"
+					ontouchstart={onTouchStart}
+					ontouchend={onTouchEnd}
+				>
+					{#if current}
+						<!-- contain, not cover: if a Sanity crop changes the shape slightly,
+						     the photo still never gets cut off. -->
+						<img src={current} alt="" class="absolute inset-0 size-full object-contain" />
+					{/if}
+					{#if hasMultiple}
+						<div class="absolute top-full left-1/2 mt-4 hidden -translate-x-1/2 text-3xs leading-[12px] font-medium tracking-[0.16em] whitespace-nowrap text-muted font-mono max-[640px]:block">
+							SWIPE TO BROWSE
+						</div>
+					{/if}
+					<svg width="13" height="13" viewBox="0 0 13 13" class="absolute -top-5 -left-5 shrink-0 max-[640px]:hidden">
+						<path d="M6.5 0v13M0 6.5h13" fill="none" stroke="#A3A39D" stroke-width="1.2" />
+					</svg>
+					<svg width="13" height="13" viewBox="0 0 13 13" class="absolute -top-5 -right-5 shrink-0 max-[640px]:hidden">
+						<path d="M6.5 0v13M0 6.5h13" fill="none" stroke="#A3A39D" stroke-width="1.2" />
+					</svg>
+					<svg width="13" height="13" viewBox="0 0 13 13" class="absolute -bottom-5 -left-5 shrink-0 max-[640px]:hidden">
+						<path d="M6.5 0v13M0 6.5h13" fill="none" stroke="#A3A39D" stroke-width="1.2" />
+					</svg>
+					<svg width="13" height="13" viewBox="0 0 13 13" class="absolute -right-5 -bottom-5 shrink-0 max-[640px]:hidden">
+						<path d="M6.5 0v13M0 6.5h13" fill="none" stroke="#A3A39D" stroke-width="1.2" />
+					</svg>
+				</div>
 			</div>
 
-			{#if hasMultiple}
-				<div class="hidden text-3xs leading-[12px] font-medium tracking-[0.16em] text-muted font-mono max-[640px]:block">
-					SWIPE TO BROWSE
-				</div>
-			{/if}
 
 			<div class="flex h-full w-[120px] shrink-0 items-center justify-center max-[640px]:hidden">
 				{#if hasMultiple}

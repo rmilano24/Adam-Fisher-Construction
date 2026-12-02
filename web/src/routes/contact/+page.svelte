@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Photo from '$lib/components/Photo.svelte';
 	import { page } from '$app/state';
 	import { siteInfo } from '$lib/contactInfo';
 
@@ -7,7 +8,6 @@
 
 	import Seo from '$lib/components/Seo.svelte';
 	import { useQuery } from '@sanity/sveltekit';
-	import { urlFor } from '$lib/sanity/image';
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
 	import ContactFooter from '$lib/components/ContactFooter.svelte';
@@ -25,9 +25,6 @@
 	const siteSettings = $derived(result?.siteSettings);
 	const contactPerson = $derived(result?.contactPerson);
 
-	const contactPersonPhotoUrl = $derived(
-		contactPerson?.photo?.asset ? urlFor(contactPerson.photo).width(144).quality(80).url() : undefined
-	);
 
 	const phoneHref = $derived(
 		siteSettings?.phone ? `tel:+1${siteSettings.phone.replace(/\D/g, '')}` : undefined
@@ -516,12 +513,15 @@
 
 				{#if contactPerson}
 					<div class="flex items-center gap-4 px-6 py-5">
-						<div
-							class="size-[72px] shrink-0 bg-placeholder bg-cover"
-							style={contactPersonPhotoUrl
-								? `background-image: url('${contactPersonPhotoUrl}'); background-position: 50% 22%`
-								: undefined}
-						></div>
+						<div class="relative isolate size-[72px] shrink-0 overflow-hidden bg-placeholder">
+							<Photo
+								image={contactPerson.photo}
+								alt={contactPerson.name ?? ''}
+								position="50% 22%"
+								sizes="72px"
+								widths={[144, 216]}
+							/>
+						</div>
 						<div class="flex flex-col gap-1.5">
 							<div class="text-md leading-5 font-medium text-ink">{contactPage.contactPersonIntro}</div>
 							<div class="text-3xs leading-[12px] font-medium tracking-[0.12em] text-muted font-mono">

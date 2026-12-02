@@ -23,9 +23,17 @@
 	const CURSOR_WIDTH = 0.035; // share of the rail the cursor wave spreads over
 
 	// Rail inset matching the Paper stage: the first part's major tick sits
-	// ~5% in, the rest are spaced evenly so the last label still fits.
+	// ~5% in, the rest are spaced evenly. The span is the design's 86.2% unless
+	// the last step's label (it starts just right of its tick) would run past the
+	// end of the track -- e.g. "06 WALKTHROUGH" on a phone -- in which case the
+	// spacing tightens until it fits with a little room to spare (measured, since
+	// step names come from Sanity).
 	const RAIL_START = 0.052;
-	const RAIL_SPAN = 0.862;
+	const DESIGN_SPAN = 0.862;
+	const LABEL_OFFSET = 8.5; // label's left edge sits this far right of its tick
+	const END_ROOM = 16; // breathing room after the last label
+	let railSpan = $state(DESIGN_SPAN);
+	let labelEls: HTMLElement[] = $state([]);
 
 	const partCount = $derived(labels.length);
 	// Each part's major tick, then its position taken from that tick -- so the
@@ -34,7 +42,7 @@
 	// stopping a few px off the line).
 	const partTicks = $derived(
 		labels.map((_, i) =>
-			Math.round((RAIL_START + (partCount > 1 ? (i / (partCount - 1)) * RAIL_SPAN : 0)) * (TICK_COUNT - 1))
+			Math.floor((RAIL_START + (partCount > 1 ? (i / (partCount - 1)) * railSpan : 0)) * (TICK_COUNT - 1))
 		)
 	);
 	const partPositions = $derived(partTicks.map((tick) => tick / (TICK_COUNT - 1)));
@@ -73,8 +81,24 @@
 		return Math.exp(-(distance * distance) / (2 * width * width));
 	}
 
+	// Fit the last label inside the track (see railSpan).
+	function fitLastLabel() {
+		const last = labelEls[labelEls.length - 1];
+		if (!trackEl || !last) return;
+		const trackW = trackEl.offsetWidth;
+		if (!trackW) return;
+		const room = (trackW - LABEL_OFFSET - last.offsetWidth - END_ROOM) / trackW;
+		railSpan = Math.min(DESIGN_SPAN, Math.max(0.5, room - RAIL_START));
+	}
+
 	onMount(() => {
 		reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		fitLastLabel();
+		// Re-fit when the track resizes and once the mono font has loaded (its
+		// width changes the label's).
+		const resize = new ResizeObserver(fitLastLabel);
+		resize.observe(trackEl);
+		document.fonts?.ready.then(fitLastLabel);
 		const setScale = tickEls.map((el) => gsap.quickSetter(el, 'scaleY'));
 		const values = tickEls.map(() => 0);
 
@@ -113,7 +137,12 @@
 				const trackW = trackEl.offsetWidth;
 				const minX = Math.min(0, navW - trackW);
 				const head = marker * (trackW - 1) + 0.5;
-				const x = Math.min(0, Math.max(minX, navW / 2 - head));
+				// Where the playhead rests on screen while the ruler slides: centred
+				// on wide screens, but a third of the way in on narrow ones so the
+				// next step's label has room to come fully into view before that
+				// step becomes active (centred, it was still clipped on phones).
+				const anchor = navW < 700 ? 0.33 : 0.5;
+				const x = Math.min(0, Math.max(minX, navW * anchor - head));
 				gsap.set(trackEl, { x });
 				// Fade only the edge(s) where the ruler actually continues off-screen.
 				const fadeLeft = x < -1;
@@ -149,6 +178,7 @@
 		gsap.ticker.add(update);
 
 		return () => {
+			resize.disconnect();
 			gsap.ticker.remove(update);
 			window.removeEventListener('pointermove', onPointerMove);
 			document.documentElement.removeEventListener('pointerleave', onPointerLeave);
@@ -209,6 +239,7 @@
 	     instantly (so its name never shows twice) while the red label stands in for it. -->
 	{#each labels as label, i (i)}
 		<button
+			bind:this={labelEls[i]}
 			type="button"
 			onclick={() => onjump(i)}
 			class="absolute top-[50px] cursor-pointer px-1 py-0.5 text-2xs leading-[14px] font-medium tracking-[0.16em] whitespace-nowrap uppercase font-mono transition-[color,opacity] hover:text-[#F5F5EC] focus-visible:outline focus-visible:outline-1 focus-visible:outline-offset-2 focus-visible:outline-current max-[640px]:top-[42px] {i ===

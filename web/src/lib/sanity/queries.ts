@@ -1,14 +1,18 @@
 import { groq } from '@sanity/sveltekit';
 
+// Image projection: the image plus Sanity's tiny blurred preview (a ~1KB
+// base64 data URL), which <Photo> paints while the real file loads.
+const IMG = `..., "lqip": asset->metadata.lqip`;
+
 export const homePageQuery = groq`{
   "homePage": *[_id == "homePage"][0]{
     seo{title, description, image, noIndex},
     hero,
-    featuredProject->{name, "slug": slug.current, heroPhoto},
+    featuredProject->{name, "slug": slug.current, heroPhoto{${IMG}}},
     companySection{
       eyebrow,
       statement,
-      portraitImage,
+      portraitImage{${IMG}},
       portraitCaption,
       points[]{_key, title, body},
       cta
@@ -17,7 +21,7 @@ export const homePageQuery = groq`{
       eyebrow,
       headline,
       description,
-      backgroundImage,
+      backgroundImage{${IMG}},
       cta,
       steps[]{_key, label, title, body, highlighted}
     },
@@ -54,7 +58,7 @@ export const expertisePageQuery = groq`{
     headline,
     description,
     cta,
-    photo,
+    photo{${IMG}},
     overview{eyebrow, body},
     services[]{_key, serviceKey, category, navLabel, title, description, bullets}
   }
@@ -66,7 +70,7 @@ export const projectsPageQuery = groq`{
     eyebrow,
     headline,
     description,
-    galleryPhotos[]{_key, photo{..., "aspectRatio": asset->metadata.dimensions.aspectRatio}, caption, category}
+    galleryPhotos[]{_key, photo{${IMG}, "aspectRatio": asset->metadata.dimensions.aspectRatio}, caption, room, category}
   },
   "projects": *[_type == "project"] | order(_createdAt asc) {
     _id,
@@ -77,7 +81,7 @@ export const projectsPageQuery = groq`{
     status,
     summary,
     location,
-    heroPhoto
+    heroPhoto{${IMG}}
   },
   "featuredProjectSlug": *[_id == "homePage"][0].featuredProject->slug.current
 }`;
@@ -89,7 +93,7 @@ export const approachPageQuery = groq`{
     headline,
     description,
     statement,
-    backgroundImage,
+    backgroundImage{${IMG}},
     steps[]{_key, title, tagline, body, active},
     testimonials[]->{
       _id,
@@ -112,10 +116,10 @@ export const companyPageQuery = groq`{
     aboutStatement,
     aboutParagraphs,
     principles[]{_key, title, body},
-    leaders[]{_key, name, role, bio, bioSecondary, basedIn, yearsInTrades, builds, photo, bioPhoto},
+    leaders[]{_key, name, role, bio, bioSecondary, basedIn, yearsInTrades, builds, photo{${IMG}}, bioPhoto{${IMG}}},
     teamHeadline,
     teamDescription,
-    teamPhotos[]{_key, photo, caption},
+    teamPhotos[]{_key, photo{${IMG}}, caption},
     values[]{_key, title, body}
   }
 }`;
@@ -138,7 +142,7 @@ export const contactPageQuery = groq`{
     serviceAreaLabel,
     licenseNumber
   },
-  "contactPerson": *[_id == "companyPage"][0].leaders[0]{name, role, photo}
+  "contactPerson": *[_id == "companyPage"][0].leaders[0]{name, role, photo{${IMG}}}
 }`;
 
 export const projectQuery = groq`{
@@ -154,11 +158,11 @@ export const projectQuery = groq`{
     location,
     size,
     duration,
-    heroPhoto,
+    heroPhoto{${IMG}},
     challenge,
     solution,
     servicesProvided,
-    gallery[]{_key, room, photo{..., "aspectRatio": asset->metadata.dimensions.aspectRatio}},
+    gallery[]{_key, room, photo{${IMG}, "aspectRatio": asset->metadata.dimensions.aspectRatio}},
     beforePhoto,
     afterPhoto,
     testimonial
@@ -186,6 +190,8 @@ export interface SanityImage {
 	hotspot?: { x: number; y: number; height: number; width: number };
 	crop?: { top: number; bottom: number; left: number; right: number };
 	alt?: string;
+	/** Tiny blurred preview (base64 data URL), when the query asks for it. */
+	lqip?: string;
 }
 
 export interface SeoFields {
@@ -224,7 +230,8 @@ export interface HeroSection {
 export interface FeaturedProject {
 	name: string;
 	slug: string;
-	heroPhoto: SanityImage;
+	/** `lqip` is Sanity's tiny blurred preview (a base64 data URL, ~1KB). */
+	heroPhoto: SanityImage & { lqip?: string };
 }
 
 export interface CompanyPoint {
@@ -408,6 +415,8 @@ export interface GridPhoto {
 	_key: string;
 	photo: SanityImage & { aspectRatio?: number };
 	caption?: string;
+	/** Short tag shown next to the caption, e.g. "Bath". */
+	room?: string;
 	category: ProjectCategory;
 }
 

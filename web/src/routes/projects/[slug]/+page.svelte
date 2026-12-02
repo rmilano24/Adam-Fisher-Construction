@@ -1,4 +1,5 @@
 <script lang="ts">
+	import Photo from '$lib/components/Photo.svelte';
 	import Seo from '$lib/components/Seo.svelte';
 	import { onMount } from 'svelte';
 	import { useQuery } from '@sanity/sveltekit';
@@ -28,9 +29,6 @@
 			: []
 	);
 
-	const heroPhotoUrl = $derived(
-		project?.heroPhoto?.asset ? urlFor(project.heroPhoto).width(1600).quality(80).url() : undefined
-	);
 
 	// Same column breakpoints as the Projects index grid: 3 columns above
 	// 960px, 2 from 641-960px, 1 at 640px and below. The masonry waterfall
@@ -79,10 +77,10 @@
 	}
 
 	const beforeUrl = $derived(
-		project?.beforePhoto?.asset ? urlFor(project.beforePhoto).width(1600).quality(80).url() : undefined
+		project?.beforePhoto?.asset ? urlFor(project.beforePhoto).width(1600).quality(80).auto('format').url() : undefined
 	);
 	const afterUrl = $derived(
-		project?.afterPhoto?.asset ? urlFor(project.afterPhoto).width(1600).quality(80).url() : undefined
+		project?.afterPhoto?.asset ? urlFor(project.afterPhoto).width(1600).quality(80).auto('format').url() : undefined
 	);
 	const showBeforeAfter = $derived(Boolean(beforeUrl && afterUrl));
 
@@ -227,9 +225,16 @@
 						<div class="min-w-0 grow basis-0"></div>
 					</div>
 					<div
-						class="min-h-[640px] grow basis-0 bg-placeholder bg-cover bg-[50%_45%] max-[1009px]:h-[480px] max-[1009px]:min-h-0 max-[1009px]:grow-0 max-[1009px]:basis-auto"
-						style={heroPhotoUrl ? `background-image: url('${heroPhotoUrl}')` : undefined}
-					></div>
+						class="relative isolate min-h-[640px] grow basis-0 bg-placeholder max-[1009px]:h-[480px] max-[1009px]:min-h-0 max-[1009px]:grow-0 max-[1009px]:basis-auto"
+					>
+						<Photo
+							image={project.heroPhoto}
+							alt={project.heroPhoto?.alt ?? project.name}
+							position="50% 45%"
+							sizes="(max-width: 1009px) 100vw, 50vw"
+							priority
+						/>
+					</div>
 				</div>
 			</div>
 		</section>
@@ -318,16 +323,18 @@
 											type="button"
 											onclick={() => openLightbox(photo)}
 											aria-label="Enlarge {photo.room.toLowerCase()} photo"
-											class="group relative block w-full shrink-0 cursor-pointer overflow-clip bg-placeholder text-left"
+											class="group relative isolate block w-full shrink-0 cursor-pointer overflow-clip bg-placeholder text-left"
 											style="aspect-ratio: {photo.photo.aspectRatio ?? 1.4}"
 										>
 										<!-- Same hover as the /projects gallery: slow photo zoom on its own
 										     layer, corner marks and the VIEW PHOTO tag. -->
-										<div
-											aria-hidden="true"
-											class="absolute inset-0 bg-cover bg-center transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
-											style="background-image: url('{urlFor(photo.photo).width(640).quality(80).url()}')"
-										></div>
+										<Photo
+											image={photo.photo}
+											alt={photo.photo.alt ?? ''}
+											sizes="(max-width: 640px) 100vw, (max-width: 960px) 50vw, 33vw"
+											widths={[400, 640, 960, 1280]}
+											class="transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
+										/>
 										<svg width="13" height="13" viewBox="0 0 13 13" class="absolute top-4 left-4 opacity-0 transition-opacity duration-300 ease-in-out group-hover:opacity-100 group-focus-visible:opacity-100" aria-hidden="true">
 											<path d="M6.5 0v13M0 6.5h13" fill="#000000" stroke="#FFFFFF" stroke-width="1.2" />
 										</svg>
@@ -472,7 +479,9 @@
 {#if project && realPhotos.length > 0}
 	<ProjectLightbox
 		bind:open={lightboxOpen}
-		images={realPhotos.map((p) => urlFor(p.photo).width(1600).quality(85).url())}
+		ratios={realPhotos.map((p) => p.photo?.aspectRatio)}
+		images={realPhotos.map((p) => urlFor(p.photo).width(1600).quality(85).auto('format').url())}
+		thumbs={realPhotos.map((p) => urlFor(p.photo).width(120).height(80).fit('crop').auto('format').url())}
 		name={project.name}
 		room={realPhotos[lightboxIndex]?.room ?? ''}
 		bind:index={lightboxIndex}

@@ -56,6 +56,14 @@ export const projectsPage = defineType({
               type: 'string',
             }),
             defineField({
+              name: 'room',
+              title: 'Room / label',
+              description:
+                'Optional short tag shown next to the caption and in the lightbox (e.g. "Bath", "Ceiling", "Stair"). Displays in capitals.',
+              type: 'string',
+              validation: (rule) => rule.max(20).warning('Keep it short — one or two words.'),
+            }),
+            defineField({
               name: 'category',
               title: 'Category',
               description: 'Controls which filter tab this photo shows up under.',
@@ -65,9 +73,13 @@ export const projectsPage = defineType({
             }),
           ],
           preview: {
-            select: {title: 'caption', subtitle: 'category', media: 'photo'},
-            prepare({title, subtitle, media}) {
-              return {title: title || 'Untitled photo', subtitle, media}
+            select: {title: 'caption', room: 'room', category: 'category', media: 'photo'},
+            prepare({title, room, category, media}) {
+              return {
+                title: title || 'Untitled photo',
+                subtitle: [room, category].filter(Boolean).join(' · '),
+                media,
+              }
             },
           },
         }),

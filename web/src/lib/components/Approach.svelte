@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { urlFor } from '$lib/sanity/image';
+	import Photo from '$lib/components/Photo.svelte';
 	import type { ApproachTeaserSection } from '$lib/sanity/queries';
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
 	import HomeRuler from '$lib/components/approach/HomeRuler.svelte';
@@ -8,11 +8,6 @@
 
 	let { section }: { section: ApproachTeaserSection } = $props();
 
-	const backgroundUrl = $derived(
-		section.backgroundImage?.asset
-			? urlFor(section.backgroundImage).width(1200).quality(80).url()
-			: undefined
-	);
 	const steps = $derived(section.steps ?? []);
 
 	// Desktop ruler: the playhead's position (0..1) picks the current step. It
@@ -92,9 +87,14 @@
 
 <section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
 	<div
-		class="relative h-[620px] shrink-0 overflow-clip bg-placeholder bg-cover bg-position-[50%_45%] max-[960px]:h-[340px] max-[960px]:bg-position-[50%_38%]"
-		style={backgroundUrl ? `background-image: url('${backgroundUrl}')` : undefined}
+		class="relative isolate h-[620px] shrink-0 overflow-clip bg-placeholder max-[960px]:h-[340px]"
 	>
+		<Photo
+			image={section.backgroundImage}
+			position={null}
+			imgClass="object-[50%_45%] max-[960px]:object-[50%_38%]"
+			widths={[640, 960, 1280, 1600, 2000]}
+		/>
 		<!-- Desktop only: overlaid on the photo. Below 961px this card can't fit
 		     over the now-shorter photo, so it moves below it instead (next block). -->
 		<div class="absolute bottom-0 left-0 hidden w-col flex-col gap-5 border-t border-r border-line bg-surface px-6 pt-7 pb-8 min-[961px]:flex">
