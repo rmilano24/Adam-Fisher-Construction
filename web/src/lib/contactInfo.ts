@@ -5,7 +5,7 @@ import type { SiteSeo } from '$lib/sanity/queries';
 // layout as `page.data.siteSeo`). These are only fallbacks for a field left
 // empty. Use siteInfo() rather than hard-coding a number or address anywhere.
 export const OFFICE_PHONE = '(831) 566-8014';
-export const OFFICE_EMAIL = 'adam@adamfisherconstruction.com';
+export const OFFICE_EMAIL = 'adamfisherconstruction@gmail.com';
 export const OFFICE_HOURS = 'Mon–Fri · 7am–4pm';
 export const OFFICE_LOCATION = 'Aptos, California';
 export const LICENSE_NUMBER = 'CA #839308';

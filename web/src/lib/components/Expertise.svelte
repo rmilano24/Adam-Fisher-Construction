@@ -263,12 +263,13 @@
 						class="group flex shrink-0 cursor-pointer items-center gap-2 text-2xs leading-[14px] font-medium tracking-[0.15em] uppercase transition-colors font-mono {i ===
 						activeIndex
 							? 'text-ink'
-							: 'text-muted hover:text-ink'}"
+							: 'fx-roll text-muted hover:text-ink'}"
 					>
 						<span
 							class="size-[5px] shrink-0 {i === activeIndex ? 'bg-signal' : 'bg-line group-hover:bg-graphite'}"
 						></span>
-						{tab.title}
+						<!-- Same text roll as the main nav; the active tab stays still. -->
+						<span class="btn-fx-text"><span data-text={tab.title}>{tab.title}</span></span>
 					</button>
 				{/each}
 			</div>
