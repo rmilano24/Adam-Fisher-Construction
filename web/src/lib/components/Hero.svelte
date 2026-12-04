@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { abbreviateState } from '$lib/contactInfo';
+	import { abbreviateState, telHref } from '$lib/contactInfo';
 	import Photo from '$lib/components/Photo.svelte';
 	import type { FeaturedProject, HeroSection, SiteSettings } from '$lib/sanity/queries';
 	import CtaButton from '$lib/components/CtaButton.svelte';
@@ -15,10 +15,15 @@
 	const metaItems = $derived(
 		siteSettings
 			? [
-					{ label: 'License', value: siteSettings.licenseNumber },
-					{ label: 'Based', value: abbreviateState(siteSettings.officeLocation) },
-					{ label: 'Est.', value: String(siteSettings.foundedYear) },
-					{ label: 'Phone', value: siteSettings.phone }
+					{ label: 'License', value: siteSettings.licenseNumber, href: undefined },
+					{ label: 'Based', value: abbreviateState(siteSettings.officeLocation), href: undefined },
+					{ label: 'Est.', value: String(siteSettings.foundedYear), href: undefined },
+					{
+						label: 'Phone',
+						value: siteSettings.phone,
+						// Tap to call on phones (and opens FaceTime/your dialer on desktop).
+						href: siteSettings.phone ? telHref(siteSettings.phone) : undefined
+					}
 				]
 			: []
 	);
@@ -41,13 +46,13 @@
 	>
 		<h1
 			use:highlightMarkerReveal
-			class="text-8xl leading-72 font-semibold tracking-tightest text-ink max-[960px]:w-[560px] max-[960px]:max-w-full max-[640px]:text-6xl max-[640px]:leading-48"
+			class="text-8xl leading-72 font-semibold tracking-tightest text-balance text-ink max-[960px]:w-[560px] max-[960px]:max-w-full max-[640px]:text-6xl max-[640px]:leading-48"
 		>
 			{hero.headline}
 		</h1>
 		<div class="flex flex-col gap-9 max-[960px]:flex-row max-[960px]:items-end max-[960px]:justify-between max-[960px]:gap-6 max-[727px]:flex-col max-[727px]:items-stretch max-[727px]:gap-5 max-[640px]:gap-6">
 			<div
-				class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-graphite max-[960px]:w-[380px] max-[960px]:shrink-0 max-[960px]:text-2xl max-[960px]:leading-8 max-[727px]:w-full max-[640px]:text-xl max-[640px]:leading-26 max-[640px]:tracking-[-0.02em]"
+				class="w-[400px] text-3xl leading-36 font-regular tracking-tighter text-balance text-graphite max-[960px]:w-[380px] max-[960px]:shrink-0 max-[960px]:text-2xl max-[960px]:leading-8 max-[727px]:w-full max-[640px]:text-xl max-[640px]:leading-26 max-[640px]:tracking-[-0.02em]"
 			>
 				{hero.subheadline}
 			</div>
@@ -70,7 +75,13 @@
 						{item.label}
 					</div>
 					<div class="text-lg leading-[22px] font-regular tracking-tight text-graphite max-[640px]:text-sm max-[640px]:leading-[18px] max-[640px]:tracking-normal">
-						{item.value}
+						{#if item.href}
+							<a href={item.href} class="transition-colors duration-300 ease-in-out hover:text-signal focus-visible:text-signal">
+								{item.value}
+							</a>
+						{:else}
+							{item.value}
+						{/if}
 					</div>
 				</div>
 			{/each}
@@ -110,12 +121,15 @@
 </section>
 
 <style>
-	/* While the hero is still two columns the meta strip sits in the narrow right-hand
-	   column, and four cells across get cramped. Between 961px and 1188px it becomes a
-	   2x2 grid instead. Below 961px the hero stacks and the strip spans the full width,
-	   so it goes back to four across, as drawn on Home - Tablet — until 668px, where
-	   four across gets cramped again and it goes back to a 2x2 grid. */
-	@media (min-width: 961px) and (max-width: 1188px), (max-width: 668px) {
+	/* The meta strip (License / Based / Est. / Phone) switches to a 2x2 grid
+	   wherever four across would wrap the phone number:
+	   - 960–1260px: the hero is still two columns, so the strip sits in the narrow
+	     right-hand column (four across fits again from ~1238px; 1260 leaves room
+	     for wider system fonts, e.g. Segoe UI on Windows)
+	   - 719–959px: the hero has stacked and the strip spans the full width, so
+	     it's four across, as drawn on Home - Tablet
+	   - 718px and below: four across gets cramped again, back to 2x2 */
+	@media (min-width: 960px) and (max-width: 1260px), (max-width: 718px) {
 		.meta-row {
 			display: grid;
 			grid-template-columns: 1fr 1fr;

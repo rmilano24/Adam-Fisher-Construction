@@ -378,3 +378,21 @@ body {
 .fx-roll:focus-visible .fx-arrow--reverse > span:first-child {
 	transform: translateX(-100%);
 }
+
+/* Typographic wrapping defaults. Headings balance their lines (no lone word
+   hanging under a long first line); body copy avoids a single-word last line.
+   Display text styled on non-heading elements opts in with `text-balance`. */
+@layer base {
+	h1,
+	h2,
+	h3,
+	h4 {
+		text-wrap: balance;
+	}
+
+	p,
+	li,
+	blockquote {
+		text-wrap: pretty;
+	}
+}

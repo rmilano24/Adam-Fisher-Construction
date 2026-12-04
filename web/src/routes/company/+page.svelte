@@ -210,11 +210,14 @@
 							{#if leader.photo?.asset}
 								<!-- Same slow zoom as the project galleries, on hovering the card. -->
 								<div class="relative isolate h-[420px] overflow-clip bg-placeholder">
+									<!-- No hotspot set: favour the top third so heads aren't cropped in
+									     tall portrait photos. A hotspot set in the Studio wins. -->
 									<Photo
 										image={leader.photo}
 										alt={leader.photo?.alt ?? leader.name}
 										sizes="(max-width: 640px) 100vw, (max-width: 1056px) 50vw, 33vw"
 										widths={[400, 640, 960]}
+										position={leader.photo?.hotspot ? undefined : '50% 25%'}
 										class="transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
 									/>
 								</div>

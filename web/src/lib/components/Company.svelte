@@ -29,8 +29,11 @@
 	<div
 		class="photo-area flex flex-col gap-4 border-r border-line p-6 max-[959px]:mt-8 max-[959px]:border-r-0 max-[959px]:px-0"
 	>
+		<!-- Stacked (below 960px) the frame keeps a portrait shape at any width
+		     rather than a fixed height, which went letterbox-wide on tablets.
+		     Capped to the viewport for landscape phones. -->
 		<div
-			class="relative isolate grow basis-0 overflow-clip bg-placeholder max-[959px]:h-[400px] max-[959px]:grow-0 max-[959px]:basis-auto"
+			class="relative isolate grow basis-0 overflow-clip bg-placeholder max-[959px]:aspect-[7/8] max-[959px]:max-h-[85svh] max-[959px]:grow-0 max-[959px]:basis-auto"
 		>
 			<Photo
 				image={section.portraitImage}

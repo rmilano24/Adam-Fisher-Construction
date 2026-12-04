@@ -15,24 +15,42 @@
 	<svg viewBox="0 0 760 600" class={className} aria-hidden="true">
 		<path d="M350.1 174.8 L648.9 347.2 L409.9 485.2 L111.1 312.8Z" fill="none" stroke="#A3A39D" stroke-width="1.2" stroke-dasharray="10 4 2 4" />
 		<path d="M350.1 209.2 L589.1 347.2 L409.9 450.8 L170.9 312.8Z" fill="none" stroke="#AA0000" stroke-width="1.2" stroke-dasharray="6 5" />
-		<path d="M499.5 341.5 L399.9 399.0 L399.9 295.5 L449.7 197.8 L499.5 238.0Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
-		<path d="M260.5 318.5 L399.9 399.0 L399.9 295.5 L260.5 215.0Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
-		<path d="M260.5 215.0 L399.9 295.5 L449.7 197.8 L310.3 117.2Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
-		<path d="M285.4 332.9 L315.3 350.1 L315.3 286.9 L285.4 269.6ZM340.2 324.2 L380.0 347.2 L380.0 307.0 L340.2 284.0Z" fill="none" stroke="#1C1C1C" stroke-width="1.2" />
-		<path d="M380.0 111.5V157.5" fill="none" stroke="#AA0000" />
-		<rect x="373.0" y="97.5" width="14" height="14" fill="#AA0000" />
+		<path d="M302.2 360.1 L333.4 378.1 L324.7 383.1 L293.6 365.1Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.2" stroke-linejoin="round" />
+		<path d="M219.8 312.5 L410.3 422.5 L410.3 344.5 L219.8 234.5Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
+		<path d="M410.3 422.5 L540.2 347.5 L540.2 269.5 L475.3 257.0 L410.3 344.5Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
+		<path d="M276.1 142.0 L483.9 262.0 L557.5 276.2 L349.7 156.2Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
+		<path d="M332.4 168.8 L349.7 178.8 L349.7 141.5 L332.4 131.5ZM349.7 178.8 L367.0 182.2 L367.0 131.5 L349.7 141.5ZM332.4 131.5 L349.7 141.5 L367.0 131.5 L349.7 121.5Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.4" stroke-linejoin="round" />
+		<path d="M202.5 241.2 L410.3 361.2 L483.9 262.0 L276.1 142.0Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
+		<path d="M410.3 361.2 L483.9 262.0 L557.5 276.2" fill="none" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
+		<path d="M206.2 236.2 L414.0 356.2" fill="none" stroke="#1C1C1C" />
+		<path d="M307.4 363.1 L328.2 375.1 L328.2 321.1 L307.4 309.1Z" fill="none" stroke="#1C1C1C" stroke-width="1.2" />
+		<circle cx="324" cy="351" r="1.2" fill="#1C1C1C" stroke="#1C1C1C" stroke-width="0.8" />
+		<path d="M246.5 297.9 L275.9 314.9 L275.9 286.9 L246.5 269.9ZM353.2 359.5 L382.6 376.5 L382.6 348.5 L353.2 331.5Z" fill="none" stroke="#1C1C1C" stroke-width="1.2" />
+		<path d="M465.7 304.5 L484.8 293.5 L484.8 273.5 L465.7 284.5ZM438.9 376.0 L464.9 361.0 L464.9 333.0 L438.9 348.0Z" fill="none" stroke="#1C1C1C" stroke-width="1.2" />
+		<path d="M261.2 278.4V306.4M246.5 283.9L275.9 300.9M367.9 340.0V368.0M353.2 345.5L382.6 362.5M451.9 340.5V368.5M438.9 362.0L464.9 347.0M475.25 289.0V299.0" fill="none" stroke="#1C1C1C" stroke-width="0.9" />
+		<path d="M402.9 150V190" fill="none" stroke="#AA0000" />
+		<rect x="395.9" y="136" width="14" height="14" fill="#AA0000" />
 	</svg>
 {:else if serviceKey === 'additions-adus'}
 	<svg viewBox="0 0 760 600" class={className} aria-hidden="true">
-		<path d="M325.4 220.0 L455.3 295.0 L360.0 350.0 L230.1 275.0ZM325.4 125.0 L455.3 200.0 L360.0 255.0 L230.1 180.0ZM325.4 220.0L325.4 125.0M230.1 275.0L230.1 180.0M455.3 295.0L455.3 200.0M360.0 350.0L360.0 255.0" fill="none" stroke="#A3A39D" stroke-width="1.2" stroke-dasharray="10 4 2 4" />
-		<path d="M277.7 92.5L407.6 167.5M325.4 125.0L277.7 92.5M230.1 180.0L277.7 92.5M455.3 200.0L407.6 167.5M360.0 255.0L407.6 167.5" fill="none" stroke="#A3A39D" stroke-width="1.2" stroke-dasharray="10 4 2 4" />
-		<path d="M407.6 322.5L494.2 372.5M494.2 372.5L420.6 415.0" fill="none" stroke="#AA0000" stroke-width="1.4" stroke-dasharray="6 5" />
-		<path d="M489.9 455.0 L412.0 500.0 L412.0 425.0 L450.9 352.5 L489.9 380.0Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
-		<path d="M308.0 440.0 L412.0 500.0 L412.0 425.0 L308.0 365.0Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
-		<path d="M308.0 365.0 L412.0 425.0 L450.9 352.5 L347.0 292.5Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
-		<path d="M325.4 450.0 L349.6 464.0 L349.6 416.0 L325.4 402.0ZM366.9 446.0 L399.0 464.5 L399.0 437.5 L366.9 419.0Z" fill="none" stroke="#1C1C1C" stroke-width="1.2" />
-		<path d="M399.0 282.5V322.5" fill="none" stroke="#AA0000" />
-		<rect x="392.0" y="268.5" width="14" height="14" fill="#AA0000" />
+		<path d="M97.3 251.5 L482.6 474.0 L673.1 364.0 L287.8 141.5Z" fill="none" stroke="#A3A39D" stroke-width="1.2" stroke-dasharray="10 4 2 4" />
+		<path d="M149.2 241.5 L292.1 324.0 L413.4 254.0 L270.5 171.5Z" fill="none" stroke="#AA0000" stroke-width="1.2" stroke-dasharray="6 5" />
+		<path d="M166.5 241.5 L300.8 319.0 L300.8 257.0 L166.5 179.5ZM166.5 241.5 L166.5 179.5 L218.5 109.5 L270.5 119.5 L270.5 181.5M218.5 109.5 L352.7 187.0M270.5 119.5 L404.7 197.0M270.5 181.5 L404.7 259.0" fill="none" stroke="#6B6B66" stroke-width="1.2" stroke-linejoin="round" stroke-dasharray="10 4 2 4" />
+		<path d="M370.2 374.1 L401.4 392.1 L392.7 397.1 L361.6 379.1Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.2" stroke-linejoin="round" />
+		<path d="M287.8 326.5 L478.3 436.5 L478.3 358.5 L287.8 248.5Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
+		<path d="M478.3 436.5 L608.2 361.5 L608.2 283.5 L543.3 271.0 L478.3 358.5Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
+		<path d="M344.1 156.0 L551.9 276.0 L625.5 290.2 L417.7 170.2Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
+		<path d="M400.4 182.8 L417.7 192.8 L417.7 155.5 L400.4 145.5ZM417.7 192.8 L435.0 196.2 L435.0 145.5 L417.7 155.5ZM400.4 145.5 L417.7 155.5 L435.0 145.5 L417.7 135.5Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.4" stroke-linejoin="round" />
+		<path d="M270.5 255.2 L478.3 375.2 L551.9 276.0 L344.1 156.0Z" fill="#EFEFE4" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
+		<path d="M478.3 375.2 L551.9 276.0 L625.5 290.2" fill="none" stroke="#1C1C1C" stroke-width="1.6" stroke-linejoin="round" />
+		<path d="M274.2 250.2 L482.0 370.2" fill="none" stroke="#1C1C1C" />
+		<path d="M375.4 377.1 L396.2 389.1 L396.2 335.1 L375.4 323.1Z" fill="none" stroke="#1C1C1C" stroke-width="1.2" />
+		<circle cx="392" cy="365" r="1.2" fill="#1C1C1C" stroke="#1C1C1C" stroke-width="0.8" />
+		<path d="M314.5 311.9 L343.9 328.9 L343.9 300.9 L314.5 283.9ZM421.2 373.5 L450.6 390.5 L450.6 362.5 L421.2 345.5Z" fill="none" stroke="#1C1C1C" stroke-width="1.2" />
+		<path d="M533.7 318.5 L552.8 307.5 L552.8 287.5 L533.7 298.5ZM506.9 390.0 L532.9 375.0 L532.9 347.0 L506.9 362.0Z" fill="none" stroke="#1C1C1C" stroke-width="1.2" />
+		<path d="M329.2 292.4 V320.4M314.5 297.9 L343.9 314.9M435.9 354.0 V382.0M421.2 359.5 L450.6 376.5M519.9 354.5 V382.5M506.9 376.0 L532.9 361.0M543.2 303.0 V313.0" fill="none" stroke="#1C1C1C" stroke-width="0.9" />
+		<path d="M285.6 136.2V96.2" fill="none" stroke="#AA0000" />
+		<rect x="278.6" y="82.2" width="14" height="14" fill="#AA0000" />
 	</svg>
 {:else if serviceKey === 'renovations-remodels'}
 	<svg viewBox="0 0 760 600" class={className} aria-hidden="true">
