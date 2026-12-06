@@ -137,7 +137,11 @@
 	</svg>
 {/snippet}
 
-<Drawer.Root direction="right" bind:open>
+<!-- noBodyStyles: on iOS, Vaul pins <body> with position:fixed while open and
+     on close unpins it and scrolls back -- the page visibly jumps to the top
+     and back down. The $effect above already locks scrolling without moving
+     the page, so Vaul's version isn't needed. -->
+<Drawer.Root direction="right" bind:open noBodyStyles>
 	<Drawer.Trigger>
 		{#snippet child({ props }: { props: Record<string, unknown> })}
 			{@render trigger(props)}
