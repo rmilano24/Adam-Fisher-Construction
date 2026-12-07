@@ -137,11 +137,15 @@
 	</svg>
 {/snippet}
 
-<!-- noBodyStyles: on iOS, Vaul pins <body> with position:fixed while open and
-     on close unpins it and scrolls back -- the page visibly jumps to the top
-     and back down. The $effect above already locks scrolling without moving
-     the page, so Vaul's version isn't needed. -->
-<Drawer.Root direction="right" bind:open noBodyStyles>
+<!-- Vaul's own iOS scroll lock is switched off; the $effect above locks the page
+     (overflow:hidden + Lenis paused) without moving it. Vaul's version:
+     - noBodyStyles: it pins <body> with position:fixed, then on close unpins it
+       and scrolls back -- the page visibly jumps to the top and back down.
+     - disablePreventScroll={false} (the name reads backwards: false turns it
+       off): it scrolls the window to 0 on open and on every scroll while open,
+       then back on close. Opened from the footer, that yanked the page around
+       behind the drawer and broke the close button on iPhone. -->
+<Drawer.Root direction="right" bind:open noBodyStyles disablePreventScroll={false}>
 	<Drawer.Trigger>
 		{#snippet child({ props }: { props: Record<string, unknown> })}
 			{@render trigger(props)}
