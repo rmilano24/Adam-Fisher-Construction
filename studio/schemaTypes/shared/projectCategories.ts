@@ -12,3 +12,13 @@ export const PROJECT_CATEGORIES = [
   {title: 'Decks + outdoor', value: 'decks-outdoor'},
   {title: 'Interiors', value: 'interiors'},
 ]
+
+/**
+ * Status filters for the /projects photo grid. These are the only two tabs
+ * shown on the page right now; the scope categories above stay in the list
+ * so older photos keep a valid value and the scope tabs can come back later.
+ */
+export const PROJECT_STATUSES = [
+  {title: 'In progress', value: 'in-progress'},
+  {title: 'Completed', value: 'completed'},
+]

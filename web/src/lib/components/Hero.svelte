@@ -12,6 +12,11 @@
 	}: { hero: HeroSection; siteSettings?: SiteSettings | null; featuredProject?: FeaturedProject | null } =
 		$props();
 
+	// Until the project pages launch, the hero photo is just a photo: no link
+	// and no "Featured project" button. Flip to true to bring both back.
+	const LINK_FEATURED = false;
+	const linkedProject = $derived(LINK_FEATURED ? featuredProject : null);
+
 	const metaItems = $derived(
 		siteSettings
 			? [
@@ -88,8 +93,8 @@
 		</div>
 
 		<svelte:element
-			this={featuredProject ? 'a' : 'div'}
-			href={featuredProject ? `/projects/${featuredProject.slug}` : undefined}
+			this={linkedProject ? 'a' : 'div'}
+			href={linkedProject ? `/projects/${linkedProject.slug}` : undefined}
 			class="relative isolate grow basis-0 overflow-clip border-t border-line bg-placeholder max-[960px]:h-[560px] max-[960px]:grow-0 max-[960px]:basis-auto"
 		>
 			<!-- The biggest thing above the fold: high priority + preloaded (see Photo). -->
@@ -100,7 +105,7 @@
 				widths={[640, 960, 1280, 1600]}
 				priority
 			/>
-			{#if featuredProject}
+			{#if linkedProject}
 				<!-- Button effect (.btn-fx) when the card itself is hovered (the whole
 				     photo stays clickable); the ↗ arrow pushes out diagonally. -->
 				<div class="btn-fx absolute right-6 bottom-6 flex bg-surface max-[640px]:right-4 max-[640px]:bottom-4 max-[640px]:left-4">
@@ -108,7 +113,7 @@
 						<span class="text-3xs leading-[12px] font-medium tracking-[0.2em] text-muted font-mono transition-colors duration-300 ease-in-out [.btn-fx:hover_&]:text-subtle">
 							FEATURED PROJECT
 						</span>
-						<span class="text-xl leading-6 font-medium tracking-tight max-[640px]:text-base max-[640px]:leading-20 max-[640px]:tracking-normal"><span class="btn-fx-text"><span data-text={featuredProject.name}>{featuredProject.name}</span></span></span>
+						<span class="text-xl leading-6 font-medium tracking-tight max-[640px]:text-base max-[640px]:leading-20 max-[640px]:tracking-normal"><span class="btn-fx-text"><span data-text={linkedProject.name}>{linkedProject.name}</span></span></span>
 					</span>
 					<span class="btn-fx-arrow btn-fx-arrow--diagonal w-nav-mobile shrink-0 border-l border-line">
 						<span class="btn-fx-arrow-cur"><svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0"><path d="M3 13L13 3M5 3h8v8" fill="none" stroke="#1C1C1C" stroke-width="1.6" /></svg></span>

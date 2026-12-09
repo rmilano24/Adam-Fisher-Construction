@@ -374,6 +374,14 @@ export const PROJECT_CATEGORIES: { label: string; value: ProjectCategory }[] = [
 	{ label: 'Interiors', value: 'interiors' }
 ];
 
+/** Status filters, the only tabs on the /projects grid for now. */
+export type ProjectStatus = 'in-progress' | 'completed';
+
+export const PROJECT_STATUSES: { label: string; value: ProjectStatus }[] = [
+	{ label: 'In progress', value: 'in-progress' },
+	{ label: 'Completed', value: 'completed' }
+];
+
 export interface GalleryPhoto {
 	_key: string;
 	room: string;
@@ -417,7 +425,7 @@ export interface GridPhoto {
 	caption?: string;
 	/** Short tag shown next to the caption, e.g. "Bath". */
 	room?: string;
-	category: ProjectCategory;
+	category: ProjectCategory | ProjectStatus;
 }
 
 export interface ProjectsPage {

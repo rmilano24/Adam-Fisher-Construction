@@ -2,7 +2,7 @@ import {defineArrayMember, defineField, defineType} from 'sanity'
 import {SearchIcon} from '@sanity/icons/Search'
 import {ThLargeIcon} from '@sanity/icons/ThLarge'
 import {imageField} from '../shared/imageField'
-import {PROJECT_CATEGORIES} from '../shared/projectCategories'
+import {PROJECT_CATEGORIES, PROJECT_STATUSES} from '../shared/projectCategories'
 
 /**
  * Singleton for the "/projects" route's page-level copy. The featured
@@ -66,9 +66,10 @@ export const projectsPage = defineType({
             defineField({
               name: 'category',
               title: 'Category',
-              description: 'Controls which filter tab this photo shows up under.',
+              description:
+                'Controls which filter tab this photo shows up under. The page currently shows only the "In progress" and "Completed" tabs.',
               type: 'string',
-              options: {list: PROJECT_CATEGORIES, layout: 'dropdown'},
+              options: {list: [...PROJECT_STATUSES, ...PROJECT_CATEGORIES], layout: 'dropdown'},
               validation: (rule) => rule.required(),
             }),
           ],

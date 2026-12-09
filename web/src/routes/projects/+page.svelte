@@ -9,7 +9,12 @@
 	import Footer from '$lib/components/Footer.svelte';
 	import ProjectLightbox from '$lib/components/ProjectLightbox.svelte';
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
-	import { PROJECT_CATEGORIES, type GridPhoto, type ProjectCategory } from '$lib/sanity/queries';
+	import {
+		PROJECT_CATEGORIES,
+		PROJECT_STATUSES,
+		type GridPhoto,
+		type ProjectStatus
+	} from '$lib/sanity/queries';
 	import type { ProjectsPageQueryResult } from '$lib/sanity/queries';
 	import type { PageProps } from './$types';
 
@@ -21,13 +26,21 @@
 
 	const featured = $derived(projects.find((p) => p.slug === result?.featuredProjectSlug));
 
+	// The featured project callout is switched off for now; flip this back to
+	// true to bring it back (the markup and query are left in place).
+	const SHOW_FEATURED = false;
+	const showFeatured = $derived(SHOW_FEATURED && !!featured);
+
+	// The caption row under each grid photo is switched off for now.
+	const SHOW_CAPTIONS = false;
+
 	const tiles = $derived(projectsPage?.galleryPhotos ?? []);
 
-	let activeFilter = $state<ProjectCategory | 'all'>('all');
+	// Only the two status tabs for now (no "All"); "In progress" is selected
+	// by default. The scope categories still exist in the Studio for later.
+	let activeFilter = $state<ProjectStatus>('in-progress');
 
-	const filteredTiles = $derived(
-		activeFilter === 'all' ? tiles : tiles.filter((t) => t.category === activeFilter)
-	);
+	const filteredTiles = $derived(tiles.filter((t) => t.category === activeFilter));
 
 	// Same column breakpoints as the Expertise grid: 3 columns above 960px, 2
 	// from 641-960px, 1 at 640px and below. The masonry waterfall (variable
@@ -101,7 +114,7 @@
 			</div>
 		</section>
 
-		{#if featured}
+		{#if showFeatured && featured}
 			<section class="flex h-[560px] shrink-0 border-t border-b border-line text-xs leading-[16px] antialiased max-[1009px]:h-auto max-[1009px]:flex-col">
 				<div
 					class="relative isolate min-w-0 grow basis-0 bg-placeholder max-[1009px]:h-[480px] max-[1009px]:w-full max-[1009px]:grow-0 max-[1009px]:basis-auto"
@@ -172,28 +185,17 @@
 			</section>
 		{/if}
 
-		<section class="flex h-[60px] shrink-0 border-b border-line text-md leading-[18px] antialiased max-[640px]:h-[52px] max-[640px]:text-sm">
+		<section
+			class="flex h-[60px] shrink-0 border-b border-line text-md leading-[18px] antialiased max-[640px]:h-[52px] max-[640px]:text-sm"
+			class:border-t={!showFeatured}
+		>
 			<div class="relative flex min-w-0 grow">
 				<div class="flex grow overflow-x-auto">
-					<button
-						type="button"
-						onclick={() => (activeFilter = 'all')}
-						class="fx-roll relative flex shrink-0 cursor-pointer items-center border-r border-line px-6 whitespace-nowrap transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none max-[640px]:px-4"
-						class:bg-surface-hover={activeFilter === 'all'}
-					>
-						<!-- Sits in the left padding (absolutely positioned) so selecting a filter
-						     never changes its width or shifts the filters after it. -->
-						<span
-							aria-hidden="true"
-							class="absolute top-1/2 left-[10px] size-[6px] -translate-y-1/2 bg-signal transition-opacity duration-300 ease-in-out motion-reduce:transition-none max-[640px]:left-[5px]"
-							class:opacity-0={!(activeFilter === 'all')}
-						></span>
-						<span class={activeFilter === 'all' ? 'text-ink' : 'text-body'}><span class="btn-fx-text"><span data-text="All">All</span></span></span>
-					</button>
-					{#each PROJECT_CATEGORIES as filter (filter.value)}
+					{#each PROJECT_STATUSES as filter (filter.value)}
 						<button
 							type="button"
 							onclick={() => (activeFilter = filter.value)}
+							aria-pressed={filter.value === activeFilter}
 							class="fx-roll relative flex shrink-0 cursor-pointer items-center border-r border-line px-6 whitespace-nowrap transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none max-[640px]:px-4"
 							class:bg-surface-hover={filter.value === activeFilter}
 						>
@@ -208,12 +210,9 @@
 						</button>
 					{/each}
 				</div>
-
-				<!-- Cues that the filter row scrolls horizontally past this edge. -->
-				<div class="pointer-events-none absolute top-0 right-0 bottom-0 w-12 bg-gradient-to-l from-ground to-transparent"></div>
 			</div>
-			<div class="hidden shrink-0 items-center border-l border-line px-6 text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono min-[1232px]:flex">
-				FILTER BY SCOPE
+			<div class="flex shrink-0 items-center border-l border-line px-6 text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono max-[640px]:hidden">
+				FILTER BY STATUS
 			</div>
 		</section>
 
@@ -266,6 +265,9 @@
 								</div>
 							{/if}
 
+							<!-- Caption row (name, room tag, expand icon, bottom rule) is hidden for
+							     now; set SHOW_CAPTIONS to true to bring it back. -->
+							{#if SHOW_CAPTIONS}
 							<div class="flex h-11 shrink-0 items-center justify-between border-b border-line">
 								<div class="flex items-center gap-2.5">
 									{#if tile.caption}
@@ -281,11 +283,12 @@
 									<path d="M1 4.5V1h3.5M7.5 1H11v3.5M11 7.5V11H7.5M4.5 11H1V7.5" fill="none" stroke="#A3A39D" stroke-width="1.3" />
 								</svg>
 							</div>
+							{/if}
 						</div>
 					{/each}
 
-					{#if column.length === 0}
-						<div class="flex h-40 items-center justify-center text-sm text-muted">No photos in this scope yet.</div>
+					{#if colIndex === 0 && filteredTiles.length === 0}
+						<div class="flex h-40 items-center text-sm text-muted">No photos here yet.</div>
 					{/if}
 				</div>
 			{/each}
@@ -303,6 +306,6 @@
 		images={lightboxTiles.map((t) => urlFor(t.photo).width(1600).quality(85).auto('format').url())}
 		thumbs={lightboxTiles.map((t) => urlFor(t.photo).width(120).height(80).fit('crop').auto('format').url())}
 		name={lightboxTile?.caption ?? 'Adam Fisher Construction'}
-		room={(lightboxTile?.room || PROJECT_CATEGORIES.find((c) => c.value === lightboxTile?.category)?.label || '').toUpperCase()}
+		room={(lightboxTile?.room || [...PROJECT_STATUSES, ...PROJECT_CATEGORIES].find((c) => c.value === lightboxTile?.category)?.label || '').toUpperCase()}
 	/>
 {/if}
