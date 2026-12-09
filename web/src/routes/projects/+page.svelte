@@ -42,6 +42,18 @@
 
 	const filteredTiles = $derived(tiles.filter((t) => t.category === activeFilter));
 
+	// Only a page of photos renders at first; "Load more" adds the next page.
+	// Keeps the initial load light now that the grid holds hundreds of photos.
+	const PAGE_SIZE = 24;
+	let visibleCount = $state(PAGE_SIZE);
+	const visibleTiles = $derived(filteredTiles.slice(0, visibleCount));
+	const remaining = $derived(filteredTiles.length - visibleTiles.length);
+
+	function selectFilter(value: ProjectStatus) {
+		activeFilter = value;
+		visibleCount = PAGE_SIZE;
+	}
+
 	// Same column breakpoints as the Expertise grid: 3 columns above 960px, 2
 	// from 641-960px, 1 at 640px and below. The masonry waterfall (variable
 	// tile heights, round-robin distribution) needs the actual column count in
@@ -66,18 +78,49 @@
 		};
 	});
 
-	const columns = $derived.by(() => {
-		const cols: GridPhoto[][] = Array.from({ length: columnCount }, () => []);
-		filteredTiles.forEach((tile, i) => cols[i % columnCount].push(tile));
-		return cols;
+	// Heights below are in column widths (a 1.5:1 photo is 0.67 tall). GAP is
+	// the 24px row gap relative to a typical desktop column (~440px wide).
+	const GAP = 0.055;
+	// The bottom photo of a short column may be stretched (cropped a bit more)
+	// by up to this much of its own height so the columns end level.
+	const MAX_STRETCH = 0.5;
+	const ratioOf = (tile: GridPhoto) => tile.photo?.aspectRatio ?? 1.4;
+
+	// Masonry layout: each photo goes into the currently shortest column, so the
+	// columns stay within about one photo of each other. Placement only depends
+	// on earlier photos, so tiles don't move when "Load more" appends a page.
+	const layout = $derived.by(() => {
+		const cols = Array.from({ length: columnCount }, () => ({ tiles: [] as GridPhoto[], height: 0 }));
+		for (const tile of visibleTiles) {
+			const col = cols.reduce((a, b) => (b.height < a.height ? b : a));
+			col.height += (col.tiles.length ? GAP : 0) + 1 / ratioOf(tile);
+			col.tiles.push(tile);
+		}
+
+		// Then even out the bottom edge: stretch each short column's last photo
+		// (it's cropped to fill, so this just shows a little less of it).
+		const ratios = new Map<string, number>();
+		if (columnCount > 1) {
+			const tallest = Math.max(...cols.map((c) => c.height));
+			for (const col of cols) {
+				const last = col.tiles.at(-1);
+				if (!last) continue;
+				const natural = 1 / ratioOf(last);
+				const extra = Math.min(tallest - col.height, natural * MAX_STRETCH);
+				if (extra > 0.001) ratios.set(last._key, 1 / (natural + extra));
+			}
+		}
+		return { columns: cols.map((c) => c.tiles), ratios };
 	});
+	const columns = $derived(layout.columns);
 
 	let lightboxOpen = $state(false);
 	let lightboxIndex = $state(0);
 
-	// The lightbox browses every photo in the current filter, in grid order, so
-	// prev/next and the thumbnails match what's on the page.
-	const lightboxTiles = $derived(filteredTiles.filter((t) => t.photo?.asset));
+	// The lightbox browses the photos loaded so far, in grid order, so prev/next
+	// and the thumbnails match what's on the page (and don't pull in hundreds
+	// of thumbnails up front).
+	const lightboxTiles = $derived(visibleTiles.filter((t) => t.photo?.asset));
 	const lightboxTile = $derived(lightboxTiles[lightboxIndex]);
 
 	function openLightbox(tile: GridPhoto) {
@@ -194,7 +237,7 @@
 					{#each PROJECT_STATUSES as filter (filter.value)}
 						<button
 							type="button"
-							onclick={() => (activeFilter = filter.value)}
+							onclick={() => selectFilter(filter.value)}
 							aria-pressed={filter.value === activeFilter}
 							class="fx-roll relative flex shrink-0 cursor-pointer items-center border-r border-line px-6 whitespace-nowrap transition-colors duration-300 ease-in-out hover:bg-surface-hover motion-reduce:transition-none max-[640px]:px-4"
 							class:bg-surface-hover={filter.value === activeFilter}
@@ -216,7 +259,7 @@
 			</div>
 		</section>
 
-		<section class="flex gap-6 px-6 pt-6 pb-14 text-xs leading-[16px] antialiased">
+		<section class="flex gap-6 px-6 pt-6 text-xs leading-[16px] antialiased" class:pb-14={remaining === 0}>
 			{#each columns as column, colIndex (colIndex)}
 				<div class="flex min-w-0 grow basis-0 flex-col gap-6">
 					{#each column as tile (tile._key)}
@@ -226,7 +269,8 @@
 									type="button"
 									onclick={() => openLightbox(tile)}
 									class="group relative isolate block w-full shrink-0 cursor-pointer overflow-clip bg-placeholder text-left"
-									style="aspect-ratio: {tile.photo.aspectRatio ?? 1.4}"
+									style:aspect-ratio={layout.ratios.get(tile._key) ?? ratioOf(tile)}
+									style:background-color={tile.photo.color}
 								>
 									<!-- The photo sits on its own layer so it can zoom slowly on hover
 									     without scaling the corner marks and VIEW PHOTO tag above it. -->
@@ -293,6 +337,31 @@
 				</div>
 			{/each}
 		</section>
+
+		{#if remaining > 0}
+			<div class="flex flex-col items-center gap-4 px-6 pt-12 pb-16 text-xs leading-[16px] antialiased">
+				<button
+					type="button"
+					onclick={() => (visibleCount += PAGE_SIZE)}
+					class="btn-fx group flex h-[52px] shrink-0 cursor-pointer border border-graphite"
+				>
+					<span class="btn-fx-label flex items-center px-6 text-sm leading-[18px] font-medium tracking-[0.04em] text-ink">
+						<span class="btn-fx-text"><span data-text="LOAD MORE PHOTOS">LOAD MORE PHOTOS</span></span>
+					</span>
+					<span class="btn-fx-arrow btn-fx-arrow--down flex w-[52px] shrink-0 items-center justify-center border-l border-graphite">
+						<span class="btn-fx-arrow-cur"><svg width="14" height="16" viewBox="0 0 14 16" class="shrink-0">
+							<path d="M7 0v14M1 8l6 6 6-6" fill="none" stroke="#1C1C1C" stroke-width="1.6" />
+						</svg></span>
+						<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="14" height="16" viewBox="0 0 14 16" class="shrink-0">
+							<path d="M7 0v14M1 8l6 6 6-6" fill="none" stroke="#1C1C1C" stroke-width="1.6" />
+						</svg></span>
+					</span>
+				</button>
+				<div class="text-2xs leading-[14px] font-medium tracking-[0.16em] text-muted font-mono" aria-live="polite">
+					{visibleTiles.length} OF {filteredTiles.length} PHOTOS
+				</div>
+			</div>
+		{/if}
 	{/if}
 
 	<Footer border />

@@ -70,7 +70,7 @@ export const projectsPageQuery = groq`{
     eyebrow,
     headline,
     description,
-    galleryPhotos[]{_key, photo{${IMG}, "aspectRatio": asset->metadata.dimensions.aspectRatio}, caption, room, category}
+    galleryPhotos[]{_key, photo{..., "aspectRatio": asset->metadata.dimensions.aspectRatio, "color": asset->metadata.palette.dominant.background}, caption, room, category}
   },
   "projects": *[_type == "project"] | order(_createdAt asc) {
     _id,
@@ -421,7 +421,9 @@ export interface Project extends ProjectSummary {
 
 export interface GridPhoto {
 	_key: string;
-	photo: SanityImage & { aspectRatio?: number };
+	/** `color` is the photo's dominant colour, painted while it loads (cheaper
+	 *  than a blurred `lqip` preview across hundreds of grid photos). */
+	photo: SanityImage & { aspectRatio?: number; color?: string };
 	caption?: string;
 	/** Short tag shown next to the caption, e.g. "Bath". */
 	room?: string;

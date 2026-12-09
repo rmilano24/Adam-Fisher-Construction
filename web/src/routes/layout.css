@@ -366,6 +366,20 @@ body {
 	transform: translate(100%, -100%);
 }
 
+/* --down: for ↓ arrows (e.g. "Load more") -- the arrow drops out the bottom
+   and the new panel arrives from the top. */
+.btn-fx-arrow--down > .btn-fx-arrow-next {
+	transform: translateY(-100%);
+}
+@media (hover: hover) {
+	.btn-fx:hover > .btn-fx-arrow--down > .btn-fx-arrow-cur {
+		transform: translateY(100%);
+	}
+}
+.btn-fx:focus-visible > .btn-fx-arrow--down > .btn-fx-arrow-cur {
+	transform: translateY(100%);
+}
+
 /* .fx-arrow--reverse: for ← arrows -- leaves to the left, the copy comes in from the right. */
 .fx-arrow--reverse > span + span {
 	transform: translateX(100%);
