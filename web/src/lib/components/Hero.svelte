@@ -17,6 +17,10 @@
 	const LINK_FEATURED = false;
 	const linkedProject = $derived(LINK_FEATURED ? featuredProject : null);
 
+	// The hero's own photo (set in the Studio) wins; otherwise the featured
+	// project's photo.
+	const heroImage = $derived(hero.photo?.asset ? hero.photo : featuredProject?.heroPhoto);
+
 	const metaItems = $derived(
 		siteSettings
 			? [
@@ -99,8 +103,8 @@
 		>
 			<!-- The biggest thing above the fold: high priority + preloaded (see Photo). -->
 			<Photo
-				image={featuredProject?.heroPhoto}
-				alt={featuredProject?.heroPhoto?.alt ?? featuredProject?.name ?? ''}
+				image={heroImage}
+				alt={heroImage?.alt ?? featuredProject?.name ?? ''}
 				sizes={HERO_SIZES}
 				widths={[640, 960, 1280, 1600]}
 				priority

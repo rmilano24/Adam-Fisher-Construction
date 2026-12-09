@@ -7,7 +7,7 @@ const IMG = `..., "lqip": asset->metadata.lqip`;
 export const homePageQuery = groq`{
   "homePage": *[_id == "homePage"][0]{
     seo{title, description, image, noIndex},
-    hero,
+    hero{..., photo{${IMG}}},
     featuredProject->{name, "slug": slug.current, heroPhoto{${IMG}}},
     companySection{
       eyebrow,
@@ -182,7 +182,7 @@ export const siteSeoQuery = groq`*[_id == "siteSettings"][0]{
   foundedYear,
   "socialLinks": socialLinks[]{platform, url},
   "socialUrls": socialLinks[].url,
-  "fallbackImage": *[_id == "homePage"][0].featuredProject->heroPhoto
+  "fallbackImage": coalesce(*[_id == "homePage"][0].hero.photo, *[_id == "homePage"][0].featuredProject->heroPhoto)
 }`;
 
 export interface SanityImage {
@@ -225,6 +225,8 @@ export interface HeroSection {
 	headline: string;
 	subheadline: string;
 	cta: CtaButton;
+	/** Optional; the hero falls back to the featured project's photo. */
+	photo?: SanityImage & { lqip?: string };
 }
 
 export interface FeaturedProject {

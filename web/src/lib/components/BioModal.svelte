@@ -211,7 +211,7 @@
 			     viewport), nav moves into the bottom bar instead of flanking zones. -->
 			<div class="hidden min-h-0 grow flex-col overflow-y-auto max-[970px]:flex">
 				<div
-					class="h-[420px] shrink-0 bg-[#2A2A28] bg-cover bg-center"
+					class="h-[420px] shrink-0 bg-[#2A2A28] bg-cover bg-[50%_25%]"
 					style={photoUrl ? `background-image: url('${photoUrl}')` : undefined}
 				></div>
 

@@ -1,4 +1,5 @@
 import {defineField, defineType} from 'sanity'
+import {imageField} from '../shared/imageField'
 
 /**
  * The full-viewport hero at the top of the homepage. The small
@@ -6,11 +7,9 @@ import {defineField, defineType} from 'sanity'
  * here — it reads from the `siteSettings` singleton so that info only has
  * to be entered once and stays consistent with the footer.
  *
- * The background photo and the featured-project callout in the hero photo
- * also aren't modeled here — they read whichever `project` document has
- * `featured` set to true (that project's own hero photo), the same flag
- * that drives the featured callout on /projects, so a project only has to
- * be marked featured — and get a photo — in one place.
+ * The hero photo is `photo` below. If it's left empty, the hero falls back
+ * to the featured project's own hero photo. The featured-project callout
+ * still reads the featured `project` document.
  */
 export const heroSection = defineType({
   name: 'heroSection',
@@ -29,6 +28,11 @@ export const heroSection = defineType({
       type: 'string',
       validation: (rule) => rule.required(),
     }),
+    {
+      ...imageField('photo', 'Photo', {required: false, recommendedWidth: 2400, recommendedHeight: 2000}),
+      description:
+        'The large photo beside the headline. Recommended 2400×2000px, under 1MB. Leave empty to use the featured project’s photo.',
+    },
     defineField({
       name: 'cta',
       title: 'Call to action button',

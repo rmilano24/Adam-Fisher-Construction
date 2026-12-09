@@ -41,8 +41,12 @@ export const projectsPage = defineType({
     defineField({
       name: 'galleryPhotos',
       title: 'Photo grid',
-      description: 'Shown below the featured project. General portfolio photos — not tied to a specific project.',
+      description:
+        'General portfolio photos, not tied to a specific project. Drag to reorder: photos near the top show first on the site. Click a photo to change its tab (In progress / Completed), or use its menu to remove it.',
       type: 'array',
+      // Thumbnail grid instead of a long list: far easier to scan and drag
+      // around with hundreds of photos.
+      options: {layout: 'grid'},
       of: [
         defineArrayMember({
           type: 'object',
