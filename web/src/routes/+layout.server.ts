@@ -1,12 +1,14 @@
 import { env } from '$env/dynamic/public';
-import { client } from '$lib/sanity/client';
+import { serverClient } from '$lib/sanity/client.server';
 import { siteSeoQuery, type SiteSeo } from '$lib/sanity/queries';
 import type { LayoutServerLoad } from './$types';
 
-// Search defaults + business details for <Seo> on every page. Fetched with
-// stega off: these strings go into <title>/<meta>, which must never carry
-// Visual Editing's invisible markers.
-const seoClient = client.withConfig({ stega: false });
+// Search defaults + business details for <Seo> and the footer on every page.
+// Fetched with stega off: these strings go into <title>/<meta>, which must
+// never carry Visual Editing's invisible markers. Uses the uncached API (like
+// the page queries) so a Site Settings change shows up on the next load
+// instead of lagging behind the rest of the page while the CDN catches up.
+const seoClient = serverClient.withConfig({ stega: false });
 
 export const load: LayoutServerLoad = async (event) => {
 	const { previewEnabled } = event.locals.sanity;

@@ -79,6 +79,14 @@ export const expertisePage = defineType({
       validation: (rule) => rule.min(1),
     }),
     defineField({
+      name: 'testimonials',
+      title: 'Testimonials',
+      description:
+        'The "Trusted by local homeowners" slider above the footer. Pick from the shared testimonials (the same ones the homepage uses); order here controls the slider order. Leave empty to hide the section.',
+      type: 'array',
+      of: [defineArrayMember({type: 'reference', to: [{type: 'testimonial'}]})],
+    }),
+    defineField({
       name: 'seo',
       title: 'Search & sharing',
       type: 'seo',

@@ -5,6 +5,7 @@
 	import BlueprintFrame from '$lib/components/BlueprintFrame.svelte';
 	import Nav from '$lib/components/Nav.svelte';
 	import Footer from '$lib/components/Footer.svelte';
+	import Testimonial from '$lib/components/Testimonial.svelte';
 	import ServiceTile from '$lib/components/expertise/ServiceTile.svelte';
 	import ServiceIcon from '$lib/components/expertise/ServiceIcon.svelte';
 	import { drawOnHover } from '$lib/actions/drawOnHover';
@@ -114,6 +115,9 @@
 				</div>
 			{/each}
 		</section>
+
+		<!-- Same slider as the homepage; renders nothing if no testimonials are picked. -->
+		<Testimonial testimonials={expertisePage.testimonials} />
 	{/if}
 
 	<Footer />

@@ -39,7 +39,10 @@
 	//   row B: [ 3 cols × 400 ][ 3 cols × 400 ][ 6 cols × 400 ]
 	// When the last group is incomplete, its final row stretches to fill the width.
 	// Not clickable, so deliberately no hover effect.
-	// Tablet: two columns (the big photo spans both). Phones: stacked.
+	// Tablet: two columns (the big photo spans both).
+	// Phones (Paper: Company · Mobile → "Crew · mosaic"), per group of 6:
+	//   [ full × 240 ] / [ half × 200 ][ half × 200 ] ×2 / [ full × 220 ]
+	// A half photo left without a partner at the end goes full width.
 	function teamTileClass(i: number, total: number) {
 		const slot = i % 6;
 		const groupStart = i - slot;
@@ -50,7 +53,15 @@
 			slot === 0 || lastAlone
 				? 'max-[1056px]:col-span-2 max-[1056px]:h-[440px]'
 				: 'max-[1056px]:col-span-1 max-[1056px]:h-[300px]';
-		const phone = 'max-[640px]:col-span-1 max-[640px]:h-[280px]';
+		const phoneAlone = (slot === 1 || slot === 3) && i === total - 1;
+		const phone =
+			slot === 0
+				? 'max-[640px]:col-span-2 max-[640px]:h-[240px]'
+				: slot === 5
+					? 'max-[640px]:col-span-2 max-[640px]:h-[220px]'
+					: phoneAlone
+						? 'max-[640px]:col-span-2 max-[640px]:h-[220px]'
+						: 'max-[640px]:col-span-1 max-[640px]:h-[200px]';
 		let desktop: string;
 		if (slot === 0) {
 			desktop = inGroup === 1 ? 'col-span-12 h-[656px]' : 'col-span-8 row-span-2 h-[656px]';
@@ -254,7 +265,7 @@
 			</div>
 			<div class="flex flex-col gap-2.5 px-6 pt-5 pb-7">
 				<h3 class="text-2xl leading-7 font-semibold tracking-[-0.02em] text-ink max-[640px]:text-xl max-[640px]:leading-26">{leader.name}</h3>
-				<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
+				<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono uppercase">
 					{leader.role}
 				</div>
 				{#if withBio}
@@ -293,7 +304,7 @@
 				</div>
 			</div>
 
-			<div class="grid grid-cols-12 gap-4 px-6 pb-10 max-[1056px]:grid-cols-2 max-[640px]:grid-cols-1">
+			<div class="grid grid-cols-12 gap-4 px-6 pb-10 max-[1056px]:grid-cols-2 max-[640px]:gap-3">
 				{#each companyPage.teamPhotos as photo, i (photo._key)}
 					<div class="relative isolate min-w-0 overflow-clip bg-placeholder {teamTileClass(i, companyPage.teamPhotos.length)}">
 						{#if photo.photo?.asset}
@@ -301,9 +312,9 @@
 							<Photo
 								image={photo.photo}
 								alt={photo.photo.alt ?? photo.caption ?? ''}
-								sizes={i % 6 === 0
+								sizes={i % 6 === 0 || i % 6 === 5
 									? '(max-width: 640px) 100vw, (max-width: 1056px) 100vw, 66vw'
-									: '(max-width: 640px) 100vw, (max-width: 1056px) 50vw, 33vw'}
+									: '(max-width: 640px) 50vw, (max-width: 1056px) 50vw, 33vw'}
 							/>
 						{:else}
 							<div class="absolute top-3.5 left-4 text-3xs leading-[14px] font-medium tracking-[0.16em] text-subtle font-mono">

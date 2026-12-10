@@ -92,7 +92,7 @@
 		<Photo
 			image={section.backgroundImage}
 			position={null}
-			imgClass="object-[50%_45%] max-[960px]:object-[50%_38%]"
+			imgClass="object-[50%_45%] max-[960px]:object-[75%_45%]"
 			widths={[640, 960, 1280, 1600, 2000]}
 		/>
 		<!-- Desktop only: overlaid on the photo. Below 961px this card can't fit

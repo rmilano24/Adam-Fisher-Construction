@@ -60,7 +60,15 @@ export const expertisePageQuery = groq`{
     cta,
     photo{${IMG}},
     overview{eyebrow, body},
-    services[]{_key, serviceKey, category, navLabel, title, description, bullets}
+    services[]{_key, serviceKey, category, navLabel, title, description, bullets},
+    testimonials[]->{
+      _id,
+      quote,
+      clientName,
+      clientLocation,
+      projectSummary,
+      rating
+    }
   }
 }`;
 
@@ -353,6 +361,8 @@ export interface ExpertisePage {
 	photo: SanityImage;
 	overview: { eyebrow: string; body: string };
 	services: ExpertiseServiceTile[];
+	/** "Trusted by local homeowners" slider above the footer (empty hides it). */
+	testimonials?: Testimonial[];
 }
 
 export interface ExpertisePageQueryResult {
