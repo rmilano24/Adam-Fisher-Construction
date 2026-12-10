@@ -85,12 +85,25 @@ export const companyPage = defineType({
             defineField({name: 'name', title: 'Name', type: 'string', validation: (rule) => rule.required()}),
             defineField({name: 'role', title: 'Role', type: 'string', validation: (rule) => rule.required()}),
             defineField({
+              name: 'showBio',
+              title: 'Show bio',
+              description:
+                'When off, the card shows only the photo, name and role: no bio text, no "Read bio" link, and this person is left out of the bio popup. The bio fields below are kept for later.',
+              type: 'boolean',
+              initialValue: true,
+            }),
+            defineField({
               name: 'bio',
               title: 'Bio — intro paragraph',
               description: 'Shown on the Company page and as the lead paragraph in the bio modal.',
               type: 'text',
               rows: 3,
-              validation: (rule) => rule.required(),
+              // Only needed while the bio is showing.
+              validation: (rule) =>
+                rule.custom((value, context) => {
+                  const parent = context.parent as {showBio?: boolean} | undefined
+                  return parent?.showBio === false || value ? true : 'Required while "Show bio" is on.'
+                }),
             }),
             defineField({
               name: 'bioSecondary',
@@ -124,7 +137,14 @@ export const companyPage = defineType({
                 'Optional. A casual or candid photo shown in the bio popup (the headshot stays on the card). Falls back to the headshot if empty. Recommended size: 1080×1400px or larger. Keep the file under 1MB.',
             },
           ],
-          preview: {select: {title: 'name', subtitle: 'role', media: 'photo'}},
+          preview: {
+            select: {title: 'name', role: 'role', showBio: 'showBio', media: 'photo'},
+            prepare: ({title, role, showBio, media}) => ({
+              title,
+              subtitle: showBio === false ? `${role} · bio hidden` : role,
+              media,
+            }),
+          },
         }),
       ],
       validation: (rule) => rule.min(1),

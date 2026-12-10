@@ -96,11 +96,14 @@
 			<div class="flex h-16 shrink-0 border-b border-[#EFEFE424] text-xs leading-[16px] antialiased max-[970px]:h-14">
 				<div class="hidden grow basis-0 items-center gap-2.5 px-6 max-[970px]:flex">
 					<span class="size-[7px] shrink-0 bg-signal"></span>
-					<span class="text-sm leading-[18px] font-medium tracking-wide text-ground font-mono">
-						{String(index + 1).padStart(2, '0')} / {String(leaders.length).padStart(2, '0')}
-					</span>
+					<!-- The "01 / 03" counter only means something with more than one bio. -->
+					{#if hasMultiple}
+						<span class="text-sm leading-[18px] font-medium tracking-wide text-ground font-mono">
+							{String(index + 1).padStart(2, '0')} / {String(leaders.length).padStart(2, '0')}
+						</span>
+					{/if}
 					<span class="text-2xs leading-[14px] font-medium tracking-wider text-subtle font-mono">
-						· LEADERSHIP
+						{hasMultiple ? '· ' : ''}LEADERSHIP
 					</span>
 				</div>
 				<div class="grow basis-0 max-[970px]:hidden"></div>
@@ -258,10 +261,14 @@
 			<div class="flex h-[72px] shrink-0 border-t border-[#EFEFE424] text-xs leading-[16px] antialiased max-[970px]:hidden">
 				<div class="flex w-60 shrink-0 items-center gap-2.5 px-6">
 					<div class="size-[7px] shrink-0 bg-signal"></div>
-					<div class="text-sm leading-[18px] font-medium tracking-wide text-ground font-mono">
-						{String(index + 1).padStart(2, '0')}
-						<span class="text-muted">/ {String(leaders.length).padStart(2, '0')}</span>
-					</div>
+					{#if hasMultiple}
+						<div class="text-sm leading-[18px] font-medium tracking-wide text-ground font-mono">
+							{String(index + 1).padStart(2, '0')}
+							<span class="text-muted">/ {String(leaders.length).padStart(2, '0')}</span>
+						</div>
+					{:else}
+						<div class="text-2xs leading-[14px] font-medium tracking-wider text-subtle font-mono">LEADERSHIP</div>
+					{/if}
 				</div>
 				<div class="grow basis-0"></div>
 				<div class="flex w-60 shrink-0 items-center justify-end px-6">

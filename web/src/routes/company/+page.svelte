@@ -7,7 +7,7 @@
 	import Footer from '$lib/components/Footer.svelte';
 	import BioModal from '$lib/components/BioModal.svelte';
 	import { highlightMarkerReveal } from '$lib/actions/highlightMarkerReveal';
-	import type { CompanyPageQueryResult } from '$lib/sanity/queries';
+	import type { CompanyLeader, CompanyPageQueryResult } from '$lib/sanity/queries';
 	import type { PageProps } from './$types';
 
 	const { data }: PageProps = $props();
@@ -18,11 +18,16 @@
 	const leaders = $derived(companyPage?.leaders ?? []);
 	const adam = $derived(leaders[0]);
 
+	// "Show bio" off in the Studio hides a leader's bio text and "Read bio", and
+	// leaves them out of the bio popup (missing counts as on).
+	const hasBio = (leader: CompanyLeader) => leader.showBio !== false && !!leader.bio;
+	const bioLeaders = $derived(leaders.filter(hasBio));
+
 	let bioModalOpen = $state(false);
 	let bioModalIndex = $state(0);
 
-	function openBio(i: number) {
-		bioModalIndex = i;
+	function openBio(leader: CompanyLeader) {
+		bioModalIndex = Math.max(bioLeaders.indexOf(leader), 0);
 		bioModalOpen = true;
 	}
 
@@ -200,56 +205,72 @@
 			     The top border separates the cards from the "Our leadership" header. -->
 			<div class="overflow-hidden border-t border-line">
 			<div class="-mr-px -mb-px grid grid-cols-3 max-[1056px]:grid-cols-2 max-[640px]:grid-cols-1">
-				{#each leaders as leader, i (leader._key)}
-					<button
-						type="button"
-						onclick={() => openBio(i)}
-						class="fx-roll group flex min-w-0 cursor-pointer flex-col border-r border-b border-line text-left transition-colors duration-300 ease-in-out hover:bg-surface-raised focus-visible:bg-surface-raised motion-reduce:transition-none"
-					>
-						<div class="px-6 pt-6">
-							{#if leader.photo?.asset}
-								<!-- Same slow zoom as the project galleries, on hovering the card. -->
-								<div class="relative isolate h-[420px] overflow-clip bg-placeholder">
-									<!-- No hotspot set: favour the top third so heads aren't cropped in
-									     tall portrait photos. A hotspot set in the Studio wins. -->
-									<Photo
-										image={leader.photo}
-										alt={leader.photo?.alt ?? leader.name}
-										sizes="(max-width: 640px) 100vw, (max-width: 1056px) 50vw, 33vw"
-										widths={[400, 640, 960]}
-										position={leader.photo?.hotspot ? undefined : '50% 25%'}
-										class="transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none"
-									/>
-								</div>
-							{:else}
-								<div class="relative h-[420px] bg-placeholder">
-									<div class="absolute top-3.5 left-4 text-3xs leading-[14px] font-medium tracking-[0.16em] text-subtle font-mono">
-										HEADSHOT · BRANDED GEAR
-									</div>
-								</div>
-							{/if}
+				{#each leaders as leader (leader._key)}
+					{@const withBio = hasBio(leader)}
+					<!-- Cards without a bio aren't clickable: same layout, no hover state. -->
+					{#if withBio}
+						<button
+							type="button"
+							onclick={() => openBio(leader)}
+							class="fx-roll group flex min-w-0 cursor-pointer flex-col border-r border-b border-line text-left transition-colors duration-300 ease-in-out hover:bg-surface-raised focus-visible:bg-surface-raised motion-reduce:transition-none"
+						>
+							{@render leaderCard(leader, true)}
+						</button>
+					{:else}
+						<div class="flex min-w-0 flex-col border-r border-b border-line">
+							{@render leaderCard(leader, false)}
 						</div>
-						<div class="flex flex-col gap-2.5 px-6 pt-5 pb-7">
-							<h3 class="text-2xl leading-7 font-semibold tracking-[-0.02em] text-ink max-[640px]:text-xl max-[640px]:leading-26">{leader.name}</h3>
-							<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
-								{leader.role}
-							</div>
-							<div class="text-md leading-6 text-body">{leader.bio}</div>
-							<div class="flex items-center gap-2.5 pt-1.5">
-								<span class="text-2xs leading-[14px] font-medium tracking-wider text-ink font-mono transition-colors group-hover:text-signal"><span class="btn-fx-text"><span data-text="READ BIO">READ BIO</span></span></span>
-								<span class="fx-arrow">
-									<span><svg width="12" height="12" viewBox="0 0 20 14" class="shrink-0"><path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" /></svg></span>
-									<span aria-hidden="true"><svg width="12" height="12" viewBox="0 0 20 14" class="shrink-0"><path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" /></svg></span>
-								</span>
-							</div>
-						</div>
-					</button>
+					{/if}
 				{/each}
 			</div>
 			</div>
 		</section>
 
-		<BioModal bind:open={bioModalOpen} {leaders} startIndex={bioModalIndex} />
+		{#snippet leaderCard(leader: CompanyLeader, withBio: boolean)}
+			<div class="px-6 pt-6">
+				{#if leader.photo?.asset}
+					<!-- Same slow zoom as the project galleries, on hovering the card. -->
+					<div class="relative isolate h-[420px] overflow-clip bg-placeholder">
+						<!-- No hotspot set: favour the top third so heads aren't cropped in
+						     tall portrait photos. A hotspot set in the Studio wins. -->
+						<Photo
+							image={leader.photo}
+							alt={leader.photo?.alt ?? leader.name}
+							sizes="(max-width: 640px) 100vw, (max-width: 1056px) 50vw, 33vw"
+							widths={[400, 640, 960]}
+							position={leader.photo?.hotspot ? undefined : '50% 25%'}
+							class={withBio
+								? 'transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.61,0.36,1)] group-hover:scale-[1.04] group-focus-visible:scale-[1.04] motion-reduce:transition-none'
+								: ''}
+						/>
+					</div>
+				{:else}
+					<div class="relative h-[420px] bg-placeholder">
+						<div class="absolute top-3.5 left-4 text-3xs leading-[14px] font-medium tracking-[0.16em] text-subtle font-mono">
+							HEADSHOT · BRANDED GEAR
+						</div>
+					</div>
+				{/if}
+			</div>
+			<div class="flex flex-col gap-2.5 px-6 pt-5 pb-7">
+				<h3 class="text-2xl leading-7 font-semibold tracking-[-0.02em] text-ink max-[640px]:text-xl max-[640px]:leading-26">{leader.name}</h3>
+				<div class="text-2xs leading-[14px] font-medium tracking-wider text-muted font-mono">
+					{leader.role}
+				</div>
+				{#if withBio}
+				<div class="text-md leading-6 text-body">{leader.bio}</div>
+				<div class="flex items-center gap-2.5 pt-1.5">
+					<span class="text-2xs leading-[14px] font-medium tracking-wider text-ink font-mono transition-colors group-hover:text-signal"><span class="btn-fx-text"><span data-text="READ BIO">READ BIO</span></span></span>
+					<span class="fx-arrow">
+						<span><svg width="12" height="12" viewBox="0 0 20 14" class="shrink-0"><path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" /></svg></span>
+						<span aria-hidden="true"><svg width="12" height="12" viewBox="0 0 20 14" class="shrink-0"><path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" /></svg></span>
+					</span>
+				</div>
+				{/if}
+			</div>
+		{/snippet}
+
+		<BioModal bind:open={bioModalOpen} leaders={bioLeaders} startIndex={bioModalIndex} />
 
 		<section class="flex flex-col border-b border-line text-xs leading-[16px] antialiased">
 			<div class="flex items-end justify-between gap-10 px-6 pt-8 pb-7 max-[960px]:flex-col max-[960px]:items-start max-[960px]:gap-5">

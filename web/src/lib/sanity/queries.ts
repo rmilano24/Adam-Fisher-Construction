@@ -116,7 +116,7 @@ export const companyPageQuery = groq`{
     aboutStatement,
     aboutParagraphs,
     principles[]{_key, title, body},
-    leaders[]{_key, name, role, bio, bioSecondary, basedIn, yearsInTrades, builds, photo{${IMG}}, bioPhoto{${IMG}}},
+    leaders[]{_key, name, role, showBio, bio, bioSecondary, basedIn, yearsInTrades, builds, photo{${IMG}}, bioPhoto{${IMG}}},
     teamHeadline,
     teamDescription,
     teamPhotos[]{_key, photo{${IMG}}, caption},
@@ -484,7 +484,9 @@ export interface CompanyLeader {
 	_key: string;
 	name: string;
 	role: string;
-	bio: string;
+	/** `false` hides the bio text and "Read bio" (missing counts as shown). */
+	showBio?: boolean;
+	bio?: string;
 	bioSecondary?: string;
 	basedIn?: string;
 	yearsInTrades?: string;

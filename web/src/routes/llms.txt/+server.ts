@@ -15,7 +15,7 @@ const llmsQuery = groq`{
   "home": *[_id == "homePage"][0]{"testimonials": testimonials[]->{quote, clientName, clientLocation, projectSummary}},
   "expertise": *[_id == "expertisePage"][0]{"services": services[]{serviceKey, title, description, bullets}},
   "approach": *[_id == "approachPage"][0]{description, "steps": steps[]{title, tagline, body}},
-  "company": *[_id == "companyPage"][0]{aboutStatement, aboutParagraphs, "leaders": leaders[]{name, role, bio}, "values": values[]{title, body}},
+  "company": *[_id == "companyPage"][0]{aboutStatement, aboutParagraphs, "leaders": leaders[showBio != false]{name, role, bio}, "values": values[]{title, body}},
   "contact": *[_id == "contactPage"][0]{description},
   "projects": *[_type == "project" && defined(slug.current) && seo.noIndex != true] | order(_createdAt desc){
     name, "slug": slug.current, location, scopeLabel, status, summary, size, servicesProvided
