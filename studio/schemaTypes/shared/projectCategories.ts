@@ -19,6 +19,6 @@ export const PROJECT_CATEGORIES = [
  * so older photos keep a valid value and the scope tabs can come back later.
  */
 export const PROJECT_STATUSES = [
-  {title: 'In progress', value: 'in-progress'},
   {title: 'Completed', value: 'completed'},
+  {title: 'In progress', value: 'in-progress'},
 ]

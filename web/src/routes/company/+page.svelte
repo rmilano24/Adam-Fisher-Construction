@@ -322,8 +322,8 @@
 							</div>
 						{/if}
 						{#if photo.caption}
-							<div class="absolute bottom-4 left-4 flex items-center gap-2 border border-line bg-surface-raised px-2.5 py-1.5">
-								<span class="text-3xs leading-[14px] font-medium tracking-[0.16em] text-ink font-mono">
+							<div class="absolute bottom-4 left-4 flex max-w-[calc(100%-2rem)] items-center gap-2 border border-line bg-surface-raised px-2.5 py-1.5 max-[640px]:bottom-2.5 max-[640px]:left-2.5 max-[640px]:max-w-[calc(100%-1.25rem)] max-[640px]:px-2 max-[640px]:py-[5px]">
+								<span class="text-3xs leading-[14px] font-medium tracking-[0.16em] text-ink font-mono max-[640px]:tracking-[0.06em]">
 									{photo.caption}
 								</span>
 							</div>

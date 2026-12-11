@@ -38,7 +38,7 @@
 
 	// Only the two status tabs for now (no "All"); "In progress" is selected
 	// by default. The scope categories still exist in the Studio for later.
-	let activeFilter = $state<ProjectStatus>('in-progress');
+	let activeFilter = $state<ProjectStatus>('completed');
 
 	const filteredTiles = $derived(tiles.filter((t) => t.category === activeFilter));
 

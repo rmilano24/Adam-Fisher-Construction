@@ -14,9 +14,13 @@
 <script lang="ts">
 	import { page } from '$app/state';
 	import { siteInfo } from '$lib/contactInfo';
+	import Photo from '$lib/components/Photo.svelte';
 
 	// Contact details from Sanity → Site Settings (with fallbacks).
 	const site = $derived(siteInfo(page.data.siteSeo));
+	// Unique per instance (the drawer can appear several times on a page).
+	const uid = $props.id();
+	const contactPerson = $derived(page.data.siteSeo?.contactPerson);
 
 	import type { Snippet } from 'svelte';
 	import * as Drawer from '$lib/components/ui/drawer';
@@ -208,12 +212,17 @@
 								Thanks — we've got it.
 							</div>
 							<div class="flex items-center gap-4">
-								<div
-									class="size-[72px] shrink-0 bg-placeholder bg-cover bg-[position:50%_22%]"
-									style="background-image: url('/images/adam-portrait.jpg')"
-									role="img"
-									aria-label="Adam Fisher"
-								></div>
+								<div class="relative isolate size-[72px] shrink-0 overflow-hidden bg-placeholder">
+									{#if contactPerson?.photo?.asset}
+										<Photo
+											image={contactPerson.photo}
+											alt={contactPerson.name ?? 'Adam Fisher'}
+											position="50% 22%"
+											sizes="72px"
+											widths={[144, 216]}
+										/>
+									{/if}
+								</div>
 								<p class="max-w-copy flex-1 text-base leading-26 text-body">
 									Adam personally reviews each inquiry and will be in touch soon. If it's urgent, call or text
 									<a href={site.phoneHref} class="text-ink hover:text-signal">{site.phone}</a>.
@@ -229,7 +238,7 @@
 								<div class="flex flex-col gap-1">
 									<div class="text-md leading-20 font-medium text-ink">We'll follow up within 1–2 business days</div>
 									<div class="text-[13px] leading-[19px] text-body">
-										Usually faster — Adam or Jeremy will call or email to set up a time to talk through the project.
+										Usually faster — Adam will call or email to set up a time to talk through the project.
 									</div>
 								</div>
 							</div>
@@ -257,17 +266,20 @@
 					{:else}
 					<div class="flex h-19 shrink-0 flex-col justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
 						<div class="flex gap-5">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
+							<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								01
 							</div>
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-								NAME
-							</div>
+							<label for={`${uid}-name`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+								Name
+							</label>
 						</div>
 						<div class="pl-[38px]">
 							<input
 								type="text"
 								required
+								id={`${uid}-name`}
+								name="name"
+								autocomplete="name"
 								bind:value={name}
 								placeholder="Jordan Reyes"
 								class="w-full text-lg leading-[22px] font-regular text-ink outline-none placeholder:text-subtle"
@@ -278,16 +290,22 @@
 					<div class="flex shrink-0 gap-6 max-[960px]:flex-col">
 						<div class="flex h-19 grow basis-0 flex-col max-[960px]:basis-auto justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
 							<div class="flex gap-5">
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
+								<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									02
 								</div>
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-									PHONE
-								</div>
+								<label for={`${uid}-phone`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+									Phone
+								</label>
 							</div>
 							<div class="pl-[38px]">
 								<input
 									type="tel"
+									required
+									autocomplete="tel"
+									pattern={'[^0-9]*([0-9][^0-9]*){10,}'}
+									title="Please enter a phone number with area code, e.g. (831) 555-0100"
+									id={`${uid}-phone`}
+									name="phone"
 									bind:value={phone}
 									placeholder="(831) 000-0000"
 									class="w-full text-lg leading-[22px] font-regular text-ink outline-none placeholder:text-subtle"
@@ -296,17 +314,20 @@
 						</div>
 						<div class="flex h-19 grow basis-0 flex-col max-[960px]:basis-auto justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
 							<div class="flex gap-5">
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
+								<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									03
 								</div>
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-									EMAIL
-								</div>
+								<label for={`${uid}-email`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+									Email
+								</label>
 							</div>
 							<div class="pl-[38px]">
 								<input
 									type="email"
 									required
+									id={`${uid}-email`}
+									name="email"
+									autocomplete="email"
 									bind:value={email}
 									placeholder="you@email.com"
 									class="w-full text-lg leading-[22px] font-regular text-ink outline-none placeholder:text-subtle"
@@ -317,16 +338,19 @@
 
 					<div class="flex h-19 shrink-0 flex-col justify-between border-b border-line py-3 transition-colors focus-within:border-graphite group">
 						<div class="flex gap-5">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
+							<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								04
 							</div>
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-								PROJECT CITY OR NEIGHBORHOOD
-							</div>
+							<label for={`${uid}-city`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+								Project city or neighborhood
+							</label>
 						</div>
 						<div class="pl-[38px]">
 							<input
 								type="text"
+								id={`${uid}-city`}
+								name="city"
+								autocomplete="address-level2"
 								bind:value={city}
 								placeholder="Aptos, Soquel, Capitola…"
 								class="w-full text-lg leading-[22px] font-regular text-ink outline-none placeholder:text-subtle"
@@ -336,15 +360,17 @@
 
 					<div class="flex h-40 shrink-0 flex-col gap-4 border-b border-line py-3 transition-colors focus-within:border-graphite group">
 						<div class="flex gap-5">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
+							<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								05
 							</div>
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-								BRIEF PROJECT DESCRIPTION
-							</div>
+							<label for={`${uid}-description`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+								Brief project description
+							</label>
 						</div>
 						<div class="grow pl-[38px]">
 							<textarea
+								id={`${uid}-description`}
+								name="description"
 								bind:value={description}
 								placeholder="Tell us about the space, the goals and the timing…"
 								class="h-full w-full resize-none text-base leading-[24px] font-regular text-ink outline-none placeholder:text-subtle"
@@ -354,17 +380,18 @@
 
 					<div class="flex shrink-0 flex-col gap-4 pt-1">
 						<div class="flex gap-5">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+							<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 								06
 							</div>
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-								PROJECT TYPE
+							<div id={`${uid}-type`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+								Project type
 							</div>
 						</div>
-						<div class="flex flex-wrap gap-2 pl-[38px]">
+						<div role="group" aria-labelledby={`${uid}-type`} class="flex flex-wrap gap-2 pl-[38px]">
 							{#each projectTypes as type (type)}
 								<button
 									type="button"
+									aria-pressed={projectType === type}
 									onclick={() => (projectType = projectType === type ? undefined : type)}
 									class="cursor-pointer border px-3 py-2 text-sm leading-[18px] font-regular fx-roll transition-colors duration-300 ease-in-out hover:border-graphite motion-reduce:transition-none"
 									class:border-graphite={projectType === type}
@@ -382,7 +409,7 @@
 					<label
 						class="fx-roll group flex h-16 shrink-0 cursor-pointer items-center gap-3 border border-dashed border-subtle bg-surface-raised px-4 transition-colors duration-300 ease-in-out motion-reduce:transition-none hover:border-graphite hover:bg-white focus-within:border-graphite focus-within:bg-white"
 					>
-						<svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0">
+						<svg width="16" height="16" viewBox="0 0 16 16" class="shrink-0" aria-hidden="true">
 							<path d="M8 11V2M4 6l4-4 4 4" fill="none" stroke="#1C1C1C" stroke-width="1.4" class="transition-transform duration-300 ease-in-out motion-reduce:transition-none group-hover:-translate-y-[2px] group-focus-within:-translate-y-[2px]" />
 							<path d="M2 14h12" fill="none" stroke="#1C1C1C" stroke-width="1.4" />
 						</svg>
@@ -397,7 +424,8 @@
 							type="file"
 							accept=".pdf,.jpg,.jpeg,.png,.dwg"
 							onchange={handleFileChange}
-							class="hidden"
+							name="attachment"
+							class="sr-only"
 						/>
 					</label>
 
@@ -415,7 +443,7 @@
 							<span class="btn-fx-text"><span data-text={status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}>{status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}</span></span>
 						</span>
 						<span class="btn-fx-arrow flex w-15 shrink-0 items-center justify-center border-l border-on-signal/40">
-							<span class="btn-fx-arrow-cur"><svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
+							<span class="btn-fx-arrow-cur"><svg aria-hidden="true" width="20" height="14" viewBox="0 0 20 14" class="shrink-0">
 								<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
 							</svg></span>
 							<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="20" height="14" viewBox="0 0 20 14" class="shrink-0">

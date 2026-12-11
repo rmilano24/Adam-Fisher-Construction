@@ -11,29 +11,34 @@
 
 	let { section }: { section: ExpertiseTeaserSection } = $props();
 
-	// Static placeholder content for now -- section.services from Sanity is
-	// intentionally unused until this is wired back up to the CMS.
-	const tabs: {
+	type Card = {
+		key: string;
 		serviceKey: ServiceKey;
 		title: string;
 		description: string;
 		bullets: string[];
 		ctaLabel: string;
-	}[] = [
+		ctaHref: string;
+		ctaDrawer: boolean;
+	};
+
+	// Fallback cards, used only if Homepage → Expertise teaser → Service cards
+	// is empty in Sanity (the live content comes from there).
+	const fallbackTabs: Card[] = ([
 		{
 			serviceKey: 'new-construction',
 			title: 'New Construction',
 			description:
 				'Ground-up builds planned and managed from permits through final walkthrough.',
 			bullets: ['Custom home builds', 'Site planning & permitting', 'Full project management'],
-			ctaLabel: 'VIEW NEW BUILDS'
+			ctaLabel: "LET'S TALK ABOUT THIS"
 		},
 		{
 			serviceKey: 'additions-adus',
 			title: 'Additions + ADUs',
 			description: 'Add the square footage you need without starting from scratch.',
 			bullets: ['Room & second-story additions', 'Accessory dwelling units', 'Garage conversions'],
-			ctaLabel: 'VIEW ADDITIONS'
+			ctaLabel: "LET'S TALK ABOUT THIS"
 		},
 		{
 			serviceKey: 'renovations-remodels',
@@ -41,7 +46,7 @@
 			description:
 				'Thoughtful updates that improve the way your home looks, functions and feels — from a focused room refresh to a complete home remodel.',
 			bullets: ['Kitchens & baths', 'Whole-home remodels', 'Layout & structural changes'],
-			ctaLabel: 'VIEW REMODELS'
+			ctaLabel: "LET'S TALK ABOUT THIS"
 		},
 		{
 			serviceKey: 'windows-siding',
@@ -49,14 +54,14 @@
 			description:
 				'Durable, energy-efficient exteriors that protect the home and sharpen its curb appeal.',
 			bullets: ['Window replacement', 'Siding & trim', 'Weatherproofing'],
-			ctaLabel: 'VIEW EXTERIORS'
+			ctaLabel: "LET'S TALK ABOUT THIS"
 		},
 		{
 			serviceKey: 'decks-outdoor-living',
 			title: 'Decks + Outdoor Living',
 			description: 'Outdoor spaces built to handle the Central Coast climate year-round.',
 			bullets: ['Decks & patios', 'Pergolas & covered living', 'Outdoor kitchens'],
-			ctaLabel: 'VIEW OUTDOOR SPACES'
+			ctaLabel: "LET'S TALK ABOUT THIS"
 		},
 		{
 			serviceKey: 'general-contracting',
@@ -64,9 +69,29 @@
 			description:
 				'Adam personally oversees every trade and phase so the project stays on schedule and on budget.',
 			bullets: ['Subcontractor management', 'Scheduling & budgeting', 'Permits & inspections'],
-			ctaLabel: 'START A PROJECT'
+			ctaLabel: "LET'S TALK ABOUT THIS"
 		}
-	];
+	] as Omit<Card, 'key' | 'ctaHref' | 'ctaDrawer'>[]).map((t) => ({
+		...t,
+		key: t.serviceKey,
+		ctaHref: '/contact',
+		ctaDrawer: true
+	}));
+
+	const tabs: Card[] = $derived(
+		section?.services?.length
+			? section.services.map((s) => ({
+					key: s._key,
+					serviceKey: s.serviceKey,
+					title: s.tabLabel ?? '',
+					description: s.description ?? '',
+					bullets: s.scopeItems ?? [],
+					ctaLabel: s.cta?.label ?? '',
+					ctaHref: s.cta?.href || '/projects',
+					ctaDrawer: s.cta?.actionType === 'drawer'
+				}))
+			: fallbackTabs
+	);
 
 	let cardEls: HTMLElement[] = [];
 	let imgEls: HTMLElement[] = [];
@@ -254,7 +279,7 @@
 				onscroll={updateTabOverflow}
 				class="flex h-full items-center justify-between gap-10 overflow-x-auto px-6 [scrollbar-width:none] max-[640px]:hidden [&::-webkit-scrollbar]:hidden"
 			>
-				{#each tabs as tab, i (tab.serviceKey)}
+				{#each tabs as tab, i (tab.key)}
 					<button
 						type="button"
 						bind:this={tabButtonEls[i]}
@@ -305,7 +330,7 @@
 		</nav>
 
 		<div class="flex shrink-0 flex-col">
-			{#each tabs as tab, i (tab.serviceKey)}
+			{#each tabs as tab, i (tab.key)}
 				<div
 					bind:this={cardEls[i]}
 					class="relative flex min-h-screen w-full scroll-mt-14 shrink-0 flex-col overflow-clip border-t border-graphite bg-surface-raised"
@@ -344,14 +369,14 @@
 							</div>
 						</div>
 						<div class="flex flex-col border-t border-graphite">
-							{#each tab.bullets as bullet (bullet)}
+							{#each tab.bullets as bullet, b (b)}
 								<div class="flex justify-between border-b border-line py-3">
 									<div class="text-md leading-[18px] font-regular text-ink max-[640px]:text-sm">{bullet}</div>
 								</div>
 							{/each}
 						</div>
 						<div class="flex items-center gap-8 max-[640px]:flex-col max-[640px]:items-start max-[640px]:gap-4">
-							<a href="/projects" class="btn-fx group flex h-12 border border-graphite max-[640px]:w-full">
+							{#snippet ctaInner()}
 								<span class="btn-fx-label flex items-center px-[18px] text-sm leading-[18px] font-medium tracking-tightest text-ink max-[640px]:grow max-[640px]:px-5">
 									<span class="btn-fx-text"><span data-text={tab.ctaLabel}>{tab.ctaLabel}</span></span>
 								</span>
@@ -363,20 +388,18 @@
 										<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#1C1C1C" stroke-width="1.8" />
 									</svg></span>
 								</span>
-							</a>
-							<ContactDrawer initialProjectType={projectTypeByServiceKey[tab.serviceKey]}>
-								{#snippet trigger(props)}
-									<button type="button" {...props} class="fx-roll group flex cursor-pointer items-center gap-[14px]">
-										<span class="text-sm leading-[18px] font-regular text-graphite transition-colors duration-300 group-hover:text-signal">
-											<span class="btn-fx-text"><span data-text="Let's talk about this">Let's talk about this</span></span>
-										</span>
-										<span class="fx-arrow">
-											<span><svg width="18" height="12" viewBox="0 0 20 14" class="shrink-0"><path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" /></svg></span>
-											<span aria-hidden="true"><svg width="18" height="12" viewBox="0 0 20 14" class="shrink-0"><path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#AA0000" stroke-width="1.6" /></svg></span>
-										</span>
-									</button>
-								{/snippet}
-							</ContactDrawer>
+							{/snippet}
+							{#if tab.ctaLabel}
+								{#if tab.ctaDrawer}
+									<ContactDrawer initialProjectType={projectTypeByServiceKey[tab.serviceKey]}>
+										{#snippet trigger(props)}
+											<button type="button" {...props} class="btn-fx group flex h-12 cursor-pointer border border-graphite max-[640px]:w-full">{@render ctaInner()}</button>
+										{/snippet}
+									</ContactDrawer>
+								{:else}
+									<a href={tab.ctaHref} class="btn-fx group flex h-12 border border-graphite max-[640px]:w-full">{@render ctaInner()}</a>
+								{/if}
+							{/if}
 						</div>
 					</div>
 				</div>

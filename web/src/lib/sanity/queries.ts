@@ -29,7 +29,7 @@ export const homePageQuery = groq`{
       eyebrow,
       headline,
       description,
-      services[]{_key, serviceKey, tabLabel, description, scopeItems, cta, expanded}
+      services[]{_key, serviceKey, tabLabel, description, scopeItems, cta}
     },
     testimonials[]->{
       _id,
@@ -190,7 +190,9 @@ export const siteSeoQuery = groq`*[_id == "siteSettings"][0]{
   foundedYear,
   "socialLinks": socialLinks[]{platform, url},
   "socialUrls": socialLinks[].url,
-  "fallbackImage": coalesce(*[_id == "homePage"][0].hero.photo, *[_id == "homePage"][0].featuredProject->heroPhoto)
+  "fallbackImage": coalesce(*[_id == "homePage"][0].hero.photo, *[_id == "homePage"][0].featuredProject->heroPhoto),
+  // Same person/photo as the Contact page (first leader) — used in the drawer's sent state.
+  "contactPerson": *[_id == "companyPage"][0].leaders[0]{name, photo{..., "lqip": asset->metadata.lqip}}
 }`;
 
 export interface SanityImage {
@@ -221,6 +223,7 @@ export interface SiteSeo {
 	socialLinks?: { platform?: string; url?: string }[];
 	socialUrls?: string[];
 	fallbackImage?: SanityImage;
+	contactPerson?: { name?: string; photo?: SanityImage };
 }
 
 export interface CtaButton {
@@ -291,7 +294,6 @@ export interface ExpertiseTab {
 	description?: string;
 	scopeItems?: string[];
 	cta?: CtaButton;
-	expanded?: boolean;
 }
 
 export interface ExpertiseTeaserSection {
@@ -390,8 +392,8 @@ export const PROJECT_CATEGORIES: { label: string; value: ProjectCategory }[] = [
 export type ProjectStatus = 'in-progress' | 'completed';
 
 export const PROJECT_STATUSES: { label: string; value: ProjectStatus }[] = [
-	{ label: 'In progress', value: 'in-progress' },
-	{ label: 'Completed', value: 'completed' }
+	{ label: 'Completed', value: 'completed' },
+	{ label: 'In progress', value: 'in-progress' }
 ];
 
 export interface GalleryPhoto {

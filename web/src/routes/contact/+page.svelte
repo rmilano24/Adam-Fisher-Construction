@@ -32,6 +32,8 @@
 
 	let name = $state('');
 	let phone = $state('');
+	// Unique per instance (the drawer can appear several times on a page).
+	const uid = $props.id();
 	let email = $state('');
 	let city = $state('');
 	let description = $state('');
@@ -229,17 +231,20 @@
 				<div class="flex flex-col gap-6">
 					<div class="flex h-19 shrink-0 flex-col justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 						<div class="flex gap-4">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
+							<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								01
 							</div>
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-								NAME
-							</div>
+							<label for={`${uid}-name`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+								Name
+							</label>
 						</div>
 						<div class="pl-[34px]">
 							<input
 								type="text"
 								required
+								id={`${uid}-name`}
+								name="name"
+								autocomplete="name"
 								bind:value={name}
 								placeholder="Jordan Reyes"
 								class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle max-[640px]:text-base max-[640px]:leading-20"
@@ -250,16 +255,22 @@
 					<div class="flex gap-8 max-[960px]:flex-col max-[960px]:gap-6">
 						<div class="flex h-19 grow basis-0 flex-col max-[960px]:basis-auto justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 							<div class="flex gap-4">
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
+								<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									02
 								</div>
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-									PHONE
-								</div>
+								<label for={`${uid}-phone`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+									Phone
+								</label>
 							</div>
 							<div class="pl-[34px]">
 								<input
 									type="tel"
+									required
+									autocomplete="tel"
+									pattern={'[^0-9]*([0-9][^0-9]*){10,}'}
+									title="Please enter a phone number with area code, e.g. (831) 555-0100"
+									id={`${uid}-phone`}
+									name="phone"
 									bind:value={phone}
 									placeholder="(831) 000-0000"
 									class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle max-[640px]:text-base max-[640px]:leading-20"
@@ -268,16 +279,19 @@
 						</div>
 						<div class="flex h-19 grow basis-0 flex-col max-[960px]:basis-auto justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 							<div class="flex gap-4">
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
+								<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 									03
 								</div>
-								<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-									EMAIL
-								</div>
+								<label for={`${uid}-email`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+									Email
+								</label>
 							</div>
 							<div class="pl-[34px]">
 								<input
 									type="email"
+									id={`${uid}-email`}
+									name="email"
+									autocomplete="email"
 									bind:value={email}
 									placeholder="you@email.com"
 									class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle max-[640px]:text-base max-[640px]:leading-20"
@@ -288,16 +302,19 @@
 
 					<div class="flex h-19 shrink-0 flex-col justify-between group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 						<div class="flex gap-4">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
+							<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								04
 							</div>
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-								PROJECT CITY OR NEIGHBORHOOD
-							</div>
+							<label for={`${uid}-city`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+								Project city or neighborhood
+							</label>
 						</div>
 						<div class="pl-[34px]">
 							<input
 								type="text"
+								id={`${uid}-city`}
+								name="city"
+								autocomplete="address-level2"
 								bind:value={city}
 								placeholder="Aptos, Soquel, Capitola…"
 								class="w-full text-lg leading-6 font-regular text-ink outline-none placeholder:text-subtle max-[640px]:text-base max-[640px]:leading-20"
@@ -307,15 +324,17 @@
 
 					<div class="flex min-h-[160px] shrink-0 flex-col gap-4 group border-b border-line pt-3.5 pb-2.5 transition-colors focus-within:border-graphite">
 						<div class="flex gap-4">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
+							<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono transition-colors group-focus-within:text-signal">
 								05
 							</div>
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-								BRIEF PROJECT DESCRIPTION
-							</div>
+							<label for={`${uid}-description`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+								Brief project description
+							</label>
 						</div>
 						<div class="pl-[34px]">
 							<textarea
+								id={`${uid}-description`}
+								name="description"
 								bind:value={description}
 								placeholder="The space, the goals, the timing…"
 								rows="4"
@@ -326,17 +345,18 @@
 
 					<div class="flex flex-col gap-4 pt-1">
 						<div class="flex gap-4">
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
+							<div aria-hidden="true" class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
 								06
 							</div>
-							<div class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono">
-								PROJECT TYPE
+							<div id={`${uid}-type`} class="text-3xs leading-[12px] font-medium tracking-widest text-muted font-mono uppercase">
+								Project type
 							</div>
 						</div>
-						<div class="flex flex-wrap gap-2 pl-[34px]">
+						<div role="group" aria-labelledby={`${uid}-type`} class="flex flex-wrap gap-2 pl-[34px]">
 							{#each contactPage.projectTypes as type (type)}
 								<button
 									type="button"
+									aria-pressed={projectType === type}
 									onclick={() => (projectType = projectType === type ? undefined : type)}
 									class="cursor-pointer border px-3.5 py-2.5 text-sm leading-[18px] font-regular fx-roll transition-colors duration-300 ease-in-out hover:border-graphite motion-reduce:transition-none"
 									class:border-graphite={projectType === type}
@@ -356,7 +376,7 @@
 					<label
 						class="fx-roll group flex h-14 shrink-0 cursor-pointer items-center gap-3 border border-dashed border-subtle bg-surface-raised px-4 transition-colors duration-300 ease-in-out motion-reduce:transition-none hover:border-graphite hover:bg-white focus-within:border-graphite focus-within:bg-white"
 					>
-						<svg width="15" height="15" viewBox="0 0 16 16" class="shrink-0">
+						<svg width="15" height="15" viewBox="0 0 16 16" class="shrink-0" aria-hidden="true">
 							<path d="M8 11V2M4 6l4-4 4 4" fill="none" stroke="#1C1C1C" stroke-width="1.4" class="transition-transform duration-300 ease-in-out motion-reduce:transition-none group-hover:-translate-y-[2px] group-focus-within:-translate-y-[2px]" />
 							<path d="M2 14h12" fill="none" stroke="#1C1C1C" stroke-width="1.4" />
 						</svg>
@@ -371,7 +391,8 @@
 							type="file"
 							accept=".pdf,.jpg,.jpeg,.png,.dwg"
 							onchange={handleFileChange}
-							class="hidden"
+							name="attachment"
+							class="sr-only"
 						/>
 					</label>
 
@@ -390,7 +411,7 @@
 								<span class="btn-fx-text"><span data-text={status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}>{status === 'submitting' ? 'SENDING…' : 'SEND PROJECT DETAILS'}</span></span>
 							</span>
 							<span class="btn-fx-arrow flex w-16 shrink-0 items-center justify-center border-l border-white/40">
-								<span class="btn-fx-arrow-cur"><svg width="18" height="13" viewBox="0 0 20 14" class="shrink-0">
+								<span class="btn-fx-arrow-cur"><svg aria-hidden="true" width="18" height="13" viewBox="0 0 20 14" class="shrink-0">
 									<path d="M0 7h18M12 1l6 6-6 6" fill="none" stroke="#FFFFFF" stroke-width="1.8" />
 								</svg></span>
 								<span class="btn-fx-arrow-next" aria-hidden="true"><svg width="18" height="13" viewBox="0 0 20 14" class="shrink-0">

@@ -2,10 +2,9 @@ import {defineArrayMember, defineField, defineType} from 'sanity'
 import {SERVICE_KEYS} from '../shared/serviceKeys'
 
 /**
- * The "Expertise" tab list on the homepage. Only one tab is shown expanded
- * at a time (the `expanded` flag on each item) — the tabs aren't
- * click-to-switch yet on the frontend, so there should only ever be one
- * `expanded: true` item.
+ * The "Expertise" section on the homepage: an intro, then one full-screen
+ * card per service that stacks up as you scroll (with a tab row to jump
+ * between them). The card illustration comes from the service key.
  */
 export const expertiseTeaserSection = defineType({
   name: 'expertiseTeaserSection',
@@ -34,7 +33,9 @@ export const expertiseTeaserSection = defineType({
     }),
     defineField({
       name: 'services',
-      title: 'Service tabs',
+      title: 'Service cards',
+      description:
+        'One full-screen card per service, in this order. Drag to reorder. The illustration is picked automatically from the service type.',
       type: 'array',
       of: [
         defineArrayMember({
@@ -43,56 +44,51 @@ export const expertiseTeaserSection = defineType({
           fields: [
             defineField({
               name: 'serviceKey',
-              title: 'Icon / service key',
+              title: 'Service type',
+              description: 'Sets the illustration and pre-fills the project type when someone clicks "Let\'s talk about this".',
               type: 'string',
               options: {list: SERVICE_KEYS, layout: 'dropdown'},
               validation: (rule) => rule.required(),
             }),
             defineField({
               name: 'tabLabel',
-              title: 'Tab label',
+              title: 'Title',
+              description: 'Shown as the card heading and in the tab row.',
               type: 'string',
               validation: (rule) => rule.required(),
             }),
             defineField({
               name: 'description',
               title: 'Description',
-              description: 'Only shown when this tab is expanded.',
+              description: 'One or two sentences under the heading.',
               type: 'text',
               rows: 2,
             }),
             defineField({
               name: 'scopeItems',
               title: 'Scope list',
-              description: 'Only shown when this tab is expanded.',
+              description: 'Short bullet lines (about three works best).',
               type: 'array',
               of: [defineArrayMember({type: 'string'})],
             }),
             defineField({
               name: 'cta',
-              title: 'Call to action button',
-              description: 'Only shown when this tab is expanded.',
+              title: 'Button',
+              description: 'E.g. "LET\'S TALK ABOUT THIS" set to open the contact form. Leave empty to hide the button.',
               type: 'ctaButton',
             }),
             defineField({
               name: 'expanded',
               title: 'Expanded',
-              description: 'Only one tab should be expanded at a time.',
+              description: 'No longer used — every card is shown.',
               type: 'boolean',
-              initialValue: false,
+              hidden: true,
             }),
           ],
           preview: {select: {title: 'tabLabel', subtitle: 'serviceKey'}},
         }),
       ],
-      validation: (rule) =>
-        rule
-          .min(1)
-          .custom((services: Array<{expanded?: boolean}> | undefined) => {
-            const expandedCount = (services ?? []).filter((service) => service.expanded).length
-            if (expandedCount > 1) return 'Only one tab can be expanded at a time.'
-            return true
-          }),
+      validation: (rule) => rule.min(1),
     }),
   ],
   preview: {
