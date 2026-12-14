@@ -34,7 +34,10 @@
 		? 'fixed top-6 right-rail left-rail z-50 border-x bg-ground max-[515px]:top-4 max-[515px]:right-rail-mobile max-[515px]:left-rail-mobile'
 		: ''}"
 >
-	<a href="/" class="flex grow items-center gap-3.5 px-[22px] max-[1056px]:px-5 max-[515px]:px-rail-mobile" aria-label="Adam Fisher Construction — Home">
+	<!-- The cell fills the space up to the menu; only the logo itself is the
+	     home link (the link used to stretch across the whole empty cell). -->
+	<div class="flex grow items-center px-[22px] max-[1056px]:px-5 max-[515px]:px-rail-mobile">
+	<a href="/" class="flex shrink-0 items-center gap-3.5" aria-label="Adam Fisher Construction — Home">
 		<svg viewBox="0 0 2674 642" class="h-[57px] w-[237px] shrink-0 max-[1056px]:h-12 max-[1056px]:w-[200px] max-[515px]:h-10 max-[515px]:w-[167px]">
 			<path d="M1085.68 320.985C1085.68 143.709 842.649 0 542.842 0C243.043 0 0 143.709 0 320.985C0 498.262 243.043 641.971 542.842 641.971C842.649 641.971 1085.68 498.262 1085.68 320.985Z" fill="#FFFFFF" />
 			<path d="M1067.97 323.342C1067.97 153.887 832.331 16.516 541.646 16.516C250.968 16.516 15.328 153.887 15.328 323.342C15.328 492.797 250.968 630.168 541.646 630.168C832.331 630.168 1067.97 492.797 1067.97 323.342Z" fill="#231F20" />
@@ -68,6 +71,7 @@
 			<path d="M2622.06 246.937L2617.13 237.097L2607.29 232.181H2588.85L2586.38 234.639V264.158L2588.85 266.616H2607.29L2617.13 261.7L2622.06 251.86V246.937ZM2622.55 351.479L2606.06 302.28L2601.14 299.829H2588.85L2586.38 302.28V334.264L2592.05 351.479H2537.68L2543.34 334.264V213.731L2537.68 196.51H2636.81L2666.33 226.028V267.852L2645.42 288.754L2661.41 330.577L2673.71 351.479H2622.55Z" fill="#231F20" />
 		</svg>
 	</a>
+	</div>
 
 	{#each links as link (link.href)}
 		<a

@@ -191,14 +191,17 @@
 			{/if}
 			<div class="flex grow basis-0 max-[1009px]:grow-0 max-[1009px]:basis-auto">
 				<div
-					class="flex grow basis-0 flex-col justify-center gap-1 border-r border-line px-6 max-[1009px]:py-4"
+					class="flex basis-1/2 flex-col justify-center gap-1 border-r border-line px-6 max-[1009px]:py-4"
 				>
 					<div class="text-2xs leading-[14px] font-medium tracking-widest text-body font-mono">
 						LICENSE
 					</div>
 					<div class="text-md leading-[18px] font-regular text-graphite">{site.license}</div>
 				</div>
-				<div class="flex grow basis-0 flex-col justify-center gap-1 px-6 max-[1009px]:py-4">
+				<!-- Exact halves (not grow/basis-0, which split the space left after padding
+				     and borders and made License 1px wider), so this divider lines up with
+				     the nav dividers below on mobile. -->
+				<div class="flex basis-1/2 flex-col justify-center gap-1 px-6 max-[1009px]:py-4">
 					<div class="text-2xs leading-[14px] font-medium tracking-widest text-body font-mono">
 						EST.
 					</div>
